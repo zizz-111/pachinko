@@ -35,7 +35,7 @@ body{background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/
 .res b{font-size:17px;font-variant-numeric:tabular-nums}
 .res.marbles b{color:var(--cyan)} .res.cards b{color:var(--gold)}
 .icon-btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;
-  padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;transition:.12s;min-height:38px}
+  padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;transition:.12s;min-height:38px;white-space:nowrap;flex:none}
 .icon-btn:hover{border-color:var(--cyan);color:#fff}
 .icon-btn:active{transform:translateY(1px)}
 .stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(310px,.9fr);gap:16px;align-items:start}
@@ -236,11 +236,13 @@ body{background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/
 .modal h2{margin:0 0 4px;font-size:20px;color:#f2f7ff}
 .modal .sub{font-size:13px;color:var(--muted);margin:0 0 14px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.tab{padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:#162336;color:var(--muted);
+.tab{white-space:nowrap;padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:#162336;color:var(--muted);
   font-size:13px;font-weight:700;cursor:pointer}
 .tab.on{background:var(--cyan);color:#07131f;border-color:var(--cyan)}
 .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px}
-.card-item{position:relative;border-radius:12px;overflow:hidden;background:#182538;border:1px solid #3a5575;aspect-ratio:3/4}
+.card-item{position:relative;border-radius:12px;overflow:hidden;background:#182538;border:1px solid #3a5575;aspect-ratio:3/4;
+  content-visibility:auto;contain-intrinsic-size:108px 144px}
+.card-item.ssr{border-color:#ffd447;box-shadow:0 0 12px #ffd44733}
 .card-item svg{width:100%;height:100%;display:block}
 .card-item.locked{filter:grayscale(1) brightness(.6)}
 .card-item .starbadge{position:absolute;right:4px;top:4px;font-size:10px;background:#0a0f18dd;padding:2px 5px;border-radius:6px;color:var(--gold);font-weight:800}
@@ -313,6 +315,8 @@ body{background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/
   .control-col .panel{margin-top:10px}
   .control-col .panel:first-child{margin-top:0}
   .flip-card{width:114px;height:152px}
+  .tabs{gap:5px}
+  .tab{padding:6px 9px;font-size:12px}
 }
 @keyframes ballPulse{0%,100%{box-shadow:inset 0 -4px 8px #7f141466,0 5px 12px #04233c88}50%{box-shadow:inset 0 -4px 8px #7f141466,0 5px 18px #ff4b4b88}}
 .cta.pulse{animation:ballPulse 1.6s infinite}
@@ -323,7 +327,7 @@ body{background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/
   <header class="topbar">
     <div class="res-bar">
       <div class="res marbles"><span class="ic">●</span>弹珠 <b id="resMarbles">200</b></div>
-      <div class="res cards"><span class="ic">✦</span>小卡 <b id="resCards">0/16</b></div>
+      <div class="res cards"><span class="ic">✦</span>小卡 <b id="resCards">0/96</b></div>
       <button class="icon-btn" id="btnAlbum">卡册</button>
       <button class="icon-btn" id="btnSettings">⚙ 设置</button>
       <button class="icon-btn" id="btnHelp">?</button>
@@ -412,7 +416,7 @@ body{background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/
         <ul class="rules">
           <li>点机内红色「开始」按所选<b>投珠数（5~99 颗，默认 5 颗）</b>开局，倍率<em>轮动</em>停在 <b>2 / 4 / 6 / 8 / 10 倍</b>之一；倍率出来后可在拉杆前<em>继续加注至 99 颗</em>。</li>
           <li>倍率越高，亮灯轨道越少（数量显示在「亮灯轨道数量」框），<b>每局亮灯点位随机分布</b>；弹珠经真实钉板碰撞落进<em>亮灯轨道</em>即中奖，得珠 = 投入 × 倍率，中奖口逐颗吐珠。</li>
-          <li><b>奖励关</b>：每 10 局中第 8 局为奖励关，奖励关及随后连续两局亮灯点位各 <b>+2</b>（共 3 局加码），状态栏会提前提示下一局是否为奖励关。</li>
+          <li><b>奖励关</b>：累计中奖 <b>10 次</b>后，下一局触发一次奖励关，亮灯点位 <b>+2</b>；未中奖不计入次数，进度在状态栏显示。</li>
           <li>连中同一轨道 <b>3/4/5 次</b>额外 +1/2/3 珠；每局有 <b>8% 概率</b>在某个亮灯槽亮起<em>绿色 JP 灯</em>，命中该槽本局收益 <b>×2</b>（绿点只出现在亮灯槽内）。</li>
           <li>赢珠每满 <b>30 颗</b>吐 1 张小卡（单局最多 5 张），<em>6 倍及以上中奖额外 +1 张</em>；不足 30 颗的余额累计到下一局。</li>
           <li>卡册里<em>重复小卡</em>可按稀有度换弹珠：<b>N +20 / R +50 / SR +120 / SSR +300 珠</b>（每张至少保留 1 张）。</li>
@@ -434,7 +438,7 @@ body{background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/
 <!-- 卡册 -->
 <div class="overlay" id="albumModal">
   <div class="modal">
-    <div class="row-between"><div><h2>✦ 我的小卡册</h2><p class="sub" id="albumSub">集齐 16 张解锁「黄金拉杆」</p></div>
+    <div class="row-between"><div><h2>✦ 我的小卡册</h2><p class="sub" id="albumSub">已收集 0/96 张 · 8 系列各 12 张 · 收集 16 张解锁「黄金拉杆」</p></div>
       <button class="icon-btn" data-close="albumModal">关闭</button></div>
     <div class="tabs" id="albumTabs"></div>
     <div class="exchange-box">
@@ -485,6 +489,13 @@ body{background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/
     <input type="range" class="set-range" id="setSfxVol" min="0" max="200" step="5" value="100" aria-label="音效音量">
     <div class="set-row" style="margin-top:18px"><label class="toggle"><input type="checkbox" id="setQuickStart"> 免按「开始」，直接拉杆开局</label></div>
     <div class="set-note">开启后，弹珠≥5 颗时无需点「开始」，直接向下拉右侧「拉」把手即可自动开局并蓄力发射。内置 3 首 8-bit 电子背景音乐，每首约 34 秒、随机轮换；重置将清空小卡与成绩，恢复初始 200 颗弹珠。</div>
+    <div style="margin-top:18px;padding-top:14px;border-top:1px solid rgba(150,180,212,.22)">
+      <div class="row-between"><b style="font-size:14px">本地存档</b><span class="set-val" id="saveSlotMeta">暂无手动存档</span></div>
+      <div class="set-note" id="autoSaveInfo" style="margin-top:6px">自动存档：—</div>
+      <div class="btn-row" style="margin-top:10px"><button class="cta" id="btnManualSave">手动存档</button>
+        <button class="icon-btn" id="btnLoadSave">读取存档</button></div>
+      <div class="set-note" style="margin-top:8px">存档保存在本机浏览器 localStorage，刷新或关闭页面后仍保留；自动存档实时更新，手动存档可留一份快照，重置存档后仍可读取。</div>
+    </div>
     <div class="btn-row" style="margin-top:16px"><button class="cta" data-close="settingsModal">返回机台</button>
       <button class="icon-btn" id="btnReset2">重置存档</button></div>
   </div>
@@ -495,12 +506,12 @@ body{background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/
   <div class="modal">
     <div class="row-between"><h2>怎么玩</h2><button class="icon-btn" data-close="helpModal">关闭</button></div>
     <ul class="rules" style="font-size:13px">
-      <li><b>开局</b>：顶部「投弹珠数量」填 5~99（或点右侧快捷档位），点机内右下红色「开始」后倍率轮动并停在 2/4/6/8/10 倍之一；倍率只定亮灯数量，<b>点位每局随机</b>。每 10 局中第 8 局为奖励关，奖励关及随后连续两局各加 2 个亮灯点位。</li>
+      <li><b>开局</b>：顶部「投弹珠数量」填 5~99（或点右侧快捷档位），点机内右下红色「开始」后倍率轮动并停在 2/4/6/8/10 倍之一；倍率只定亮灯数量，<b>点位每局随机</b>。累计中奖 10 次后下一局触发一次奖励关（亮灯点位 +2），未中奖不计入。</li>
       <li><b>补珠</b>：点顶部「＋ 免费加弹」或右侧「＋ 免费补珠 100 颗」免费补珠；弹珠不足时点「开始」也会自动补 100 颗。</li>
       <li><b>发射</b>：在机台右侧「拉」把手上按住，<em>向下拉</em>蓄力，松手发射（也可按住空格键）。母球从右下发射位沿右侧白色玻璃通道上行：真机轨道带坡度，<b>越往上越慢</b>；力度到 <b>35% 以上</b>才能沿机台内部右上圆角顺势拐出，接着<em>抛物线</em>向左飞入钉板——<b>力度小落右侧、力度大落左侧</b>；低于 35% 会在半途停下并滑回发射位、可重拉（不扣本局珠）。</li>
       <li><b>物理</b>：钉板略有后倾坡度——球向上弹起时减速更快、向下时略快，钉与钉之间按真实碰撞衰减；落点由钉板碰撞决定，技巧与运气各半。</li>
       <li><b>中奖</b>：球落进亮灯槽，得珠 = 投珠 × 本局倍率；每局有 8% 概率在某个亮灯槽亮起绿色 JP 灯，命中该槽收益 ×2；6 倍及以上中奖额外吐小卡。</li>
-      <li><b>小卡</b>：16 张分 4 系，重复自动升星，满星转碎片，碎片可合成指定缺卡；集齐送黄金拉杆皮肤。顶部「我的背包」可查看卡册与兑换。</li>
+      <li><b>小卡</b>：96 张分 8 系（每系 12 张），重复自动升星，满星转碎片，碎片可合成指定缺卡；收集 16 张解锁黄金拉杆皮肤。顶部「我的背包」可查看卡册与兑换。</li>
       <li><b>音乐与设置</b>：内置 3 首 8-bit 电子背景音乐，首次点击机台后自动播放、每首约 34 秒随机轮换；点顶部「⚙ 设置」可分别开关音乐/音效、调节音量，或重置存档（0 张小卡、初始 200 颗弹珠）。</li>
     </ul>
     <button class="cta" data-close="helpModal" style="margin-top:10px">明白了</button>
@@ -550,28 +561,132 @@ const divTilt=new Array(DIVS.length).fill(0);
 
 /* ---------- 存档 ---------- */
 const SAVE_KEY='neon_marble_carnival_v1';
-const SERIES=['星光机台','糖果乐园','宇宙弹射','传说大奖'];
+const BONUS_NEED=10,BONUS_EXTRA=2; // 累计中奖 10 次触发一次奖励关（+2 点位），仅计中奖
+const SERIES=['星光机台','糖果乐园','宇宙弹射','传说大奖','霓虹夜廊','秘境机关','幸运开奖','星珠藏馆'];
+/* 8 系列 × 12 张 = 96 张；前 4 系的旧卡 ID / 稀有度 / 配色保持原样，老存档全兼容 */
 const CARDS=[
+  /* 0 星光机台 */
   {id:'st1',n:'弹珠小子',s:0,r:'N',a:'marble'},
   {id:'st2',n:'拉杆女王',s:0,r:'R',a:'lever'},
   {id:'st3',n:'霓虹轨道',s:0,r:'R',a:'track'},
   {id:'st4',n:'常胜灯牌',s:0,r:'SR',a:'sign'},
+  {id:'st5',n:'银钉阵列',s:0,r:'N',a:'peg'},
+  {id:'st6',n:'弹跳入口',s:0,r:'N',a:'bumper'},
+  {id:'st7',n:'翻板奇兵',s:0,r:'N',a:'flipper'},
+  {id:'st8',n:'滑槽初速',s:0,r:'N',a:'rail'},
+  {id:'st9',n:'发光奖槽',s:0,r:'N',a:'slot'},
+  {id:'st10',n:'霓虹拱门',s:0,r:'N',a:'marquee'},
+  {id:'st11',n:'千灯看板',s:0,r:'R',a:'sign',v:1},
+  {id:'st12',n:'星光机王',s:0,r:'SR',a:'trophy',v:2},
+  /* 1 糖果乐园 */
   {id:'ca1',n:'棉花糖云',s:1,r:'N',a:'cloud'},
   {id:'ca2',n:'汽水泡泡',s:1,r:'N',a:'bubble'},
   {id:'ca3',n:'棒棒糖旋',s:1,r:'R',a:'lolly'},
   {id:'ca4',n:'蜜桃弹跳',s:1,r:'SR',a:'peach'},
+  {id:'ca5',n:'果冻弹珠',s:1,r:'N',a:'marble',v:1},
+  {id:'ca6',n:'糖霜齿轮',s:1,r:'N',a:'gear'},
+  {id:'ca7',n:'奶油云梯',s:1,r:'N',a:'rail',v:1},
+  {id:'ca8',n:'柠檬汽水',s:1,r:'N',a:'bubble',v:1},
+  {id:'ca9',n:'甜筒风暴',s:1,r:'N',a:'cloud',v:2},
+  {id:'ca10',n:'糖果转盘',s:1,r:'R',a:'lolly',v:2},
+  {id:'ca11',n:'焦糖弹桩',s:1,r:'R',a:'bumper',v:1},
+  {id:'ca12',n:'草莓圣代',s:1,r:'SR',a:'peach',v:1},
+  /* 2 宇宙弹射 */
   {id:'co1',n:'星尘火箭',s:2,r:'N',a:'rocket'},
   {id:'co2',n:'月面弹床',s:2,r:'R',a:'moon'},
   {id:'co3',n:'彗星尾迹',s:2,r:'SR',a:'comet'},
   {id:'co4',n:'黑洞漩涡',s:2,r:'SSR',a:'hole'},
+  {id:'co5',n:'环形星轨',s:2,r:'N',a:'rail',v:2},
+  {id:'co6',n:'卫星信标',s:2,r:'N',a:'marquee',v:1},
+  {id:'co7',n:'陨石弹桩',s:2,r:'N',a:'bumper',v:2},
+  {id:'co8',n:'星云气泡',s:2,r:'N',a:'bubble',v:2},
+  {id:'co9',n:'脉冲翻板',s:2,r:'N',a:'flipper',v:1},
+  {id:'co10',n:'虫洞入口',s:2,r:'R',a:'portal',v:1},
+  {id:'co11',n:'银河沙漏',s:2,r:'SR',a:'hourglass'},
+  {id:'co12',n:'超新星核',s:2,r:'SSR',a:'firework',v:1},
+  /* 3 传说大奖 */
   {id:'le1',n:'黄金奖杯',s:3,r:'R',a:'trophy'},
   {id:'le2',n:'锦鲤满贯',s:3,r:'SR',a:'koi'},
   {id:'le3',n:'皇冠彩蛋',s:3,r:'SSR',a:'crown'},
-  {id:'le4',n:'十倍之星',s:3,r:'SSR',a:'star10'}
+  {id:'le4',n:'十倍之星',s:3,r:'SSR',a:'star10'},
+  {id:'le5',n:'金珠启程',s:3,r:'N',a:'marble',v:2},
+  {id:'le6',n:'幸运骰子',s:3,r:'N',a:'dice'},
+  {id:'le7',n:'奖券一角',s:3,r:'N',a:'ticket'},
+  {id:'le8',n:'金币滚道',s:3,r:'N',a:'coin'},
+  {id:'le9',n:'黄金齿轮',s:3,r:'R',a:'gear',v:1},
+  {id:'le10',n:'头奖拱门',s:3,r:'R',a:'marquee',v:2},
+  {id:'le11',n:'满贯奖券',s:3,r:'SR',a:'ticket',v:1},
+  {id:'le12',n:'传说金冠',s:3,r:'SSR',a:'crown',v:1},
+  /* 4 霓虹夜廊 */
+  {id:'ne1',n:'霓虹灯管',s:4,r:'N',a:'marquee'},
+  {id:'ne2',n:'夜行弹珠',s:4,r:'N',a:'marble',v:3},
+  {id:'ne3',n:'紫电轨道',s:4,r:'N',a:'track',v:1},
+  {id:'ne4',n:'玻璃弹桩',s:4,r:'N',a:'bumper',v:3},
+  {id:'ne5',n:'转角齿轮',s:4,r:'N',a:'gear',v:2},
+  {id:'ne6',n:'暗巷光点',s:4,r:'N',a:'peg',v:1},
+  {id:'ne7',n:'幻影翻板',s:4,r:'R',a:'flipper',v:2},
+  {id:'ne8',n:'光影滑轨',s:4,r:'R',a:'rail',v:3},
+  {id:'ne9',n:'夜市看板',s:4,r:'R',a:'sign',v:2},
+  {id:'ne10',n:'紫晶奖槽',s:4,r:'SR',a:'slot',v:1},
+  {id:'ne11',n:'霓虹旋门',s:4,r:'SR',a:'portal',v:2},
+  {id:'ne12',n:'午夜灯王',s:4,r:'SSR',a:'sign',v:3},
+  /* 5 秘境机关 */
+  {id:'se1',n:'苔痕银钉',s:5,r:'N',a:'peg',v:2},
+  {id:'se2',n:'藤蔓滑道',s:5,r:'N',a:'rail',v:4},
+  {id:'se3',n:'古铜齿轮',s:5,r:'N',a:'gear',v:3},
+  {id:'se4',n:'翡翠弹珠',s:5,r:'N',a:'marble',v:4},
+  {id:'se5',n:'石门弹桩',s:5,r:'N',a:'bumper',v:4},
+  {id:'se6',n:'秘境泡泡',s:5,r:'N',a:'bubble',v:3},
+  {id:'se7',n:'机关翻板',s:5,r:'R',a:'flipper',v:3},
+  {id:'se8',n:'遗迹沙漏',s:5,r:'R',a:'hourglass',v:1},
+  {id:'se9',n:'秘银星轨',s:5,r:'R',a:'track',v:2},
+  {id:'se10',n:'月下传送',s:5,r:'SR',a:'portal',v:3},
+  {id:'se11',n:'森之奖杯',s:5,r:'SR',a:'trophy',v:1},
+  {id:'se12',n:'秘境之心',s:5,r:'SSR',a:'hole',v:1},
+  /* 6 幸运开奖 */
+  {id:'lu1',n:'幸运骰点',s:6,r:'N',a:'dice',v:1},
+  {id:'lu2',n:'开奖票根',s:6,r:'N',a:'ticket',v:2},
+  {id:'lu3',n:'铜币弹珠',s:6,r:'N',a:'coin',v:1},
+  {id:'lu4',n:'热浪齿轮',s:6,r:'N',a:'gear',v:4},
+  {id:'lu5',n:'熔岩弹桩',s:6,r:'N',a:'bumper',v:5},
+  {id:'lu6',n:'红热滑轨',s:6,r:'N',a:'rail',v:5},
+  {id:'lu7',n:'转盘定格',s:6,r:'R',a:'dice',v:2},
+  {id:'lu8',n:'开奖灯牌',s:6,r:'R',a:'marquee',v:3},
+  {id:'lu9',n:'翻倍奖券',s:6,r:'R',a:'ticket',v:3},
+  {id:'lu10',n:'熔金奖杯',s:6,r:'SR',a:'trophy',v:2},
+  {id:'lu11',n:'十倍幸运',s:6,r:'SR',a:'star10',v:1},
+  {id:'lu12',n:'头奖烟花',s:6,r:'SSR',a:'firework',v:2},
+  /* 7 星珠藏馆 */
+  {id:'mu1',n:'馆藏编号',s:7,r:'N',a:'ticket',v:4},
+  {id:'mu2',n:'月银弹珠',s:7,r:'N',a:'marble',v:5},
+  {id:'mu3',n:'镜面轨道',s:7,r:'N',a:'track',v:3},
+  {id:'mu4',n:'陈列灯座',s:7,r:'N',a:'sign',v:3},
+  {id:'mu5',n:'古董弹桩',s:7,r:'N',a:'bumper',v:6},
+  {id:'mu6',n:'星图齿轮',s:7,r:'N',a:'gear',v:5},
+  {id:'mu7',n:'棱镜翻板',s:7,r:'R',a:'flipper',v:4},
+  {id:'mu8',n:'月相沙漏',s:7,r:'R',a:'hourglass',v:2},
+  {id:'mu9',n:'藏馆拱廊',s:7,r:'R',a:'marquee',v:4},
+  {id:'mu10',n:'银月奖槽',s:7,r:'SR',a:'slot',v:2},
+  {id:'mu11',n:'星珠图鉴',s:7,r:'SR',a:'coin',v:2},
+  {id:'mu12',n:'藏馆之冠',s:7,r:'SSR',a:'crown',v:2}
 ];
+const CARD_IDS=new Set(CARDS.map(c=>c.id));
 const RARITY={N:{max:2,shard:2,synth:20},R:{max:3,shard:5,synth:30},SR:{max:4,shard:12,synth:50},SSR:{max:5,shard:30,synth:80}};
 const EXCHANGE={N:20,R:50,SR:120,SSR:300};
-const defaultSave=()=>({v:1,marbles:200,bet:5,cards:{},shards:{N:0,R:0,SR:0,SSR:0},slot:0,pity:0,claimed:[],streak:0,lastSlot:-1,stats:{rounds:0,wins:0,earned:0},best:0,totalMarbles:200,score:0,bestMult:0,maxStreak:0,sound:true,bgm:true,bgmVol:1,sfxVol:1,quickStart:false});
+const MILESTONES=[
+  {n:4,type:'marbles',v:50,label:'收集4张：+50弹珠'},
+  {n:8,type:'card',v:1,label:'收集8张：+1张小卡'},
+  {n:12,type:'marbles',v:100,label:'收集12张：+100弹珠'},
+  {n:16,type:'skin',v:1,label:'收集16张：解锁黄金拉杆'},
+  {n:24,type:'marbles',v:150,label:'收集24张：+150弹珠'},
+  {n:36,type:'card',v:1,label:'收集36张：+1张小卡'},
+  {n:48,type:'marbles',v:300,label:'收集48张：+300弹珠'},
+  {n:60,type:'card',v:1,label:'收集60张：+1张小卡'},
+  {n:72,type:'marbles',v:500,label:'收集72张：+500弹珠'},
+  {n:84,type:'card',v:1,label:'收集84张：+1张小卡'},
+  {n:96,type:'marbles',v:1000,label:'集齐96张：+1000弹珠'}
+];
+const defaultSave=()=>({v:1,marbles:200,bet:5,cards:{},shards:{N:0,R:0,SR:0,SSR:0},slot:0,pity:0,claimed:[],streak:0,lastSlot:-1,stats:{rounds:0,wins:0,earned:0},best:0,totalMarbles:200,score:0,bestMult:0,maxStreak:0,sound:true,bgm:true,bgmVol:1,sfxVol:1,quickStart:false,savedAt:'',bonusWins:0});
 const safeNum=(v,def=0,max=1e9)=>{const n=Number(v);return Number.isFinite(n)?clamp(n,0,max):def;};
 function sanitizeSave(o){
   if(!o||o.v!==1||typeof o!=='object')return defaultSave();
@@ -590,7 +705,7 @@ function sanitizeSave(o){
   if(o.cards&&typeof o.cards==='object'&&!Array.isArray(o.cards)){
     out.cards={};
     for(const [id,v] of Object.entries(o.cards)){
-      if(!v||typeof v!=='object')continue;
+      if(!v||typeof v!=='object'||!CARD_IDS.has(id))continue;
       const star=Math.floor(safeNum(v.star,1,5));
       if(star<1)continue;
       out.cards[id]={star:clamp(star,1,5),cnt:Math.max(1,Math.floor(safeNum(v.cnt,1,9999)))};
@@ -606,18 +721,58 @@ function sanitizeSave(o){
   out.score=Math.floor(safeNum(o.score,0));
   out.bestMult=Math.floor(safeNum(o.bestMult,0,10));
   out.maxStreak=Math.floor(safeNum(o.maxStreak,0,999));
+  out.bonusWins=Math.floor(safeNum(o.bonusWins,0,BONUS_NEED));
+  out.savedAt=typeof o.savedAt==='string'?o.savedAt.slice(0,32):'';
   return out;
 }
 function loadSave(){try{const raw=localStorage.getItem(SAVE_KEY);if(raw)return sanitizeSave(JSON.parse(raw));}catch(e){}return defaultSave();}
 let save=loadSave();
-function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
+function persist(){save.savedAt=new Date().toISOString();try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
+/* 手动存档槽：与自动存档分开，避免误操作或重置后无法找回 */
+const SLOT_KEY='neon_marble_carnival_slot_v1';
+const fmtSaveTime=iso=>{
+  if(!iso)return '—';const d=new Date(iso);if(isNaN(d.getTime()))return '—';
+  const p=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+};
+function loadManualSlot(){
+  try{
+    const raw=localStorage.getItem(SLOT_KEY);if(!raw)return null;
+    const o=JSON.parse(raw);if(!o||!o.snap)return null;
+    const snap=sanitizeSave(o.snap);
+    return {savedAt:typeof o.savedAt==='string'?o.savedAt:'',marbles:snap.marbles,cards:Object.keys(snap.cards||{}).length,snap};
+  }catch(e){return null;}
+}
+function updateSaveInfo(){
+  const at=fmtSaveTime(save.savedAt);
+  $('autoSaveInfo').textContent='自动存档：'+(at==='—'?'尚未保存':at)+' · '+save.marbles+' 颗弹珠 · '+cardCount()+'/'+CARDS.length+' 张小卡';
+  const s=loadManualSlot();
+  $('saveSlotMeta').textContent=s?(fmtSaveTime(s.savedAt)+' · '+s.marbles+' 珠 · '+s.cards+' 卡'):'暂无手动存档';
+  $('btnLoadSave').disabled=!s;
+}
+function manualSave(){
+  const now=new Date().toISOString();
+  try{localStorage.setItem(SLOT_KEY,JSON.stringify({savedAt:now,snap:save}));}catch(e){toast('保存失败：浏览器本地存储不可用');return;}
+  updateSaveInfo();toast('已手动存档：'+fmtSaveTime(now)+' · '+save.marbles+' 珠 · '+cardCount()+' 张小卡',true);
+}
+function loadManual(){
+  const s=loadManualSlot();if(!s){toast('暂无手动存档');return;}
+  if(phase==='launching'||phase==='flying'||phase==='settling'||charging){toast('请等本局结束后再读取存档');return;}
+  save=s.snap;save.savedAt=s.savedAt;
+  bet=5;phase='idle';charging=false;pendingQuickCharge=null;leverStartY=null;leverCurY=null;dragPower=.06;
+  ball=null;launching=null;launchBall=null;lit=[];gainedCards=[];jpSlot=-1;
+  clearPayout();clearHold();persist();syncUI();
+  if(save.bgm){audio();startBgm();}else stopBgm();
+  $('settingsModal').classList.remove('show');
+  toast('已读取存档：'+fmtSaveTime(s.savedAt)+' · '+save.marbles+' 珠 · '+cardCount()+' 张小卡',true);
+}
 window.addEventListener('storage',e=>{
   if(e.key!==SAVE_KEY||!e.newValue)return;
   if(phase==='launching'||phase==='flying'||phase==='settling'||charging)return;
   save=loadSave();bet=clamp(save.bet,5,99);syncUI();
   if($('albumModal').classList.contains('show'))showAlbum();
 });
-const cardCount=()=>Object.keys(save.cards||{}).length;
+const cardCount=()=>CARDS.reduce((n,c)=>n+((save.cards&&save.cards[c.id])?1:0),0);
 const totalStars=()=>Object.values(save.cards||{}).reduce((s,v)=>s+((v&&v.star)||1),0);
 
 /* ---------- 音效（WebAudio 合成，无外链） ---------- */
@@ -785,22 +940,20 @@ function stepBall(b,dt,sound=true){
   return b.y>=SLOT_BOT-4;
 }
 function makeBall(power){
-  // 竖直发射通道贴右壁，母球撞右上圆角顺势拐出：V=sqrt(v0sq-RAIL_E)，水平向左飞出；35% 残速≈0 落右侧，100% 飞到左侧
-  const V=Math.sqrt(Math.max(0,railV0Sq(power)-RAIL_E)),t=railAt(RAIL.len);
+  // 竖直发射通道贴右壁，母球撞右上圆角顺势拐出：V=sqrt(v0sq-RAIL_E)，水平向左飞出；35% 残速≈0 落右侧，力度越大越偏左，并带 ±15% 出射扰动避免满力全落最左槽
+  const V=Math.sqrt(Math.max(0,railV0Sq(power)-RAIL_E))*(1+(Math.random()-.5)*2*RAIL_JIT),t=railAt(RAIL.len);
   return {x:t.x+(Math.random()-.5)*4,y:t.y,
     vx:V*t.tx,vy:V*t.ty,r:ballR,flash:0,trail:[],age:0,hits:0,stall:0};
 }
-/* 12 槽落点概率参考表：RAIL_K=0.75 强化力度差异后 12 万球离线蒙特卡洛标定（亮灯点位为每局随机，不受此表约束） */
-const slotProb=[0.19260,0.03589,0.05561,0.06907,0.08603,0.10122,0.10919,0.10781,0.09724,0.06379,0.03665,0.04489];
+/* 12 槽落点概率参考表：RAIL_K=0.56 + 出口 ±15% 速度扰动，12 万球离线蒙特卡洛标定（亮灯点位为每局随机，不受此表约束） */
+const slotProb=[0.11154,0.02857,0.04761,0.06696,0.08590,0.10786,0.12601,0.13013,0.11743,0.08402,0.04445,0.04953];
 for(const p of PEGS)p.glow=0;
 const MULTIPLIERS=[2,4,6,8,10];
 const LIT_COUNT={2:4,4:3,6:2,8:1,10:1};
-// 每 10 局：第 8 局为奖励关，奖励关及随后连续两局亮灯点位各 +2
-const BONUS_CYCLE=10,BONUS_START=8,BONUS_EXTRA=2;
-function bonusInfo(roundNo){
-  const r=Math.max(1,roundNo||1),pos=(r-1)%BONUS_CYCLE+1,active=pos>=BONUS_START;
-  return {active,pos,extra:active?BONUS_EXTRA:0,left:active?BONUS_CYCLE-pos+1:0,
-    label:active?(pos===BONUS_START?'奖励关':'奖励延续 '+(pos-BONUS_START)+'/2'):''};
+// 奖励关：累计中奖 BONUS_NEED 次才触发一次，与开局数无关，未中奖不计入
+function bonusInfo(){
+  const active=save.bonusWins>=BONUS_NEED;
+  return {active,extra:active?BONUS_EXTRA:0,label:active?'奖励关':''};
 }
 function renderHud(active,spinning){
   const box=$('hudMults');box.innerHTML='';
@@ -824,7 +977,7 @@ function comboOf(mult,extra=0){
 }
 
 /* ---------- 游戏状态 ---------- */
-let phase='idle',bet=5,mult=2,lit=[],ball=null,jpSlot=-1,roundBonus=bonusInfo(1);
+let phase='idle',bet=5,mult=2,lit=[],ball=null,jpSlot=-1,roundBonus=bonusInfo();
 let charging=false,chargeStart=0,power=0,lastTs=0,settleT=0,result=null,autoTimer=null,pendingQuickCharge=null;
 let leverStartY=null,leverCurY=null,leverScale=1,dragPower=0,leverVel=0;
 let particles=[],shake=0,banner=null,machineT=0,leverPull=0,lastResult=null,hitSlot=-1,hitT=0;
@@ -856,7 +1009,7 @@ const railAt=s=>{
 };
 // 沿轨能量模型：竖直上行减速度 = 重力 1800 + 轨面当量摩阻 261 = 2061；圆角段 ty 由 -1 渐变至 -0.5
 // 35% 恰好冲到圆角出口（v_c≈sqrt(RAIL_E)，落到右侧）；超过 35% 的动能转为出口切向速度，飞得越来越靠左
-const RAIL_G=1800,RAIL_F=261,RAIL_K=0.75;
+const RAIL_G=1800,RAIL_F=261,RAIL_K=0.56,RAIL_JIT=0.15;
 const RAIL_E=2*(RAIL_G*(LAUNCH.y0-railAt(RAIL.len).y)+RAIL_F*RAIL.len);
 const railV0Sq=p=>p<LAUNCH_MIN?RAIL_E*(p/LAUNCH_MIN)*(p/LAUNCH_MIN):RAIL_E*(1+RAIL_K*(p-LAUNCH_MIN)/(1-LAUNCH_MIN));
 const railH=s=>LAUNCH.y0-railAt(s).y;
@@ -886,12 +1039,22 @@ const SERIES_COLORS=[
   ['#2a1254','#ff3d9a','#ffb3dc'],
   ['#3a1448','#ff7ec8','#ffe6a8'],
   ['#071d46','#28e6ff','#b7f5ff'],
-  ['#3d2606','#ffd447','#fff3b0']
+  ['#3d2606','#ffd447','#fff3b0'],
+  ['#1a0f4a','#8b6bff','#dcd0ff'],
+  ['#062b22','#2ee6a0','#b8ffe3'],
+  ['#3a1006','#ff6b35','#ffd0b0'],
+  ['#1a2230','#9fb8dc','#eef6ff']
 ];
 function starPath(cx,cy,ro,ri,n=5){let d='';for(let i=0;i<n*2;i++){const a=-Math.PI/2+i*Math.PI/n,r=i%2?ri:ro;
   d+=(i?'L':'M')+(cx+Math.cos(a)*r).toFixed(1)+','+(cy+Math.sin(a)*r).toFixed(1);}return d+'Z';}
+let artSeq=0;
 function cardArt(c,locked=false){
-  const [c1,c2,c3]=SERIES_COLORS[c.s],id='g_'+c.id;
+  let [c1,c2,c3]=SERIES_COLORS[c.s]||SERIES_COLORS[0];
+  const v=c.v||0;
+  if(v&1)[c2,c3]=[c3,c2];
+  const id='g_'+c.id+'_'+(++artSeq);
+  const tf=[(v&2)?'translate(180,0) scale(-1,1)':'',(v&4)?'rotate(7 90 112)':''].filter(Boolean).join(' ');
+  const no=c.id.replace(/\D/g,'');
   let art='';
   switch(c.a){
     case 'marble':art=`<circle cx="90" cy="112" r="42" fill="url(#orb_${id})"/><circle cx="76" cy="96" r="11" fill="#fff" opacity=".75"/><path d="M90 58v-22M40 112H20M160 112h-20" stroke="${c3}" stroke-width="4" stroke-linecap="round"/>`;break;
@@ -910,26 +1073,44 @@ function cardArt(c,locked=false){
     case 'koi':art=`<path d="M40 128 C64 80 118 70 142 100 C120 132 72 150 40 128Z" fill="url(#orb_${id})"/><path d="M40 128 L20 106 L26 130 L16 148Z" fill="${c3}"/><circle cx="124" cy="98" r="4" fill="#160d33"/><path d="M72 100 Q90 112 108 104" fill="none" stroke="#fff" stroke-width="4" opacity=".7"/>`;break;
     case 'crown':art=`<path d="M40 140 L48 76 L72 104 L90 62 L108 104 L132 76 L140 140Z" fill="url(#orb_${id})" stroke="${c3}" stroke-width="3"/><rect x="40" y="140" width="100" height="16" rx="5" fill="${c3}"/><circle cx="90" cy="118" r="8" fill="#fff"/>`;break;
     case 'star10':art=`<path d="${starPath(90,108,52,24)}" fill="url(#orb_${id})" stroke="#fff" stroke-width="2"/><text x="90" y="118" text-anchor="middle" font-size="30" font-weight="900" fill="#2a1600" font-family="sans-serif">10×</text>`;break;
+    case 'peg':art=`<circle cx="54" cy="76" r="10" fill="url(#orb_${id})"/><circle cx="126" cy="76" r="10" fill="url(#orb_${id})"/><circle cx="40" cy="116" r="10" fill="url(#orb_${id})"/><circle cx="90" cy="116" r="12" fill="url(#orb_${id})"/><circle cx="140" cy="116" r="10" fill="url(#orb_${id})"/><circle cx="54" cy="156" r="10" fill="url(#orb_${id})"/><circle cx="126" cy="156" r="10" fill="url(#orb_${id})"/><path d="M28 52H152" stroke="${c3}" stroke-width="2" opacity=".5"/>`;break;
+    case 'bumper':art=`<circle cx="90" cy="112" r="42" fill="${c1}" stroke="${c3}" stroke-width="6"/><circle cx="90" cy="112" r="25" fill="url(#orb_${id})"/><circle cx="90" cy="112" r="10" fill="#fff" opacity=".9"/><path d="M90 44v18M90 162v18M22 112h18M140 112h18" stroke="${c3}" stroke-width="5" stroke-linecap="round"/>`;break;
+    case 'flipper':art=`<path d="M34 148 L112 116 Q126 110 126 122 Q126 134 112 140 L38 168Z" fill="url(#orb_${id})"/><path d="M146 148 L68 116 Q54 110 54 122 Q54 134 68 140 L142 168Z" fill="${c2}" stroke="${c3}" stroke-width="2"/><circle cx="42" cy="158" r="7" fill="#fff"/><circle cx="138" cy="158" r="7" fill="#fff"/><circle cx="90" cy="70" r="16" fill="url(#orb_${id})"/>`;break;
+    case 'rail':art=`<path d="M26 60 H118 Q154 60 154 96 V168" fill="none" stroke="${c1}" stroke-width="20" stroke-linecap="round"/><path d="M26 60 H118 Q154 60 154 96 V168" fill="none" stroke="${c3}" stroke-width="5" stroke-linecap="round"/><circle cx="146" cy="152" r="12" fill="url(#orb_${id})"/>`;break;
+    case 'slot':art=`<rect x="26" y="58" width="36" height="106" rx="6" fill="#08091acc" stroke="${c3}" stroke-width="2"/><rect x="72" y="58" width="36" height="106" rx="6" fill="#08091acc" stroke="${c3}" stroke-width="3"/><rect x="118" y="58" width="36" height="106" rx="6" fill="#08091acc" stroke="${c3}" stroke-width="2"/><circle cx="90" cy="136" r="12" fill="url(#orb_${id})"/><path d="${starPath(90,86,12,5)}" fill="${c2}"/>`;break;
+    case 'marquee':art=`<path d="M30 168 V96 Q30 52 90 52 Q150 52 150 96 V168" fill="none" stroke="${c3}" stroke-width="8" stroke-linecap="round"/><path d="M44 168 V98 Q44 66 90 66 Q136 66 136 98 V168" fill="none" stroke="${c2}" stroke-width="3" opacity=".85"/><path d="${starPath(90,114,22,10)}" fill="url(#orb_${id})"/>`;break;
+    case 'gear':art=`<path d="${starPath(90,112,46,36,10)}" fill="${c2}" stroke="${c3}" stroke-width="2"/><circle cx="90" cy="112" r="23" fill="${c1}"/><circle cx="90" cy="112" r="13" fill="url(#orb_${id})"/>`;break;
+    case 'portal':art=`<ellipse cx="90" cy="112" rx="48" ry="60" fill="none" stroke="${c3}" stroke-width="6"/><ellipse cx="90" cy="112" rx="34" ry="46" fill="url(#orb_${id})" opacity=".9"/><ellipse cx="90" cy="112" rx="22" ry="32" fill="${c1}"/><path d="${starPath(90,112,14,6)}" fill="#fff"/>`;break;
+    case 'hourglass':art=`<path d="M48 56 H132 L98 112 L132 168 H48 L82 112Z" fill="none" stroke="${c3}" stroke-width="5" stroke-linejoin="round"/><path d="M58 66 H122 L90 112Z" fill="${c2}" opacity=".85"/><path d="M90 112 L122 158 H58Z" fill="${c2}" opacity=".55"/><circle cx="90" cy="146" r="6" fill="#fff"/>`;break;
+    case 'firework':art=`<path d="${starPath(90,90,54,32,12)}" fill="url(#orb_${id})"/><path d="${starPath(90,90,34,16,8)}" fill="${c3}" opacity=".9"/><circle cx="90" cy="90" r="9" fill="#fff"/><path d="M90 168v-26" stroke="${c3}" stroke-width="4" stroke-linecap="round"/>`;break;
+    case 'dice':art=`<rect x="46" y="68" width="88" height="88" rx="16" fill="url(#orb_${id})" stroke="#fff" stroke-width="2"/><circle cx="70" cy="92" r="7" fill="${c1}"/><circle cx="110" cy="92" r="7" fill="${c1}"/><circle cx="90" cy="112" r="7" fill="${c1}"/><circle cx="70" cy="132" r="7" fill="${c1}"/><circle cx="110" cy="132" r="7" fill="${c1}"/>`;break;
+    case 'ticket':art=`<path d="M30 76 H150 V104 A10 10 0 0 0 150 124 V154 H30 V124 A10 10 0 0 0 30 104Z" fill="url(#orb_${id})" stroke="${c3}" stroke-width="2"/><path d="M112 76 V154" stroke="${c1}" stroke-width="2" stroke-dasharray="5 5"/><path d="${starPath(72,115,20,9)}" fill="#fff"/>`;break;
+    case 'coin':art=`<circle cx="90" cy="112" r="48" fill="url(#orb_${id})" stroke="${c3}" stroke-width="4"/><circle cx="90" cy="112" r="36" fill="none" stroke="${c1}" stroke-width="2" opacity=".6"/><path d="${starPath(90,112,24,11)}" fill="${c3}"/>`;break;
   }
+  const frame=c.r==='SSR'
+    ?`<rect x="4" y="4" width="172" height="232" rx="14" fill="none" stroke="#ffd447" stroke-width="3"/><rect x="10" y="10" width="160" height="220" rx="10" fill="none" stroke="#fff3b0" stroke-width="1" opacity=".55"/>`
+    :`<rect x="7" y="7" width="166" height="226" rx="12" fill="none" stroke="${c3}" stroke-width="2" opacity=".6"/>`;
   return `<svg viewBox="0 0 180 240" xmlns="http://www.w3.org/2000/svg">
     <defs><linearGradient id="bg_${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>
     <radialGradient id="orb_${id}"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="${c3}"/><stop offset="1" stop-color="${c2}"/></radialGradient></defs>
     <rect width="180" height="240" fill="url(#bg_${id})"/>
-    <rect x="7" y="7" width="166" height="226" rx="12" fill="none" stroke="${c3}" stroke-width="2" opacity=".6"/>
-    ${locked?'':`<circle cx="24" cy="28" r="2" fill="#fff" opacity=".7"/><circle cx="156" cy="44" r="2.5" fill="#fff" opacity=".6"/><circle cx="150" cy="196" r="2" fill="#fff" opacity=".7"/>`}
-    ${locked?'':art}
+    ${frame}
+    ${locked?'':`<text x="90" y="32" text-anchor="middle" font-size="9" font-weight="700" fill="${c3}" opacity=".85" font-family="sans-serif">NO.${no||'00'}</text><circle cx="24" cy="28" r="2" fill="#fff" opacity=".7"/><circle cx="156" cy="44" r="2.5" fill="#fff" opacity=".6"/><circle cx="150" cy="196" r="2" fill="#fff" opacity=".7"/>`}
+    ${locked?'':`<g${tf?' transform="'+tf+'"':''}>${art}</g>`}
     <rect x="0" y="188" width="180" height="52" fill="#08091acc"/>
     <text x="90" y="211" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" font-family="sans-serif">${locked?'？？？':c.n}</text>
-    <text x="90" y="230" text-anchor="middle" font-size="10" fill="${c3}" font-family="sans-serif">${SERIES_COLORS[c.s]?SERIES[c.s]:''} · ${c.r}</text>
+    <text x="90" y="230" text-anchor="middle" font-size="10" fill="${c3}" font-family="sans-serif">${SERIES[c.s]||''} · ${c.r}</text>
   </svg>`;
 }
 
 /* ---------- 小卡逻辑 ---------- */
 function drawCard(){
-  let r=Math.random(),tier=r<.55?'N':r<.85?'R':r<.97?'SR':'SSR';
+  let r=Math.random(),tier=r<.55?'N':r<.82?'R':r<.97?'SR':'SSR';
   if(save.pity>=29){tier='SSR';}
   const pool=CARDS.filter(c=>c.r===tier);
-  const c=pool[Math.floor(Math.random()*pool.length)];
+  const unowned=pool.filter(c=>!save.cards[c.id]);
+  const src=(unowned.length&&Math.random()<.65)?unowned:pool;
+  const c=src[Math.floor(Math.random()*src.length)];
   save.pity=tier==='SSR'?0:save.pity+1;
   const existing=save.cards[c.id];
   if(!existing){
@@ -944,7 +1125,7 @@ function drawCard(){
 }
 function checkMilestones(){
   const n=cardCount();
-  for(const m of [{n:4,type:'marbles',v:50,label:'收集4张：+50弹珠'},{n:8,type:'card',v:1,label:'收集8张：+1张小卡'},{n:12,type:'marbles',v:100,label:'收集12张：+100弹珠'},{n:16,type:'skin',v:1,label:'集齐16张：解锁黄金拉杆'}])
+  for(const m of MILESTONES)
     if(n>=m.n&&!save.claimed.includes(m.n)){
       save.claimed.push(m.n);
       if(m.type==='marbles')save.marbles+=m.v;
@@ -967,6 +1148,7 @@ function syncUI(){
   $('setBgmVol').value=bv;$('setBgmVal').textContent=bv+'%';
   $('setSfxVol').value=sv;$('setSfxVal').textContent=sv+'%';
   $('setQuickStart').checked=!!save.quickStart;
+  updateSaveInfo();
   const spinning=phase==='spinning';
   const quickReady=!!save.quickStart&&save.marbles>=5&&(phase==='idle'||phase==='done'||spinning);
   $('ledBest').textContent=save.best;
@@ -989,8 +1171,9 @@ function syncUI(){
   $('mbtnStart').classList.toggle('pulse',canStart&&!save.quickStart);
   $('mbtnLever').classList.toggle('pulse',(phase==='ready'||quickReady)&&!charging);
   $('btnSound').textContent=save.sound?'♪ 音效开':'♪ 音效关';
-  const nextBonus=bonusInfo(save.stats.rounds+1);
-  const nextHint=nextBonus.active?'（下一局 '+nextBonus.label+' · 亮灯 +'+nextBonus.extra+'）':'';
+  const nextHint=roundBonus.active?'':(save.bonusWins>=BONUS_NEED
+    ?'（下一局 奖励关 · 亮灯 +'+BONUS_EXTRA+'）'
+    :'（中奖 '+save.bonusWins+'/'+BONUS_NEED+' 触发奖励关）');
   $('statusText').textContent=spinning?(roundBonus.active?roundBonus.label+' · 倍率轮动中……':'倍率轮动中……'):
     phase==='ready'?('本局 '+mult+' 倍 · '+litN+' 条亮灯轨道'+(roundBonus.active?'（'+roundBonus.label+' · 点位 +'+roundBonus.extra+'）':'')+' → 可加注至 '+Math.min(99,bet+save.marbles)+' 珠，向下拉到 35% 以上松手发射！'):
     phase==='launching'?(launching&&launching.fail?'力度不足，母球滑回……':'发射中……'):phase==='flying'?'弹珠下落中……':
@@ -1027,7 +1210,8 @@ function startRound(){
   if(save.marbles<5){pendingQuickCharge=null;toast('弹珠不足，点「开始」自动补珠');syncUI();return;}
   bet=5; // 每局初始固定 5 颗，局内可用「＋/－」调整本次投入
   save.marbles-=bet;save.bet=bet;save.stats.rounds++;
-  roundBonus=bonusInfo(save.stats.rounds);
+  roundBonus=bonusInfo();
+  if(roundBonus.active)save.bonusWins-=BONUS_NEED;
   const target=MULTIPLIERS[Math.floor(Math.random()*MULTIPLIERS.length)];
   lit=new Array(SLOT_N).fill(false);jpSlot=-1;ball=null;hitSlot=-1;hitT=0;clearPayout();phase='spinning';
   tone(440,.06,'square',.04);persist();syncUI();
@@ -1043,8 +1227,8 @@ function startRound(){
       mult=target;lit=comboOf(mult,roundBonus.extra);
       const litIdx=lit.map((v,i)=>v?i:-1).filter(i=>i>=0);
       jpSlot=Math.random()<.08&&litIdx.length?litIdx[Math.floor(Math.random()*litIdx.length)]:-1;
-      phase='ready';banner={text:roundBonus.active?(roundBonus.pos===BONUS_START?'奖励关 · 点位+2':'奖励延续 · 点位+2'):mult+'×',t:roundBonus.active?1.5:1.1};
-      if(roundBonus.active)toast('✨ '+roundBonus.label+'：本局亮灯点位 +'+roundBonus.extra+'（剩 '+roundBonus.left+' 局）',true);
+      phase='ready';banner={text:roundBonus.active?'奖励关 · 点位+2':mult+'×',t:roundBonus.active?1.5:1.1};
+      if(roundBonus.active)toast('✨ 奖励关：本局亮灯点位 +'+roundBonus.extra,true);
       renderHud(mult,false);syncUI();tone(760,.12,'triangle',.07);
       if(pendingQuickCharge){
         const src=pendingQuickCharge;pendingQuickCharge=null;
@@ -1097,6 +1281,7 @@ function settle(slot){
   spawnParticles(px,py,hit?(jp?'#3ee89a':'#ffd447'):'#7fd8ff',hit?28:8);
   if(hit){
     save.marbles+=win;save.stats.wins++;save.stats.earned+=win;
+    save.bonusWins=Math.min(BONUS_NEED,save.bonusWins+1);
     save.totalMarbles+=win;save.score+=win;save.best=Math.max(save.best,save.score);
     winSound(mult);shake=mult>=10?14:mult>=8?10:5;
     banner={text:(jp?'JP ×2 ':'')+(mult>=10?mult+'× 大奖 +'+win+' 珠':'+'+win+' 珠'),t:jp?2.2:mult>=10?2.0:1.4};
@@ -1186,12 +1371,14 @@ $('btnRevealDone').onclick=()=>{closeReveal();if($('autoPlay').checked&&save.mar
 let albumFilter='all';
 function showAlbum(){
   const owned=cardCount();
-  $('albumSub').textContent='已收集 '+owned+'/'+CARDS.length+' 张 · 集齐解锁「黄金拉杆」';
+  $('albumSub').textContent='已收集 '+owned+'/'+CARDS.length+' 张 · 8 系列各 12 张 · 收集 16 张解锁「黄金拉杆」';
   $('shardInfo').textContent='碎片 N:'+save.shards.N+' R:'+save.shards.R+' SR:'+save.shards.SR+' SSR:'+save.shards.SSR;
-  const tabs=[['all','全部 '+owned+'/16'],...SERIES.map((s,i)=>[i,s])];
-  $('albumTabs').innerHTML='';
+  const tabs=[['all','全部 '+owned+'/'+CARDS.length],...SERIES.map((s,i)=>[i,s+' '+CARDS.filter(c=>c.s===i&&save.cards[c.id]).length+'/12'])];
+  const tabBox=$('albumTabs');tabBox.innerHTML='';
+  const tabFrag=document.createDocumentFragment();
   tabs.forEach(([k,label])=>{const b=document.createElement('button');b.className='tab'+(albumFilter===k?' on':'');
-    b.textContent=label;b.onclick=()=>{albumFilter=k;showAlbum();};$('albumTabs').appendChild(b);});
+    b.textContent=label;b.onclick=()=>{albumFilter=k;showAlbum();};tabFrag.appendChild(b);});
+  tabBox.appendChild(tabFrag);
   const avail=redeemableByRarity();
   const ex=$('exchangeGrid');ex.innerHTML='';
   Object.keys(EXCHANGE).forEach(r=>{
@@ -1204,15 +1391,17 @@ function showAlbum(){
   ex.querySelectorAll('button[data-ex]').forEach(b=>b.onclick=()=>exchangeRarity(b.dataset.ex));
   $('btnExchangeAll').disabled=!Object.values(avail).some(v=>v>0);
   const grid=$('albumGrid');grid.innerHTML='';
+  const gridFrag=document.createDocumentFragment();
   CARDS.filter(c=>albumFilter==='all'||c.s===albumFilter).forEach(c=>{
     const has=save.cards[c.id],d=document.createElement('div');
-    d.className='card-item'+(has?'':' locked');
+    d.className='card-item'+(has?'':' locked')+(c.r==='SSR'?' ssr':'');
     d.innerHTML=cardArt(c,!has)+(has?`<span class="rare rare-${c.r}">${c.r}</span><span class="starbadge">${'★'.repeat(has.star||1)}</span>`+(has.cnt>1?`<span class="cnt">×${has.cnt}</span>`:''):'');
     if(has)d.title='点击合成/查看：'+c.n;
     d.onclick=()=>{if(!has)trySynth(c);else toast(c.n+' · '+(has.star||1)+'★ · 持有×'+(has.cnt||1));};
-    grid.appendChild(d);
+    gridFrag.appendChild(d);
   });
-  const ms=[4,8,12,16].map(n=>`${n}张：${n===4?'+50珠':n===8?'+1张小卡':n===12?'+100珠':'黄金拉杆皮肤'}${save.claimed.includes(n)?' ✓':''}`);
+  grid.appendChild(gridFrag);
+  const ms=MILESTONES.map(m=>`${m.n}张：${m.label.split('：')[1]}${save.claimed.includes(m.n)?' ✓':''}`);
   const synth=CARDS.filter(c=>(save.shards[c.r]||0)>=RARITY[c.r].synth).length;
   $('milestoneInfo').innerHTML='里程碑：'+ms.join(' · ')+'<br>重复卡自动升星，满星转碎片；碎片够 '+synth+' 张卡可点击灰色卡位定向合成。';
   $('albumModal').classList.add('show');
@@ -1240,7 +1429,7 @@ function trySynth(c){
   const need=RARITY[c.r].synth;
   if((save.shards[c.r]||0)<need){toast('需要 '+need+' 个 '+c.r+' 碎片，当前 '+(save.shards[c.r]||0));return;}
   save.shards[c.r]-=need;save.cards[c.id]={star:1,cnt:1};
-  persist();checkMilestones();persist();cardSound();toast('✦ 合成成功：'+c.n,true);showAlbum();
+  persist();checkMilestones();persist();syncUI();cardSound();toast('✦ 合成成功：'+c.n,true);showAlbum();
 }
 
 /* 立体银钉贴图（只渲染一次，避免每帧给 126 颗钉各建渐变） */
@@ -1677,7 +1866,8 @@ $('hudSet').onclick=()=>{syncUI();$('settingsModal').classList.add('show');};
 $('hudRank').onclick=()=>{
   $('rankInfo').innerHTML='<div>最高分：<b>'+save.best+'</b></div><div>当前积分：<b>'+save.score+'</b></div>'+
     '<div>累计弹子：<b>'+save.totalMarbles+'</b></div><div>最高倍率：<b>'+save.bestMult+'×</b></div>'+
-    '<div>最长连击：<b>'+save.maxStreak+'</b></div><div>总局数 / 中奖：<b>'+save.stats.rounds+' / '+save.stats.wins+'</b></div>';
+    '<div>最长连击：<b>'+save.maxStreak+'</b></div><div>总局数 / 中奖：<b>'+save.stats.rounds+' / '+save.stats.wins+'</b></div>'+
+    '<div>奖励关进度：<b>'+save.bonusWins+' / '+BONUS_NEED+' 次中奖</b></div>';
   $('rankModal').classList.add('show');
 };
 $('btnAlbum').onclick=showAlbum;
@@ -1694,6 +1884,8 @@ $('setQuickStart').onchange=e=>{
   save.quickStart=e.target.checked;persist();syncUI();
   toast(save.quickStart?'已开启：弹珠≥5 颗，直接拉右侧「拉」把手即可开局':'已关闭：需先点「开始」轮动倍率');
 };
+$('btnManualSave').onclick=manualSave;
+$('btnLoadSave').onclick=loadManual;
 function resetSave(){
   const keep={sound:save.sound,bgm:save.bgm,bgmVol:save.bgmVol,sfxVol:save.sfxVol,quickStart:save.quickStart};
   save=defaultSave();Object.assign(save,keep);
@@ -1714,6 +1906,7 @@ document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{
   else o.classList.remove('show');
 }));
 
+if(!save.savedAt)persist();
 syncUI();
 })();
 </script>
