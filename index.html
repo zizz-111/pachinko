@@ -871,6 +871,14 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&save.bgm&
 function stepBall(b,dt,sound=true){
   b.age=(b.age||0)+dt;
   b.hits=(b.hits||0);
+  if(b.glide){
+    // 顶部导轨滚动耗能：摩擦减速至阈值后脱离导轨，竖直落入钉板
+    const sp=Math.abs(b.vx),ns=Math.max(b.gStop,sp-GLIDE_A*dt);
+    b.vx=-ns;b.x-=ns*dt;b.y=PLAY_TOP+b.r;
+    if(b.trail){b.trail.push({x:b.x,y:b.y});if(b.trail.length>16)b.trail.shift();}
+    if(ns<=b.gStop+1)b.glide=false;
+    return false;
+  }
   // 真机背板微倾仿射：上行时重力沿板分量+滚阻矩同向（有效重力 1800×1.22=2196，阻尼 0.34）；下行略增（×1.03=1854），阻尼 0.20
   const up=b.vy<0;
   b.vy+=(up?2196:1854)*dt;
@@ -894,9 +902,9 @@ function stepBall(b,dt,sound=true){
     corner(WALL_L+CR_WALL,b.x<WALL_L+CR_WALL);
     corner(WALL_R-CR_WALL,b.x>WALL_R-CR_WALL);
   }
-  if(b.y<PLAY_TOP+b.r){b.y=PLAY_TOP+b.r;b.vy=Math.abs(b.vy)*0.35;}
-  if(b.x<WALL_L+b.r){b.x=WALL_L+b.r;b.vx=Math.abs(b.vx)*0.35;}
-  if(b.x>WALL_R-b.r){b.x=WALL_R-b.r;b.vx=-Math.abs(b.vx)*0.35;}
+  if(b.y<PLAY_TOP+b.r){b.y=PLAY_TOP+b.r;b.vy=Math.abs(b.vy)*0.15;}
+  if(b.x<WALL_L+b.r){b.x=WALL_L+b.r;b.vx=Math.abs(b.vx)*0.15;}
+  if(b.x>WALL_R-b.r){b.x=WALL_R-b.r;b.vx=-Math.abs(b.vx)*0.15;}
   const rowNow=Math.floor((b.y-pegY0)/pegDy);
   const r0=Math.max(0,rowNow-1),r1=Math.min(pegRows-1,rowNow+2);
   for(let row=r0;row<=r1;row++)for(const p of PEG_BY_ROW[row]){
@@ -907,11 +915,11 @@ function stepBall(b,dt,sound=true){
       b.x=p.x+nx*rr;b.y=p.y+ny*rr;
       const vn=b.vx*nx+b.vy*ny;
       if(vn<0){
-        const e=0.33;
+        const e=0.16;
         b.vx-=(1+e)*vn*nx;b.vy-=(1+e)*vn*ny;
         const tx=-ny,ty=nx,vt=b.vx*tx+b.vy*ty;
         b.vx-=0.12*vt*tx;b.vy-=0.12*vt*ty;
-        b.vx+=(Math.random()-.5)*30;b.vy+=(Math.random()-.5)*6;
+        b.vx+=(Math.random()-.5)*45;b.vy+=(Math.random()-.5)*6;
         b.hits++;
         if(sound)pegSound(-vn/600);
         b.flash=1;p.glow=1;
@@ -927,7 +935,7 @@ function stepBall(b,dt,sound=true){
           const d=Math.sqrt(d2),nx=dx/d,ny=dy/d;
           b.x=sx+nx*rr;b.y=cy+ny*rr;
           const vn=b.vx*nx+b.vy*ny;
-          if(vn<0){b.vx-=(1.25)*vn*nx;b.vy-=(1.25)*vn*ny;b.vx*=.85;
+          if(vn<0){b.vx-=0.5*vn*nx;b.vy-=0.5*vn*ny;b.vx*=.85;
             const di=DIVS.indexOf(sx);if(di>=0)divTilt[di]=clamp(b.vx/1400,-.32,.32);}
         }
       }
@@ -939,14 +947,20 @@ function stepBall(b,dt,sound=true){
   if(b.y>b.vy*dt&&b.trail){b.trail.push({x:b.x,y:b.y});if(b.trail.length>16)b.trail.shift();}
   return b.y>=SLOT_BOT-4;
 }
+let gaussSpare=null;
+function gauss(){if(gaussSpare!==null){const v=gaussSpare;gaussSpare=null;return v;}
+  let u=0,v=0;while(u<=1e-12)u=Math.random();v=Math.random();
+  const r=Math.sqrt(-2*Math.log(u));gaussSpare=r*Math.sin(2*Math.PI*v);return r*Math.cos(2*Math.PI*v);}
 function makeBall(power){
-  // 竖直发射通道贴右壁，母球撞右上圆角顺势拐出：V=sqrt(v0sq-RAIL_E)，水平向左飞出；35% 残速≈0 落右侧，力度越大越偏左，并带 ±15% 出射扰动避免满力全落最左槽
-  const V=Math.sqrt(Math.max(0,railV0Sq(power)-RAIL_E))*(1+(Math.random()-.5)*2*RAIL_JIT),t=railAt(RAIL.len);
+  // 球从右上圆角水平向左飞出并沿顶部导轨滚动：初速由目标滑行距离决定，门槛附近叠加半正态脱手扰动
+  const u=exitU(power),t=railAt(RAIL.len);
+  const V0=glideV0(u)+GLIDE_JIT*(1-u)*Math.abs(gauss());
   return {x:t.x+(Math.random()-.5)*4,y:t.y,
-    vx:V*t.tx,vy:V*t.ty,r:ballR,flash:0,trail:[],age:0,hits:0,stall:0};
+    vx:V0*t.tx,vy:0,r:ballR,flash:0,trail:[],age:0,hits:0,stall:0,
+    glide:true,gStop:GLIDE_ALPHA*V0};
 }
-/* 12 槽落点概率参考表：RAIL_K=0.56 + 出口 ±15% 速度扰动，12 万球离线蒙特卡洛标定（亮灯点位为每局随机，不受此表约束） */
-const slotProb=[0.11154,0.02857,0.04761,0.06696,0.08590,0.10786,0.12601,0.13013,0.11743,0.08402,0.04445,0.04953];
+/* 12 槽落点概率参考表：顶部导轨摩擦模型 20 万球离线蒙特卡洛标定（亮灯点位为每局随机，不受此表约束） */
+const slotProb=[0.04156,0.03782,0.06827,0.09718,0.11384,0.11781,0.11686,0.11107,0.10267,0.08516,0.05185,0.05591];
 for(const p of PEGS)p.glow=0;
 const MULTIPLIERS=[2,4,6,8,10];
 const LIT_COUNT={2:4,4:3,6:2,8:1,10:1};
@@ -1008,10 +1022,13 @@ const railAt=s=>{
   const g=seg[lo],u=s-cum[lo];return {x:g.x+g.tx*u,y:g.y+g.ty*u,tx:g.tx,ty:g.ty};
 };
 // 沿轨能量模型：竖直上行减速度 = 重力 1800 + 轨面当量摩阻 261 = 2061；圆角段 ty 由 -1 渐变至 -0.5
-// 35% 恰好冲到圆角出口（v_c≈sqrt(RAIL_E)，落到右侧）；超过 35% 的动能转为出口切向速度，飞得越来越靠左
-const RAIL_G=1800,RAIL_F=261,RAIL_K=0.56,RAIL_JIT=0.15;
+// 球从右上圆角水平向左飞出后，沿顶部玻璃导轨滚动耗能（减速度 1200），滑行距离 D(u)=0+400u 与力度成正比
+// 能量与滑行距离线性对应：V0²=2aD+v_stop²；到导轨末端剩余横速很小，钉板散射主导落点，两端边缘槽概率自然抬高
+const RAIL_G=1800,RAIL_F=261,GLIDE_A=1200,GLIDE_ALPHA=0.06,GLIDE_D0=0,GLIDE_D1=400,GLIDE_JIT=50;
 const RAIL_E=2*(RAIL_G*(LAUNCH.y0-railAt(RAIL.len).y)+RAIL_F*RAIL.len);
-const railV0Sq=p=>p<LAUNCH_MIN?RAIL_E*(p/LAUNCH_MIN)*(p/LAUNCH_MIN):RAIL_E*(1+RAIL_K*(p-LAUNCH_MIN)/(1-LAUNCH_MIN));
+const exitU=p=>clamp((p-LAUNCH_MIN)/(1-LAUNCH_MIN),0,1);
+const glideV0=u=>Math.sqrt(2*GLIDE_A*(GLIDE_D0+(GLIDE_D1-GLIDE_D0)*u)+(GLIDE_A*GLIDE_ALPHA)**2);
+const railV0Sq=p=>p<LAUNCH_MIN?RAIL_E*(p/LAUNCH_MIN)*(p/LAUNCH_MIN):RAIL_E+glideV0(exitU(p))**2;
 const railH=s=>LAUNCH.y0-railAt(s).y;
 let launching=null,launchBall=null;
 function startPayout(win){
