@@ -413,7 +413,7 @@ body{background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/
           <li>点机内红色「开始」按所选<b>投珠数（5~99 颗，默认 5 颗）</b>开局，倍率<em>轮动</em>停在 <b>2 / 4 / 6 / 8 / 10 倍</b>之一；倍率出来后可在拉杆前<em>继续加注至 99 颗</em>。</li>
           <li>倍率越高，亮灯轨道越少（数量显示在「亮灯轨道数量」框），<b>每局亮灯点位随机分布</b>；弹珠经真实钉板碰撞落进<em>亮灯轨道</em>即中奖，得珠 = 投入 × 倍率，中奖口逐颗吐珠。</li>
           <li><b>奖励关</b>：每 10 局中第 8 局为奖励关，奖励关及随后连续两局亮灯点位各 <b>+2</b>（共 3 局加码），状态栏会提前提示下一局是否为奖励关。</li>
-          <li>连中同一轨道 <b>3/4/5 次</b>额外 +1/2/3 珠；亮灯槽偶尔闪<em>绿色 JP</em>，命中该槽奖励 ×2。</li>
+          <li>连中同一轨道 <b>3/4/5 次</b>额外 +1/2/3 珠；每局有 <b>8% 概率</b>在某个亮灯槽亮起<em>绿色 JP 灯</em>，命中该槽本局收益 <b>×2</b>（绿点只出现在亮灯槽内）。</li>
           <li>赢珠每满 <b>30 颗</b>吐 1 张小卡（单局最多 5 张），<em>6 倍及以上中奖额外 +1 张</em>；不足 30 颗的余额累计到下一局。</li>
           <li>卡册里<em>重复小卡</em>可按稀有度换弹珠：<b>N +20 / R +50 / SR +120 / SSR +300 珠</b>（每张至少保留 1 张）。</li>
           <li><b>发射</b>：在机台右侧「拉」把手上按住，<em>向下拉</em>蓄力，松手发射（也可按住空格键）。真机轨道带坡度：母球从右下发射位沿右侧白色玻璃通道上行会越走越慢；力度到 <b>35% 以上</b>才能冲到右上出口，然后以<em>抛物线</em>向左飞出——<b>力度小落右侧、力度大落左侧</b>，进入钉板后落点由碰撞决定；低于 35% 母球会在半途停下、滑回发射位（不耗本局珠，可重拉）。</li>
@@ -499,7 +499,7 @@ body{background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/
       <li><b>补珠</b>：点顶部「＋ 免费加弹」或右侧「＋ 免费补珠 100 颗」免费补珠；弹珠不足时点「开始」也会自动补 100 颗。</li>
       <li><b>发射</b>：在机台右侧「拉」把手上按住，<em>向下拉</em>蓄力，松手发射（也可按住空格键）。母球从右下发射位沿右侧白色玻璃通道上行：真机轨道带坡度，<b>越往上越慢</b>；力度到 <b>35% 以上</b>才能沿机台内部右上圆角顺势拐出，接着<em>抛物线</em>向左飞入钉板——<b>力度小落右侧、力度大落左侧</b>；低于 35% 会在半途停下并滑回发射位、可重拉（不扣本局珠）。</li>
       <li><b>物理</b>：钉板略有后倾坡度——球向上弹起时减速更快、向下时略快，钉与钉之间按真实碰撞衰减；落点由钉板碰撞决定，技巧与运气各半。</li>
-      <li><b>中奖</b>：球落进亮灯槽，得珠 = 投珠 × 本局倍率；6 倍及以上中奖额外吐小卡。</li>
+      <li><b>中奖</b>：球落进亮灯槽，得珠 = 投珠 × 本局倍率；每局有 8% 概率在某个亮灯槽亮起绿色 JP 灯，命中该槽收益 ×2；6 倍及以上中奖额外吐小卡。</li>
       <li><b>小卡</b>：16 张分 4 系，重复自动升星，满星转碎片，碎片可合成指定缺卡；集齐送黄金拉杆皮肤。顶部「我的背包」可查看卡册与兑换。</li>
       <li><b>音乐与设置</b>：内置 3 首 8-bit 电子背景音乐，首次点击机台后自动播放、每首约 34 秒随机轮换；点顶部「⚙ 设置」可分别开关音乐/音效、调节音量，或重置存档（0 张小卡、初始 200 颗弹珠）。</li>
     </ul>
@@ -535,7 +535,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const raf=(typeof window.requestAnimationFrame==='function')?window.requestAnimationFrame.bind(window):cb=>setTimeout(()=>cb(Date.now()),16);
 const nowMs=()=>((window.performance&&typeof performance.now==='function')?performance.now():Date.now());
 const W=600,H=1040,WALL_L=18,WALL_R=600,PLAY_TOP=206,CR_WALL=72,CR=60,CORNER_CY=278;
-const SLOT_TOP=748,SLOT_BOT=842,SLOT_N=12,SLOT_X0=22,SLOT_W=44;
+const SLOT_TOP=748,SLOT_BOT=842,SLOT_N=12,SLOT_X0=21,SLOT_W=46;
 const PAYOUT_TOP=892,MOUTH_X=168,MOUTH_Y=966;
 const pegRows=12,pegDx=48,pegDy=40,pegY0=265,pegR=4.2,ballR=12;
 const LAUNCH_MIN=0.35; // 发射门槛：力度≈35% 即可冲出圆角，低于此值滑回发射位
@@ -1029,7 +1029,7 @@ function startRound(){
   save.marbles-=bet;save.bet=bet;save.stats.rounds++;
   roundBonus=bonusInfo(save.stats.rounds);
   const target=MULTIPLIERS[Math.floor(Math.random()*MULTIPLIERS.length)];
-  lit=new Array(SLOT_N).fill(false);ball=null;hitSlot=-1;hitT=0;clearPayout();phase='spinning';
+  lit=new Array(SLOT_N).fill(false);jpSlot=-1;ball=null;hitSlot=-1;hitT=0;clearPayout();phase='spinning';
   tone(440,.06,'square',.04);persist();syncUI();
   let ticks=0;
   const quick=pendingQuickCharge!=null;
@@ -1426,10 +1426,10 @@ function draw(now){
       ctx.restore();
     }
   }
-  // 12 格圆孔灯排：暗色圆孔 + 细竖条，仅亮灯为红/JP 绿灯
+  // 12 格圆孔灯排：暗色圆孔 + 细竖条，亮灯为红色；8% 概率其中一个亮灯槽为绿色 JP 灯（命中 ×2）
   ctx.textAlign='center';
   for(let i=0;i<SLOT_N;i++){
-    const x=SLOT_X0+i*SLOT_W,cx=x+SLOT_W/2,on=lit[i],jp=on&&phase==='ready'&&i===jpSlot;
+    const x=SLOT_X0+i*SLOT_W,cx=x+SLOT_W/2,on=lit[i],jp=on&&i===jpSlot;
     // 细竖条（灯槽分隔）
     ctx.fillStyle='rgba(150,180,212,.35)';roundRect(cx-SLOT_W/2-1.5,SLOT_TOP+24,2,SLOT_BOT-SLOT_TOP-26,1);ctx.fill();
     // 暗色圆孔
