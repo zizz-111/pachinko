@@ -376,6 +376,7 @@ body{background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/
 .relic-rare{font-size:10px;padding:2px 6px;border-radius:99px;background:#2d2248;color:#cbb4ff;white-space:nowrap}
 .relic-rare.SR{background:#1c3a4d;color:#7ce3ff}
 .relic-rare.SSR{background:#45330d;color:#ffd76a}
+.relic-rare.skip{background:#16362d;color:#8ee9c8}
 .mini-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 .mini-card{background:#0d1624;border:1px solid var(--line);border-radius:12px;padding:12px}
 .mini-entries{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
@@ -713,7 +714,7 @@ body.adventure .adv-side .adv-cond{margin:0 0 10px}
 <!-- Rogue-like 冒险 -->
 <div class="overlay" id="rogueModal">
   <div class="modal" style="max-width:820px">
-    <div class="row-between"><div><h2>⚔ Rogue-like 冒险</h2><p class="sub">30 关冒险 · 每关三选一遗物 · 第10关起单关 debuff · 按通关数发奖</p></div>
+    <div class="row-between"><div><h2>⚔ Rogue-like 冒险</h2><p class="sub">30 关冒险 · 每关先选加成或跳过领 50 珠 · 第10关起单关 debuff · 按通关数发奖</p></div>
       <button class="icon-btn" data-close="rogueModal">关闭</button></div>
     <div id="hubRogue"></div>
     <div class="btn-row"><button class="cta" data-close="rogueModal">返回机台</button></div>
@@ -1007,6 +1008,8 @@ function sanitizeSave(o){
       picks:Array.isArray(r.picks)?r.picks.filter(x=>typeof x==='string'&&/^[a-zA-Z0-9_]{1,32}$/.test(x)).slice(0,3):[],
       view:r.view==='relic'?'relic':'main',active:r.active===true,
       log:Array.isArray(r.log)?r.log.map(x=>String(x).slice(0,120)).slice(-8):[]};
+    if(r.scoreBase!==1)out.rogue.score=Math.round(out.rogue.score/2);
+    out.rogue.scoreBase=1;
   }
   const dm=defaultSave().mini;
   out.mini=Object.assign({},dm);
@@ -1015,7 +1018,7 @@ function sanitizeSave(o){
   }
   return out;
 }
-function loadSave(){try{const raw=localStorage.getItem(SAVE_KEY);if(raw)return sanitizeSave(JSON.parse(raw));}catch(e){}return defaultSave();}
+function loadSave(){try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const s=sanitizeSave(JSON.parse(raw));if(s.rogue&&s.rogue.scoreBase===1&&!JSON.parse(raw).rogue?.scoreBase)try{localStorage.setItem(SAVE_KEY,JSON.stringify(s));}catch(e){}return s;}}catch(e){}return defaultSave();}
 let save=loadSave();
 function persist(){save.savedAt=new Date().toISOString();try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
 /* 手动存档槽：与自动存档分开，避免误操作或重置后无法找回 */
@@ -1483,7 +1486,8 @@ let gainedCards=[];
 /* ---------- UI 更新 ---------- */
 let adventureView=false;
 function syncUI(){
-  const rg=rgActive(),pool=rg?rg.marbles:save.marbles;
+  const rgRelic=adventureView&&save.rogue&&save.rogue.view==='relic'?save.rogue:null;
+  const rg=rgActive()||rgRelic,pool=rg?rg.marbles:save.marbles;
   $('resMarbles').textContent=pool;
   $('resMarblesLabel').textContent=rg&&adventureView?'冒险弹珠':'弹珠';
   $('boardBet').textContent=bet;
@@ -1498,7 +1502,7 @@ function syncUI(){
   $('setQuickStart').checked=!!save.quickStart;
   updateSaveInfo();
   const spinning=phase==='spinning';
-  const quickReady=!!save.quickStart&&pool>=5&&(phase==='idle'||phase==='done'||spinning);
+  const quickReady=!rgRelicPending()&&!!save.quickStart&&pool>=5&&(phase==='idle'||phase==='done'||spinning);
   const litN=lit.filter(Boolean).length;
   if(rg&&adventureView){
     // 冒险独立界面：机台顶部只显示冒险数据，不再显示主游戏弹珠/积分
@@ -1526,11 +1530,11 @@ function syncUI(){
   $('slotProgress').textContent='卡槽进度 '+save.slot+'/'+CARD_NEED;
   document.querySelectorAll('#betChips .chip').forEach(el=>el.classList.toggle('on',+el.dataset.bet===bet));
   if(!spinning)renderHud(phase==='ready'?mult:null,false);
-  const canStart=phase!=='ready'&&phase!=='launching'&&phase!=='flying'&&phase!=='settling'&&phase!=='cards'&&!spinning&&pool>=5;
+  const canStart=!rgRelicPending()&&phase!=='ready'&&phase!=='launching'&&phase!=='flying'&&phase!=='settling'&&phase!=='cards'&&!spinning&&pool>=5;
   $('betInput').disabled=spinning||phase==='launching'||phase==='flying'||phase==='settling';
   $('mbtnStart').textContent=pool<5?'补珠':'开始';
-  $('mbtnStart').disabled=phase==='ready'||phase==='launching'||phase==='flying'||phase==='settling'||phase==='cards'||spinning;
-  $('mbtnLever').disabled=phase!=='ready'&&!quickReady;
+  $('mbtnStart').disabled=rgRelicPending()||phase==='ready'||phase==='launching'||phase==='flying'||phase==='settling'||phase==='cards'||spinning;
+  $('mbtnLever').disabled=rgRelicPending()||(phase!=='ready'&&!quickReady);
   $('mbtnStart').classList.toggle('pulse',canStart&&!save.quickStart);
   $('mbtnLever').classList.toggle('pulse',(phase==='ready'||quickReady)&&!charging);
   $('btnSound').textContent=save.sound?'♪ 音效开':'♪ 音效关';
@@ -1539,7 +1543,8 @@ function syncUI(){
     :'（中奖 '+save.bonusWins+'/'+BONUS_NEED+' 触发奖励关）'));
   const rgTag=rg&&adventureView?'【冒险 第'+rg.stage+'/'+RG_STAGE_MAX+'关 · '+rg.score+'/'+rg.goal+'分 · 弹射剩余 '+Math.max(0,rg.stageLimit-rg.stageShots)+'/'+rg.stageLimit+' 次 · 冒险弹珠 '+rg.marbles+' 颗】':'';
   const endHint=adventureView?'':(rg?'（点「⚔ 进入冒险」可结束结算）':nextHint);
-  $('statusText').textContent=rgTag+(spinning?(roundBonus.active?roundBonus.label+' · 倍率轮动中……':'倍率轮动中……'):
+  $('statusText').textContent=rgRelicPending()?'⚔ 请先选择一项遗物加成，或点「50弹珠」，之后才可继续发射':
+    rgTag+(spinning?(roundBonus.active?roundBonus.label+' · 倍率轮动中……':'倍率轮动中……'):
     phase==='ready'?('本局 '+mult+' 倍 · '+litN+' 条亮灯轨道'+(roundBonus.active?'（'+roundBonus.label+' · 点位 +'+roundBonus.extra+'）':'')+' → 可加注至 '+Math.min(99,bet+pool)+' 珠，≥35% 发射 · 中等力度偏中间槽 / 满力过力回弹向右！'):
     phase==='launching'?(launching&&launching.fail?'力度不足，母球滑回……':'发射中……'):phase==='flying'?'弹珠下落中……':
     phase==='settling'?'结算中……':phase==='cards'?'翻看小卡……':
@@ -1574,6 +1579,7 @@ function setBet(v){
 let spinTimer=null,spinMult=2;
 function startRound(){
   clearTimeout(autoTimer);autoTimer=null;
+  if(rgRelicGate())return;
   if(phase==='launching'||phase==='flying'||phase==='settling'||phase==='ready'||phase==='spinning'||phase==='cards'||charging)return;
   clearTimeout(spinTimer);
   const rg=rgActive(),pool=rg?rg.marbles:save.marbles;
@@ -1617,7 +1623,7 @@ function startRound(){
   spin();
 }
 function launch(p){
-  if(phase!=='ready')return;
+  if(rgRelicGate()||phase!=='ready')return;
   const fail=p<LAUNCH_MIN-1e-6,v0sq=railV0Sq(p);
   rgShotPower=p;
   if(!fail){achEvent('launches',1);if(p>=.95)achEvent('fullPower',1);if(p>=.35&&p<=.45)achEvent('softLaunch',1);}
@@ -1653,14 +1659,14 @@ function rgSettle(slot,rg){
   let pts=0;
   if(hit){
     rg.marbles+=win;rg.misses=0;rg.streak++;
-    pts=win*2*eff.scoreMul;
+    pts=win*eff.scoreMul;
     if(eff.star&&Math.random()<eff.star)pts*=2;
     if(eff.spot&&Math.random()<eff.spot)pts*=2;
     if(eff.gear&&rg.streak>=2)pts*=1+Math.min(1,(rg.streak-1)*.2);
     if(eff.gold&&rgShotPower>=.999)pts*=2;
     if(eff.soft&&rgShotPower<=.351)pts*=1.3;
     if(eff.multAdd)pts*=1+eff.multAdd*.25;
-    if(eff.edge&&(slot===0||slot===SLOT_N-1))pts+=30;
+    if(eff.edge&&(slot===0||slot===SLOT_N-1))pts+=15;
     pts=Math.round(pts);rg.score+=pts;
     if(Math.random()<eff.bounce){rg.marbles++;rgLog('滚珠轴承返还 1 珠');}
     if(eff.free&&rg.stageShots<=eff.free){rg.marbles+=3;rgLog('玻璃珠囊 +3 珠');}
@@ -2235,11 +2241,12 @@ raf(tick);
 
 /* ---------- 输入 ---------- */
 let chargeSource=null;
-function startCharge(src='pointer'){if(phase!=='ready'||charging)return;charging=true;chargeSource=src;chargeStart=nowMs();power=.06;syncUI();}
+function startCharge(src='pointer'){if(rgRelicGate()||phase!=='ready'||charging)return;charging=true;chargeSource=src;chargeStart=nowMs();power=.06;syncUI();}
 function endCharge(){if(!charging)return;const p=power;charging=false;chargeSource=null;power=0;leverStartY=null;leverCurY=null;launch(p);}
 function cancelCharge(){charging=false;chargeSource=null;power=0;pendingQuickCharge=null;leverStartY=null;leverCurY=null;dragPower=.06;syncUI();}
 // 免按「开始」：弹珠≥5 时直接拉杆/按空格即自动开局并接续蓄力
 function quickTrigger(src){
+  if(rgRelicGate())return true;
   const rg=rgActive(),pool=rg?rg.marbles:save.marbles;
   if(!save.quickStart||pool<5)return false;
   if(phase==='idle'||phase==='done'){pendingQuickCharge=src;startRound();return true;}
@@ -2461,7 +2468,7 @@ const RELICS=[
   {id:'r_beacon',name:'灯塔核心',r:'SSR',desc:'每关亮灯槽 +2'},
   {id:'r_neon',name:'霓虹倍率',r:'SR',desc:'机台命中关卡得分 ×1.5'},
   {id:'r_piggy',name:'储蓄罐',r:'R',desc:'每过一关额外 +8 弹珠'},
-  {id:'r_edge',name:'精准校准',r:'N',desc:'命中第 1 或第 12 槽额外 +30 分'},
+  {id:'r_edge',name:'精准校准',r:'N',desc:'命中第 1 或第 12 槽额外 +15 分'},
   {id:'r_spot',name:'聚光灯',r:'N',desc:'命中时 12% 概率再 ×2 得分'},
   {id:'r_magnet2',name:'回收磁铁',r:'R',desc:'未中时 35% 概率返还 1 弹珠'},
   {id:'r_cap',name:'过载电容',r:'SR',desc:'得分 ×1.8，但关卡目标分 +15%'},
@@ -2512,12 +2519,12 @@ function rgEffects(stage){
 const RG_START=100,RG_TICKET=50,RG_INHERIT=30;
 const rgBaseMult=stage=>2+Math.min(4,Math.floor((stage-1)/3));
 const rgActive=()=>adventureView&&save.rogue&&save.rogue.active===true?save.rogue:null;
-// 30 关难度递增：1~9 关目标 16→155（×1.25 前 5 关、×1.40 后 4 关，×1.03 微调），10~30 关 170→1416（×1.09 / ×1.13）
+// 30 关难度递增（1 珠 = 1 分口径）：1~9 关目标 8→77（×1.25 前 5 关、×1.40 后 4 关，×1.03 微调），10~30 关 85→708（×1.09 / ×1.13）
 // 弹射次数 12→7；第 10 关起每关挂 1~2 个单关 debuff（通关即消失）。按真机得分口径蒙特卡洛标定：过 2 关≈80%、到 5 关≈56%、全通关≈11%
 function rgGoalBase(stage){
   const s=clamp(stage,1,RG_STAGE_MAX);
-  return s<=9?Math.round(16*Math.pow(1.25,Math.min(s-1,4))*Math.pow(1.4,Math.max(0,s-5))*1.03)
-             :Math.round(170*Math.pow(1.09,Math.min(s-10,9))*Math.pow(1.13,Math.max(0,s-19)));
+  return s<=9?Math.round(8*Math.pow(1.25,Math.min(s-1,4))*Math.pow(1.4,Math.max(0,s-5))*1.03)
+             :Math.round(85*Math.pow(1.09,Math.min(s-10,9))*Math.pow(1.13,Math.max(0,s-19)));
 }
 function rgGoal(stage,eff){return Math.round(rgGoalBase(stage)*(eff||rgEffects(stage)).goalMul);}
 function rgShotLimit(stage,eff){return Math.max(3,RG_SHOTS[clamp(stage,1,RG_STAGE_MAX)-1]-(eff||rgEffects(stage)).shotCut);}
@@ -2540,7 +2547,7 @@ function rgStart(){
   save.marbles-=RG_TICKET;
   const g1=rgGoal(1,rgEffects()),lim1=rgShotLimit(1);
   save.rogue={stage:1,marbles:RG_START,score:0,goal:g1,stageShots:0,stageLimit:lim1,
-    relics:[],cleared:0,shots:0,misses:0,
+    relics:[],cleared:0,shots:0,misses:0,scoreBase:1,
     streak:0,freeLeft:0,picks:[],view:'main',active:true,
     log:['第 1 关开始：起始 '+RG_START+' 弹珠，通关条件 '+g1+' 分 / 限 '+lim1+' 次弹射（每次至少 5 颗）']};
   persist();syncUI();closePanels();
@@ -2567,8 +2574,15 @@ function rgClear(){
   rg.view='relic';
   persist();syncUI();
   if(adventureView)renderAdvSide();else openPanel('rogue');
-  toast('⚔ 第 '+rg.cleared+' 关通过！旧 debuff 已清除，三选一遗物',true);
+  toast('⚔ 第 '+rg.cleared+' 关通过！旧 debuff 已清除，请先三选一遗物或跳过拿 50 弹珠',true);
   [659,784,1046].forEach((f,i)=>tone(f,.14,'triangle',.06,i*.08));
+}
+const rgRelicPending=()=>!!(save&&save.rogue&&save.rogue.view==='relic');
+function rgRelicGate(){
+  if(!rgRelicPending())return false;
+  toast('请先选择一项遗物加成，或点「50弹珠」后再继续发射',true);
+  if(adventureView)renderAdvSide();else openPanel('rogue');
+  return true;
 }
 function rgPickRelic(id){
   const rg=save.rogue;if(!rg||rg.view!=='relic'||!rg.picks.includes(id))return;
@@ -2580,6 +2594,17 @@ function rgPickRelic(id){
   persist();syncUI();closePanels();
   const nd=rgDebuffsOf(rg.stage);
   toast('✦ 已获得遗物：'+RELIC_MAP[id].name+'，限 '+rg.stageLimit+' 次弹射内拿 '+rg.goal+' 分'+(nd.length?' · 本关负面：'+nd.map(d=>d.name).join('、'):''),true);
+}
+function rgSkipRelic(){
+  const rg=save.rogue;if(!rg||rg.view!=='relic')return;
+  rg.picks=[];
+  rg.marbles+=50;
+  const eff=rgEffects();rg.goal=rgGoal(rg.stage,eff);rg.freeLeft=eff.free;rg.view='main';rg.active=true;
+  rg.stageShots=0;rg.stageLimit=rgShotLimit(rg.stage);
+  rgLog('跳过遗物加成，改领 50 颗冒险弹珠 · 第 '+rg.stage+' 关：'+rg.goal+' 分 / 限 '+rg.stageLimit+' 次');
+  persist();syncUI();closePanels();
+  const nd=rgDebuffsOf(rg.stage);
+  toast('＋50 颗冒险弹珠（未选遗物） · 第 '+rg.stage+' 关限 '+rg.stageLimit+' 次弹射内拿 '+rg.goal+' 分'+(nd.length?' · 本关负面：'+nd.map(d=>d.name).join('、'):''),true);
 }
 function rgFail(reason){
   const rg=save.rogue;if(!rg)return;
@@ -2605,7 +2630,7 @@ function rgFinish(reason){
 function renderRogue(){
   const box=$('hubRogue'),rg=save.rogue;box.innerHTML='';
   const top=document.createElement('div');top.className='rg-banner';
-  top.innerHTML='<h3>⚔ Rogue-like · 30 关弹珠机冒险</h3><p>入场扣 50 弹珠，Run 起始 '+RG_START+' 弹珠；<em>直接用主游戏弹珠机拉杆发射</em>，每次发射最少 5 颗，<b>每关限定弹射次数</b>，须在次数内达到目标分才过关。难度逐关递增：第 1→30 关目标分 16→1416（1~9 关 ×1.25/×1.40，10~30 关 ×1.09/×1.13）、弹射上限 12→7 次；<b>第 10 关起每关附加 1~2 个单关 debuff，通关即消失</b>。机台命中得珠回到冒险弹珠池，关卡得分 = 命中得珠 ×2（受遗物加成）；<b>弹珠不足 5 颗或弹射次数用尽未达标即结束并结算</b>。每关后弹珠超 30 颗的部分按 50% 继承（基础 25，上限 120，遗物可提升），并三选一遗物。历史最好：<b>'+save.rogueBest+' / '+RG_STAGE_MAX+' 关</b>。</p>';
+  top.innerHTML='<h3>⚔ Rogue-like · 30 关弹珠机冒险</h3><p>入场扣 50 弹珠，Run 起始 '+RG_START+' 弹珠；<em>直接用主游戏弹珠机拉杆发射</em>，每次发射最少 5 颗，<b>每关限定弹射次数</b>，须在次数内达到目标分才过关。难度逐关递增：第 1→30 关目标分 8→708（1~9 关 ×1.25/×1.40，10~30 关 ×1.09/×1.13）、弹射上限 12→7 次；<b>第 10 关起每关附加 1~2 个单关 debuff，通关即消失</b>。机台命中得珠回到冒险弹珠池，关卡得分 = 命中得珠（1 珠 1 分，受遗物加成）；<b>弹珠不足 5 颗或弹射次数用尽未达标即结束并结算</b>。每关后弹珠超 30 颗的部分按 50% 继承（基础 25，上限 120，遗物可提升），<b>必须先三选一遗物，或点「50弹珠」，完成后才可继续发射</b>。历史最好：<b>'+save.rogueBest+' / '+RG_STAGE_MAX+' 关</b>。</p>';
   box.appendChild(top);
   if(!rg){
     const s=document.createElement('div');s.className='rg-stats';
@@ -2634,13 +2659,16 @@ function renderRogue(){
   box.appendChild(cd0);
   if(rg.view==='relic'){
     const h=document.createElement('h3');h.style.cssText='margin:10px 0 4px;font-size:15px;color:var(--gold)';
-    h.textContent='✨ 三选一遗物（第 '+rg.stage+' 关前）';box.appendChild(h);
+    h.textContent='✨ 三选一遗物（第 '+rg.stage+' 关前 · 选完才可继续发射）';box.appendChild(h);
     const g=document.createElement('div');g.className='relic-grid';
-    rg.picks.forEach(id=>{
+    rg.picks.filter(id=>RELIC_MAP[id]).forEach(id=>{
       const r=RELIC_MAP[id],d=document.createElement('button');d.className='relic-card';
       d.innerHTML='<h4>'+r.name+'<span class="relic-rare '+r.r+'">'+r.r+'</span></h4><p>'+r.desc+'</p>';
       d.onclick=()=>rgPickRelic(id);g.appendChild(d);
     });
+    const sk=document.createElement('button');sk.className='relic-card';sk.id='rgSkipRelicBtn';
+    sk.innerHTML='<h4>50弹珠<span class="relic-rare skip">跳过</span></h4><p>不选加成，直接获得 50 颗弹珠</p>';
+    sk.onclick=rgSkipRelic;g.appendChild(sk);
     box.appendChild(g);
   }else{
     const gl=document.createElement('div');gl.className='rg-goal';
@@ -2692,7 +2720,7 @@ function renderAdvSide(){
     s.innerHTML='<div class="rg-stat"><span>门票</span><b>50 珠</b></div><div class="rg-stat"><span>起始弹珠</span><b>'+RG_START+' 颗</b></div><div class="rg-stat"><span>单次最少</span><b>5 颗</b></div><div class="rg-stat"><span>历史最好</span><b>'+save.rogueBest+' 关</b></div>';
     box.appendChild(s);
     const p=document.createElement('p');p.className='adv-tip';
-    p.textContent='用同一台弹珠机拉杆发射，在限定弹射次数内达到目标分即过关；关卡得分 = 命中得珠 ×2，每关后弹珠超 30 颗部分可继承并三选一遗物。弹珠不足 5 颗或弹射次数用尽未达标即结算。难度随关卡递增：第 1→30 关目标 16→1416 分、弹射次数 12→7 次；第 10 关起每关附加单关负面效果，通关后清除。';
+    p.textContent='用同一台弹珠机拉杆发射，在限定弹射次数内达到目标分即过关；关卡得分 = 命中得珠（1 珠 1 分），每关后弹珠超 30 颗部分可继承，并须三选一遗物或跳过加成改领 50 颗冒险弹珠后才可继续发射。弹珠不足 5 颗或弹射次数用尽未达标即结算。难度随关卡递增：第 1→30 关目标 8→708 分、弹射次数 12→7 次；第 10 关起每关附加单关负面效果，通关后清除。';
     box.appendChild(p);
     const a=document.createElement('div');a.className='rg-actions';
     a.innerHTML='<button class="cta gold" id="advStartBtn">⚔ 花费 50 弹珠进入冒险</button><button class="icon-btn" id="advBackBtn">← 返回主界面</button>';
@@ -2708,15 +2736,18 @@ function renderAdvSide(){
     '<div class="ach-bar" style="margin:4px 0 8px"><i style="width:'+Math.min(100,Math.round(rg.score/rg.goal*100))+'%"></i></div>'+
     '<div class="adv-cond-row"><span>弹射上限</span><b>'+rg.stageLimit+' 次（已用 '+rg.stageShots+'，剩余 '+leftShots+'）</b></div>'+
     '<div class="ach-bar"><i style="width:'+Math.min(100,Math.round(rg.stageShots/rg.stageLimit*100))+'%;background:#c084fc"></i></div>'+
-    '<div class="adv-cond-note">每次发射最少 5 颗；命中得珠 ×2 计入积分。冒险中不可从主账本转入弹珠，达标即过关，弹珠不足 5 颗或次数用尽仍未达标则结束冒险并按已通关数结算。难度递增：第 1→30 关目标 16→1416 分、次数 12→7 次；第 10 关起每关附加单关负面效果，通关后清除。</div>';
+    '<div class="adv-cond-note">每次发射最少 5 颗；命中得珠按 1 珠 1 分计入积分。冒险中不可从主账本转入弹珠，达标即过关，弹珠不足 5 颗或次数用尽仍未达标则结束冒险并按已通关数结算。难度递增：第 1→30 关目标 8→708 分、次数 12→7 次；第 10 关起每关附加单关负面效果，通关后清除。</div>';
   box.appendChild(cd);
   if(rg.view==='relic'){
     const h=document.createElement('h3');h.style.cssText='margin:12px 0 2px;font-size:15px;color:var(--gold)';
-    h.textContent='✨ 三选一遗物（第 '+rg.stage+' 关前）';box.appendChild(h);
+    h.textContent='✨ 三选一遗物（第 '+rg.stage+' 关前 · 选完才可继续发射）';box.appendChild(h);
     const g=document.createElement('div');g.className='relic-grid';
-    rg.picks.forEach(id=>{const r=RELIC_MAP[id],d=document.createElement('button');d.className='relic-card';
+    rg.picks.filter(id=>RELIC_MAP[id]).forEach(id=>{const r=RELIC_MAP[id],d=document.createElement('button');d.className='relic-card';
       d.innerHTML='<h4>'+r.name+'<span class="relic-rare '+r.r+'">'+r.r+'</span></h4><p>'+r.desc+'</p>';
       d.onclick=()=>rgPickRelic(id);g.appendChild(d);});
+    const sk=document.createElement('button');sk.className='relic-card';sk.id='advSkipRelicBtn';
+    sk.innerHTML='<h4>50弹珠<span class="relic-rare skip">跳过</span></h4><p>不选加成，直接获得 50 颗弹珠</p>';
+    sk.onclick=rgSkipRelic;g.appendChild(sk);
     box.appendChild(g);
   }else{
     const a=document.createElement('div');a.className='rg-actions';
