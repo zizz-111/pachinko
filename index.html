@@ -1618,9 +1618,10 @@ function startRound(){
     else{
       const rgNow=rgActive(),rgEff=rgNow?rgEffects():null;
       const rgExtra=rgEff?rgEff.litAdd+(rgEff.pity&&rgNow.misses>=rgEff.pity?2:0):0;
+      // 冒险倍率与外面统一走 pickMult()（40/25/15/10/10）；comboOf 下限 1 保证冒险每局每盘至少 1 个亮灯槽
       mult=target;lit=comboOf(mult,roundBonus.extra+rgExtra);
       const litIdx=lit.map((v,i)=>v?i:-1).filter(i=>i>=0);
-      jpSlot=!rgEff||!rgEff.jpNo?Math.random()<.08&&litIdx.length?litIdx[Math.floor(Math.random()*litIdx.length)]:-1:-1;
+      jpSlot=!rgEff||!rgEff.jpNo?Math.random()<(rgEff?rgEff.jpRate:.08)&&litIdx.length?litIdx[Math.floor(Math.random()*litIdx.length)]:-1:-1;
       phase='ready';banner={text:roundBonus.active?'奖励关 · 点位+2':mult+'×',t:roundBonus.active?1.5:1.1};
       if(roundBonus.active)toast('✨ 奖励关：本局亮灯点位 +'+roundBonus.extra,true);
       renderHud(mult,false);syncUI();tone(760,.12,'triangle',.07);
@@ -1663,35 +1664,40 @@ function spawnParticles(x,y,color,n){for(let i=0;i<n;i++){
 }
 function rgSettle(slot,rg){
   const eff=rgEffects(),hit=lit[slot],jp=hit&&slot===jpSlot&&!eff.jpNo;
-  let win=hit?bet*mult+eff.ballGain:0;
-  if(jp)win*=2;
+  const freeBonus=hit&&eff.free&&rg.stageShots<=eff.free?eff.freePct:0;
+  let win=hit?Math.round(bet*mult*(1+eff.ballAdd+freeBonus)):0;
+  if(jp)win*=eff.jpMult;
+  if(hit&&eff.firstHitMul>1&&rg.stageShots<=1)win*=eff.firstHitMul;
+  if(hit&&eff.winStar&&Math.random()<eff.winStar){win*=2;rgLog('幸运标定：得珠 ×2');}
   const px=SLOT_X0+slot*SLOT_W+SLOT_W/2,py=SLOT_TOP+55;
   spawnParticles(px,py,hit?(jp?'#3ee89a':'#ffd447'):'#7fd8ff',hit?28:8);
   let pts=0;
   if(hit){
     rg.marbles+=win;rg.misses=0;rg.streak++;
     pts=win*eff.scoreMul;
+    if(eff.scoreAdd)pts*=1+eff.scoreAdd;
     if(eff.star&&Math.random()<eff.star)pts*=2;
     if(eff.spot&&Math.random()<eff.spot)pts*=2;
-    if(eff.gear&&rg.streak>=2)pts*=1+Math.min(1,(rg.streak-1)*.2);
+    if(eff.gear&&rg.streak>=2)pts*=1+Math.min(1,(rg.streak-1)*eff.gearStep);
     if(eff.gold&&rgShotPower>=.999)pts*=2;
     if(eff.soft&&rgShotPower<=.351)pts*=1.3;
+    if(eff.soft2&&rgShotPower<=.451)pts*=1.5;
+    if(eff.surge&&rg.streak>=3)pts*=1.5;
     if(eff.multAdd)pts*=1+eff.multAdd*.25;
-    if(eff.edge&&(slot===0||slot===SLOT_N-1))pts+=15;
+    if(eff.edge&&(slot===0||slot===SLOT_N-1))pts*=eff.edgeMul;
     pts=Math.round(pts);rg.score+=pts;
-    if(Math.random()<eff.bounce){rg.marbles++;rgLog('滚珠轴承返还 1 珠');}
-    if(eff.free&&rg.stageShots<=eff.free){rg.marbles+=3;rgLog('玻璃珠囊 +3 珠');}
+    if(eff.bounce&&Math.random()<eff.bounce){const back=Math.max(1,Math.round(bet*eff.refundPct));rg.marbles+=back;rgLog('滚珠轴承返还 '+back+' 珠');}
+    if(freeBonus>0)rgLog('玻璃珠囊 +'+Math.round(bet*mult*freeBonus)+' 珠');
     achEvent('wins',1);achEvent('earned',win);achEvent('slot'+slot,1);
     if(jp)achEvent('jp',1);
     if(mult===10)achEvent('mult10',1);
     winSound(mult);shake=mult>=10?14:mult>=8?10:5;
-    banner={text:(jp?'JP ×2 ':'')+'+'+win+' 珠 / +'+pts+' 分',t:jp?2.2:1.8};
+    banner={text:(jp?'JP ×'+eff.jpMult+' ':'')+'+'+win+' 珠 / +'+pts+' 分',t:jp?2.2:1.8};
     rgLog('第 '+rg.stage+' 关 · 机台命中第 '+(slot+1)+' 槽 '+mult+'×，+'+win+' 珠 / +'+pts+' 分');
     log('[冒险] '+mult+'× 命中第'+(slot+1)+'槽，+'+win+' 珠 / +'+pts+' 分',true);
   }else{
     rg.misses++;rg.streak=0;
-    if(eff.recycle&&Math.random()<eff.recycle){rg.marbles++;rgLog('回收磁铁返还 1 珠');}
-    if(eff.free&&rg.stageShots<=eff.free){rg.marbles+=3;rgLog('玻璃珠囊 +3 珠');}
+    if(eff.recycle&&Math.random()<eff.recycle){const back=Math.max(1,Math.round(bet*eff.missRefundPct));rg.marbles+=back;rgLog('回收磁铁返还 '+back+' 珠');}
     if(eff.outPenalty){rg.marbles=Math.max(0,rg.marbles-eff.outPenalty);rgLog('本关负面效果：额外扣 '+eff.outPenalty+' 弹珠');}
     loseSound();banner={text:'未中奖',t:1.0};
     rgLog('第 '+rg.stage+' 关 · 机台落入第 '+(slot+1)+' 槽，未中');
@@ -2452,32 +2458,48 @@ function renderAch(){
   });
   box.appendChild(grid);
 }
-/* 24 件 Rogue-like 遗物：效果在 rgEffects() 中汇总 */
+/* 40 件 Rogue-like 遗物：以百分比加成为主，效果在 rgEffects() 中汇总 */
 const RELICS=[
-  {id:'r_bag',name:'备用弹袋',r:'N',desc:'进入每一关额外 +5 弹珠'},
+  {id:'r_bag',name:'备用弹袋',r:'N',desc:'过关继承弹珠 +10%'},
   {id:'r_magnet',name:'磁吸灯座',r:'R',desc:'每关亮灯槽 +1'},
   {id:'r_prism',name:'双倍棱镜',r:'SR',desc:'命中得分 ×1.5'},
-  {id:'r_copper',name:'铜钉回弹',r:'N',desc:'每次命中额外 +1 弹珠'},
+  {id:'r_copper',name:'铜钉回弹',r:'N',desc:'命中得珠 +10%'},
   {id:'r_rail',name:'顺滑导轨',r:'N',desc:'关卡目标分 −10%'},
   {id:'r_stardust',name:'幸运星屑',r:'N',desc:'命中时 15% 概率得分 ×2'},
   {id:'r_gear',name:'连击齿轮',r:'R',desc:'连续命中每层 +20% 得分（上限 +100%）'},
-  {id:'r_pouch',name:'玻璃珠囊',r:'R',desc:'每关前 3 次机台发射额外 +3 弹珠'},
-  {id:'r_crate',name:'继承木箱',r:'R',desc:'继承比例 50%→80%，继承上限 120→180'},
+  {id:'r_pouch',name:'玻璃珠囊',r:'R',desc:'每关前 3 次发射命中得珠 +25%'},
+  {id:'r_crate',name:'继承木箱',r:'R',desc:'继承比例 +30%（50%→80%），继承上限 120→180'},
   {id:'r_spring',name:'保底弹簧',r:'SR',desc:'连续 3 次未中，下一发亮灯槽 +2'},
   {id:'r_gold',name:'黄金拉杆',r:'SR',desc:'100% 力度发射得分 ×2'},
   {id:'r_soft',name:'轻推手柄',r:'N',desc:'35% 力度发射得分 ×1.3'},
-  {id:'r_wide',name:'宽阔钉板',r:'R',desc:'每关亮灯槽 +1（可叠加）'},
-  {id:'r_bearing',name:'滚珠轴承',r:'N',desc:'每次发射 20% 概率返还 1 弹珠'},
+  {id:'r_wide',name:'宽阔钉板',r:'R',desc:'每关亮灯槽 +1'},
+  {id:'r_bearing',name:'滚珠轴承',r:'N',desc:'命中时 20% 概率返还本次投入的 50%'},
   {id:'r_beacon',name:'灯塔核心',r:'SSR',desc:'每关亮灯槽 +2'},
-  {id:'r_neon',name:'霓虹倍率',r:'SR',desc:'机台命中关卡得分 ×1.5'},
-  {id:'r_piggy',name:'储蓄罐',r:'R',desc:'每过一关额外 +8 弹珠'},
-  {id:'r_edge',name:'精准校准',r:'N',desc:'命中第 1 或第 12 槽额外 +15 分'},
+  {id:'r_neon',name:'霓虹倍率',r:'SR',desc:'命中得分 ×1.5'},
+  {id:'r_piggy',name:'储蓄罐',r:'R',desc:'过关继承弹珠 +15%'},
+  {id:'r_edge',name:'精准校准',r:'N',desc:'命中第 1 或第 12 槽得分 ×1.25'},
   {id:'r_spot',name:'聚光灯',r:'N',desc:'命中时 12% 概率再 ×2 得分'},
-  {id:'r_magnet2',name:'回收磁铁',r:'R',desc:'未中时 35% 概率返还 1 弹珠'},
+  {id:'r_magnet2',name:'回收磁铁',r:'R',desc:'未中时 35% 概率返还本次投入的 50%'},
   {id:'r_cap',name:'过载电容',r:'SR',desc:'得分 ×1.8，但关卡目标分 +15%'},
-  {id:'r_horn',name:'丰饶之角',r:'SSR',desc:'每次命中额外 +2 弹珠'},
-  {id:'r_charm',name:'星尘护符',r:'R',desc:'继承阈值 −10，每关起步 +3 弹珠'},
-  {id:'r_crown',name:'终局王冠',r:'SSR',desc:'通关第 30 关额外 +3 张小卡与 +300 弹珠'}
+  {id:'r_horn',name:'丰饶之角',r:'SSR',desc:'命中得珠 +25%'},
+  {id:'r_charm',name:'星尘护符',r:'R',desc:'继承阈值 −10，过关继承弹珠 +5%'},
+  {id:'r_crown',name:'终局王冠',r:'SSR',desc:'通关第 30 关额外 +3 张小卡与 +300 弹珠'},
+  {id:'r_reserve',name:'备用弹匣',r:'N',desc:'每关弹射次数 +1'},
+  {id:'r_turbo',name:'涡轮增压',r:'R',desc:'命中得分 +20%'},
+  {id:'r_lucky',name:'幸运标定',r:'N',desc:'命中时 12% 概率得珠 ×2'},
+  {id:'r_focus',name:'聚焦透镜',r:'R',desc:'亮灯槽 −1，但命中得分 ×1.4'},
+  {id:'r_overflow',name:'溢流阀',r:'SR',desc:'绿灯 JP 出现率 8%→16%'},
+  {id:'r_flow',name:'顺流导轨',r:'N',desc:'命中得珠 +12%'},
+  {id:'r_rebound',name:'反弹护圈',r:'R',desc:'未中时 25% 概率返还本次投入的 30%'},
+  {id:'r_surge',name:'浪涌电容',r:'SR',desc:'连续命中 3 次起，得分 ×1.5'},
+  {id:'r_precision',name:'精密刻度',r:'R',desc:'≤45% 力度发射得分 ×1.5'},
+  {id:'r_hoard',name:'蓄珠池',r:'R',desc:'继承比例 +15%（可叠加）'},
+  {id:'r_echo',name:'回声灯阵',r:'SR',desc:'每关首次命中得珠 ×2'},
+  {id:'r_flux',name:'磁通线圈',r:'N',desc:'关卡目标分 −8%'},
+  {id:'r_combo2',name:'多重齿轮',r:'R',desc:'连击每层加成 +10%（20%→30%）'},
+  {id:'r_siphon',name:'虹吸管',r:'SR',desc:'命中得珠 +18%，得分 +10%'},
+  {id:'r_anchor',name:'定海神针',r:'SSR',desc:'关卡目标分 −20%，弹射次数 −1'},
+  {id:'r_jackpot',name:'星辰宝藏',r:'SSR',desc:'绿灯 JP 收益 ×3（原 ×2）'}
 ];
 const RELIC_MAP=Object.fromEntries(RELICS.map(r=>[r.id,r]));
 function relicDetailHTML(rg){
@@ -2503,24 +2525,30 @@ function rgEffects(stage){
   const dflag=k=>db.some(d=>!!d[k]);
   const dmin=k=>db.reduce((a,d)=>Math.min(a,d[k]!=null?d[k]:99),99);
   const half=db.some(d=>d.refundHalf)?.5:1;
+  const scoreAdd=(has('r_turbo')?.20:0)+(has('r_siphon')?.10:0);
+  const ballAdd=(has('r_copper')?.10:0)+(has('r_horn')?.25:0)+(has('r_flow')?.12:0)+(has('r_siphon')?.18:0);
+  const goalAdd=(has('r_rail')?-.10:0)+(has('r_cap')?.15:0)+(has('r_flux')?-.08:0)+(has('r_anchor')?-.20:0);
+  const clearAdd=(has('r_bag')?.10:0)+(has('r_piggy')?.15:0)+(has('r_charm')?.05:0);
   return {
-    litAdd:(has('r_magnet')?1:0)+(has('r_wide')?1:0)+(has('r_beacon')?2:0)+dsum('litAdd'),
-    scoreMul:(has('r_prism')?1.5:1)*(has('r_cap')?1.8:1)*dmul('scoreMul'),
-    ballGain:Math.floor(((has('r_copper')?1:0)+(has('r_horn')?2:0))*half),
-    goalMul:(has('r_rail')?.9:1)*(has('r_cap')?1.15:1)*dmul('goalMul'),
-    star:has('r_stardust')?.15:0, spot:has('r_spot')?.12:0,
-    gear:has('r_gear'), free:has('r_pouch')?Math.max(1,Math.round(3*half)):0,
-    pity:has('r_spring')?3:0, gold:has('r_gold'), soft:has('r_soft'),
-    bounce:has('r_bearing')?.20*half:0, recycle:has('r_magnet2')?.35*half:0,
-    inheritRate:has('r_crate')?.8:.5, inheritCap:has('r_crate')?180:120,
-    inheritCut:has('r_charm')?10:0, clearBonus:(has('r_piggy')?8:0)+(has('r_charm')?3:0)+(has('r_bag')?5:0),
-    multAdd:has('r_neon')?2:0, edge:has('r_edge'), crown:has('r_crown'),
-    shotCut:dsum('shotCut'), outPenalty:dsum('outPenalty'),
+    litAdd:(has('r_magnet')?1:0)+(has('r_wide')?1:0)+(has('r_beacon')?2:0)-(has('r_focus')?1:0)+dsum('litAdd'),
+    scoreMul:(has('r_prism')?1.5:1)*(has('r_cap')?1.8:1)*(has('r_neon')?1.5:1)*(has('r_focus')?1.4:1)*dmul('scoreMul'),
+    scoreAdd, ballAdd,
+    goalMul:Math.max(.35,1+goalAdd)*dmul('goalMul'),
+    star:has('r_stardust')?.15:0, spot:has('r_spot')?.12:0, winStar:has('r_lucky')?.12:0,
+    gear:has('r_gear'), gearStep:.2+(has('r_combo2')?.1:0),
+    free:has('r_pouch')?3:0, freePct:has('r_pouch')?.25*half:0,
+    pity:has('r_spring')?3:0, gold:has('r_gold'), soft:has('r_soft'), soft2:has('r_precision'), surge:has('r_surge'),
+    bounce:has('r_bearing')?.20*half:0, recycle:Math.max(has('r_magnet2')?.35*half:0,has('r_rebound')?.25*half:0),
+    refundPct:.5, missRefundPct:has('r_rebound')?.30*half:.5*half,
+    inheritRate:Math.min(.95,(has('r_crate')?.8:.5)+(has('r_hoard')?.15:0)), inheritCap:has('r_crate')?180:120,
+    inheritCut:has('r_charm')?10:0, clearBonus:0, clearAdd,
+    multAdd:has('r_neon')?2:0, edge:has('r_edge'), edgeMul:1.25, crown:has('r_crown'),
+    firstHitMul:has('r_echo')?2:1, jpRate:has('r_overflow')?.16:.08, jpMult:has('r_jackpot')?3:2,
+    shotAdd:has('r_reserve')?1:0, shotCut:dsum('shotCut')+(has('r_anchor')?1:0), outPenalty:dsum('outPenalty'),
     betCap:dmin('betCap'), jpNo:dflag('jpNo'), debuffs:db
   };
 }
 const RG_START=100,RG_TICKET=50,RG_INHERIT=30;
-const rgBaseMult=stage=>2+Math.min(4,Math.floor((stage-1)/3));
 const rgActive=()=>adventureView&&save.rogue&&save.rogue.active===true?save.rogue:null;
 // 30 关难度递增（1 珠 = 1 分口径）：1~9 关目标 8→77（×1.25 前 5 关、×1.40 后 4 关，×1.03 微调），10~30 关 85→708（×1.09 / ×1.13）
 // 弹射次数 12→7；第 10 关起每关挂 1~2 个单关 debuff（通关即消失）。按真机得分口径蒙特卡洛标定：过 2 关≈80%、到 5 关≈56%、全通关≈11%
@@ -2530,7 +2558,7 @@ function rgGoalBase(stage){
              :Math.round(85*Math.pow(1.09,Math.min(s-10,9))*Math.pow(1.13,Math.max(0,s-19)));
 }
 function rgGoal(stage,eff){return Math.round(rgGoalBase(stage)*(eff||rgEffects(stage)).goalMul);}
-function rgShotLimit(stage,eff){return Math.max(3,RG_SHOTS[clamp(stage,1,RG_STAGE_MAX)-1]-(eff||rgEffects(stage)).shotCut);}
+function rgShotLimit(stage,eff){const e=eff||rgEffects(stage);return Math.max(3,RG_SHOTS[clamp(stage,1,RG_STAGE_MAX)-1]-e.shotCut+e.shotAdd);}
 function rgPickOptions(){
   const owned=new Set(save.rogue?save.rogue.relics:[]);
   const pool=RELICS.filter(r=>!owned.has(r.id));
@@ -2562,7 +2590,7 @@ function rgClear(){
   achEvent('rogueClears',1);
   const thresh=RG_INHERIT-eff.inheritCut;
   const carry=rg.marbles>thresh?Math.min(eff.inheritCap,25+Math.floor((rg.marbles-thresh)*eff.inheritRate)):25;
-  rg.marbles=carry+eff.clearBonus;
+  rg.marbles=Math.round((carry+eff.clearBonus)*(1+eff.clearAdd));
   rg.score=0;rg.streak=0;rg.misses=0;rg.freeLeft=eff.free;
   rgLog('✅ 第 '+rg.cleared+' 关通过！继承 '+rg.marbles+' 珠（阈值 '+thresh+'，比例 '+Math.round(eff.inheritRate*100)+'%）');
   save.rogueBest=Math.max(save.rogueBest,rg.cleared);
@@ -2633,11 +2661,11 @@ function rgFinish(reason){
 function renderRogue(){
   const box=$('hubRogue'),rg=save.rogue;box.innerHTML='';
   const top=document.createElement('div');top.className='rg-banner';
-  top.innerHTML='<h3>⚔ Rogue-like · 30 关弹珠机冒险</h3><p>入场扣 50 弹珠，Run 起始 '+RG_START+' 弹珠；<em>直接用主游戏弹珠机拉杆发射</em>，每次发射最少 5 颗，<b>每关限定弹射次数</b>，须在次数内达到目标分才过关。难度逐关递增：第 1→30 关目标分 8→708（1~9 关 ×1.25/×1.40，10~30 关 ×1.09/×1.13）、弹射上限 12→7 次；<b>第 10 关起每关附加 1~2 个单关 debuff，通关即消失</b>。机台命中得珠回到冒险弹珠池，关卡得分 = 命中得珠（1 珠 1 分，受遗物加成）；<b>弹珠不足 5 颗或弹射次数用尽未达标即结束并结算</b>。每关后弹珠超 30 颗的部分按 50% 继承（基础 25，上限 120，遗物可提升），<b>必须先三选一遗物，或点「50弹珠」，完成后才可继续发射</b>。历史最好：<b>'+save.rogueBest+' / '+RG_STAGE_MAX+' 关</b>。</p>';
+  top.innerHTML='<h3>⚔ Rogue-like · 30 关弹珠机冒险</h3><p>入场扣 50 弹珠，Run 起始 '+RG_START+' 弹珠；<em>直接用主游戏弹珠机拉杆发射</em>，每次发射最少 5 颗，<b>每关限定弹射次数</b>，须在次数内达到目标分才过关。冒险倍率与外面一致：2×/4×/6×/8×/10× = 40%/25%/15%/10%/10%，亮灯点位每局随机且<b>每局每盘至少 1 个亮灯槽</b>（debuff 与减灯遗物也不会归零）。难度逐关递增：第 1→30 关目标分 8→708（1~9 关 ×1.25/×1.40，10~30 关 ×1.09/×1.13）、弹射上限 12→7 次；<b>第 10 关起每关附加 1~2 个单关 debuff，通关即消失</b>。机台命中得珠回到冒险弹珠池，关卡得分 = 命中得珠（1 珠 1 分，受遗物百分比加成）；<b>弹珠不足 5 颗或弹射次数用尽未达标即结束并结算</b>。每关后弹珠超 30 颗的部分按 50% 继承（基础 25，上限 120，遗物可提升），<b>必须先三选一遗物（40 件，以百分比加成为主），或点「50弹珠」，完成后才可继续发射</b>。历史最好：<b>'+save.rogueBest+' / '+RG_STAGE_MAX+' 关</b>。</p>';
   box.appendChild(top);
   if(!rg){
     const s=document.createElement('div');s.className='rg-stats';
-    s.innerHTML='<div class="rg-stat"><span>门票</span><b>50 珠</b></div><div class="rg-stat"><span>起始弹珠</span><b>'+RG_START+' 颗</b></div><div class="rg-stat"><span>首关弹射</span><b>12 次</b></div><div class="rg-stat"><span>继承阈值</span><b>30 颗</b></div><div class="rg-stat"><span>遗物品库</span><b>24 件</b></div>';
+    s.innerHTML='<div class="rg-stat"><span>门票</span><b>50 珠</b></div><div class="rg-stat"><span>起始弹珠</span><b>'+RG_START+' 颗</b></div><div class="rg-stat"><span>首关弹射</span><b>12 次</b></div><div class="rg-stat"><span>继承阈值</span><b>30 颗</b></div><div class="rg-stat"><span>遗物品库</span><b>40 件</b></div>';
     box.appendChild(s);
     const a=document.createElement('div');a.className='rg-actions';
     a.innerHTML='<button class="cta gold" id="rgStartBtn">⚔ 花费 50 弹珠开始冒险</button>';
@@ -2723,7 +2751,7 @@ function renderAdvSide(){
     s.innerHTML='<div class="rg-stat"><span>门票</span><b>50 珠</b></div><div class="rg-stat"><span>起始弹珠</span><b>'+RG_START+' 颗</b></div><div class="rg-stat"><span>单次最少</span><b>5 颗</b></div><div class="rg-stat"><span>历史最好</span><b>'+save.rogueBest+' 关</b></div>';
     box.appendChild(s);
     const p=document.createElement('p');p.className='adv-tip';
-    p.textContent='用同一台弹珠机拉杆发射，在限定弹射次数内达到目标分即过关；关卡得分 = 命中得珠（1 珠 1 分），每关后弹珠超 30 颗部分可继承，并须三选一遗物或跳过加成改领 50 颗冒险弹珠后才可继续发射。弹珠不足 5 颗或弹射次数用尽未达标即结算。难度随关卡递增：第 1→30 关目标 8→708 分、弹射次数 12→7 次；第 10 关起每关附加单关负面效果，通关后清除。';
+    p.textContent='用同一台弹珠机拉杆发射，倍率与外面一致（2×/4×/6×/8×/10× = 40%/25%/15%/10%/10%），每局每盘至少 1 个亮灯槽；关卡得分 = 命中得珠（1 珠 1 分，40 件遗物以百分比加成为主），每关后弹珠超 30 颗部分可继承，并须三选一遗物或点「50弹珠」后才可继续发射。弹珠不足 5 颗或弹射次数用尽未达标即结算。难度随关卡递增：第 1→30 关目标 8→708 分、弹射次数 12→7 次；第 10 关起每关附加单关负面效果，通关后清除。';
     box.appendChild(p);
     const a=document.createElement('div');a.className='rg-actions';
     a.innerHTML='<button class="cta gold" id="advStartBtn">⚔ 花费 50 弹珠进入冒险</button><button class="icon-btn" id="advBackBtn">← 返回主界面</button>';
@@ -2739,7 +2767,7 @@ function renderAdvSide(){
     '<div class="ach-bar" style="margin:4px 0 8px"><i style="width:'+Math.min(100,Math.round(rg.score/rg.goal*100))+'%"></i></div>'+
     '<div class="adv-cond-row"><span>弹射上限</span><b>'+rg.stageLimit+' 次（已用 '+rg.stageShots+'，剩余 '+leftShots+'）</b></div>'+
     '<div class="ach-bar"><i style="width:'+Math.min(100,Math.round(rg.stageShots/rg.stageLimit*100))+'%;background:#c084fc"></i></div>'+
-    '<div class="adv-cond-note">每次发射最少 5 颗；命中得珠按 1 珠 1 分计入积分。冒险中不可从主账本转入弹珠，达标即过关，弹珠不足 5 颗或次数用尽仍未达标则结束冒险并按已通关数结算。难度递增：第 1→30 关目标 8→708 分、次数 12→7 次；第 10 关起每关附加单关负面效果，通关后清除。</div>';
+    '<div class="adv-cond-note">每次发射最少 5 颗；倍率与外面一致（2×/4×/6×/8×/10× = 40%/25%/15%/10%/10%），每局每盘至少 1 个亮灯槽；命中得珠按 1 珠 1 分计入积分（40 件遗物以百分比加成为主）。冒险中不可从主账本转入弹珠，达标即过关，弹珠不足 5 颗或次数用尽仍未达标则结束冒险并按已通关数结算。难度递增：第 1→30 关目标 8→708 分、次数 12→7 次；第 10 关起每关附加单关负面效果，通关后清除。</div>';
   box.appendChild(cd);
   if(rg.view==='relic'){
     const h=document.createElement('h3');h.style.cssText='margin:12px 0 2px;font-size:15px;color:var(--gold)';
