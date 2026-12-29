@@ -689,7 +689,7 @@ body.adventure .adv-side .adv-cond{margin:0 0 10px}
   <div class="modal">
     <div class="row-between"><h2>怎么玩</h2><button class="icon-btn" data-close="helpModal">关闭</button></div>
     <ul class="rules" style="font-size:13px">
-      <li><b>开局</b>：顶部「投弹珠数量」填 5~99（或点右侧快捷档位），点机内右下红色「开始」后倍率轮动并停在 2/4/6/8/10 倍之一；倍率只定亮灯数量，<b>点位每局随机</b>。累计中奖 10 次后下一局触发一次奖励关（亮灯点位 +2），未中奖不计入。</li>
+      <li><b>开局</b>：顶部「投弹珠数量」填 5~99（或点右侧快捷档位），点机内右下红色「开始」后倍率轮动并停在 2/4/6/8/10 倍之一（概率 40%/25%/15%/10%/10%）；倍率只定亮灯数量，<b>点位每局随机</b>。累计中奖 10 次后下一局触发一次奖励关（亮灯点位 +2），未中奖不计入。</li>
       <li><b>补珠</b>：点顶部「＋ 免费加弹」或右侧「＋ 免费补珠 100 颗」免费补珠；弹珠不足时点「开始」也会自动补 100 颗。</li>
       <li><b>发射</b>：在机台右侧「拉」把手上按住，<em>向下拉</em>蓄力，松手发射（也可按住空格键）。母球从右下发射位沿右侧白色玻璃通道上行：真机轨道带坡度，<b>越往上越慢</b>；力度到 <b>35% 以上</b>才能沿机台内部右上圆角顺势拐出，沿顶部导轨向左滑入钉板——<b>中等力度落中间槽、力度增大逐渐左移；撞左端弹性挡壁后可在顶部导轨多次反弹、分散落回右侧，整体 12 格概率接近均匀且两端略低</b>；8 行左右对称短柱左右碰撞按 45:55 随机方向偏斜。低于 35% 会在半途停下并滑回发射位、可重拉（不扣本局珠）。</li>
       <li><b>物理</b>：钉板略有后倾坡度——球向上弹起时减速更快、向下时略快，钉与钉之间按真实碰撞衰减；落点由钉板碰撞决定，技巧与运气各半。</li>
@@ -1224,7 +1224,8 @@ function stepBall(b,dt,sound=true){
   }
   if(b.y<PLAY_TOP+b.r){b.y=PLAY_TOP+b.r;b.vy=Math.abs(b.vy)*0.15;}
   if(b.x<WALL_L+b.r){b.x=WALL_L+b.r;b.vx=Math.abs(b.vx)*WALL_E;}
-  if(b.x>WALL_R-b.r){b.x=WALL_R-b.r;b.vx=-Math.abs(b.vx)*WALL_E;}
+  const rightLimit=b.y>=RAIL_BALL_JOIN_Y?RAIL_LEFT-b.r:WALL_R-b.r;
+  if(b.x>rightLimit){b.x=rightLimit;b.vx=-Math.abs(b.vx)*WALL_E;}
   const rowNow=Math.floor((b.y-pegY0)/pegDy);
   const r0=Math.max(0,rowNow-1),r1=Math.min(pegRows-1,rowNow+2);
   for(let row=r0;row<=r1;row++)for(const p of PEG_BY_ROW[row]){
@@ -1285,6 +1286,12 @@ function makeBall(power){
 const slotProb=[0.08267,0.08291,0.07812,0.09059,0.09525,0.09537,0.09469,0.08839,0.08215,0.06803,0.05789,0.08394];
 for(const p of PEGS)p.glow=0;
 const MULTIPLIERS=[2,4,6,8,10];
+const MULT_W=[.40,.25,.15,.10,.10];
+function pickMult(){
+  const r=Math.random();let acc=0;
+  for(let i=0;i<MULTIPLIERS.length;i++){acc+=MULT_W[i];if(r<acc)return MULTIPLIERS[i];}
+  return MULTIPLIERS[MULTIPLIERS.length-1];
+}
 const LIT_COUNT={2:4,4:3,6:2,8:1,10:1};
 // 奖励关：累计中奖 BONUS_NEED 次才触发一次，与开局数无关，未中奖不计入
 function bonusInfo(){
@@ -1322,6 +1329,10 @@ const bowlY=x=>1012-0.0012*(x-168)*(x-168);
 // 发射槽（右侧）：母球在右下发射位 (588,940)，沿贴右内壁的玻璃通道直行到 (588,288)，
 // 再撞弹珠区右上圆角（墙半径 72、圆心 (528,288)）自然反弹拐出，不另画弧形管
 const LAUNCH={x0:588,y0:940,cy:CORNER_CY,r:CR,arcEnd:-Math.PI/2};
+// 发射槽左隔条 x=576：落下的弹珠碰此壁反弹，不会越入右侧发射槽而与轨道重合
+const RAIL_LEFT=576;
+const RAIL_JOIN_Y=CORNER_CY-Math.sqrt(CR_WALL*CR_WALL-(RAIL_LEFT-(WALL_R-CR_WALL))**2);
+const RAIL_BALL_JOIN_Y=CORNER_CY-Math.sqrt((CR_WALL-ballR)**2-(RAIL_LEFT-ballR-(WALL_R-CR_WALL))**2);
 const RAIL=(()=>{
   const seg=[],cum=[0];let len=0;
   const N=80,dy=(LAUNCH.cy-LAUNCH.y0)/N;
@@ -1593,14 +1604,14 @@ function startRound(){
   achEvent('rounds',1);
   roundBonus=rg?{active:false,extra:0,label:''}:bonusInfo();
   if(roundBonus.active)save.bonusWins-=BONUS_NEED;
-  const target=MULTIPLIERS[Math.floor(Math.random()*MULTIPLIERS.length)];
+  const target=pickMult();
   lit=new Array(SLOT_N).fill(false);jpSlot=-1;ball=null;hitSlot=-1;hitT=0;clearPayout();phase='spinning';
   tone(440,.06,'square',.04);persist();syncUI();
   let ticks=0;
   const quick=pendingQuickCharge!=null;
   const maxTicks=quick?6:11;
   const spin=()=>{
-    spinMult=MULTIPLIERS[Math.floor(Math.random()*MULTIPLIERS.length)];
+    spinMult=pickMult();
     renderHud(spinMult,true);tone(500+ticks*35,.04,'triangle',.025);
     ticks++;
     if(ticks<maxTicks){spinTimer=setTimeout(spin,quick?35+ticks*8:55+ticks*11);}
@@ -2047,24 +2058,16 @@ function draw(now){
   };
   boardOutline();ctx.strokeStyle='#2b3f59';ctx.lineWidth=3;ctx.stroke();
   boardOutline();ctx.strokeStyle='rgba(207,228,248,.28)';ctx.lineWidth=1;ctx.stroke();
-  // 顶部左端弹性挡壁：中高力度轻触回滑落左侧，≥90% 强回弹落右侧；蓄力接近满力时泛橙光
-  ctx.save();
-  const lipX=WALL_L+2,lipY=PLAY_TOP+ballR,hot=charging&&power>=.85;
-  if(reboundFx>0||hot){
-    const a=reboundFx||(.25+.15*Math.sin(machineT*10));
+  // 顶部左端弹性挡壁：仅保留强回弹瞬间的反馈光晕，去掉静态小标记（物理反弹不变）
+  if(reboundFx>0){
+    const lipX=WALL_L+2,lipY=PLAY_TOP+ballR;
     const g=ctx.createRadialGradient(lipX+2,lipY,1,lipX+2,lipY,34);
-    g.addColorStop(0,'rgba(255,212,71,'+(.75*a)+')');g.addColorStop(1,'rgba(255,212,71,0)');
+    g.addColorStop(0,'rgba(255,212,71,'+(.75*reboundFx)+')');g.addColorStop(1,'rgba(255,212,71,0)');
     ctx.fillStyle=g;ctx.beginPath();ctx.arc(lipX+2,lipY,34,0,Math.PI*2);ctx.fill();
   }
-  ctx.fillStyle=reboundFx>.05?'#ffd447':(hot?'#f5a623':'#4e6a88');
-  roundRect(lipX-2,lipY-14,8,28,3);ctx.fill();
-  ctx.strokeStyle=reboundFx>.05?'#fff3c4':'#8ea4bd';ctx.lineWidth=1.5;
-  ctx.beginPath();ctx.moveTo(lipX+6,lipY-10);ctx.lineTo(lipX+12,lipY-6);
-  ctx.lineTo(lipX+6,lipY-2);ctx.lineTo(lipX+12,lipY+2);ctx.lineTo(lipX+6,lipY+6);ctx.stroke();
-  ctx.restore();
-  // 发射通道左内隔条（右外壁即机台右缘，紧贴界面无空隙）
+  // 发射通道左内隔条（右外壁即机台右缘，紧贴界面无空隙）：上端止于通道顶部，不向圆角外多出线头
   ctx.strokeStyle='#3a5575';ctx.lineWidth=2;
-  ctx.beginPath();ctx.moveTo(576,LAUNCH.y0-6);ctx.lineTo(576,CORNER_CY);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(RAIL_LEFT,LAUNCH.y0-6);ctx.lineTo(RAIL_LEFT,CORNER_CY);ctx.stroke();
   // 8 行左右对称、隔行一致的错位短柱：与物理 PEGS 一一对应，取消首排大号白环钉
   for(const p of PEGS){
     const w=Math.max(4.5,p.r*1.05),h=Math.max(8,p.r*2.1);
