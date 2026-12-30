@@ -600,6 +600,8 @@ body[data-frame="fr_gold"] .card-item{border-color:#ffd447;box-shadow:0 0 12px r
 body:not(.adventure) .stage{grid-template-columns:minmax(0,1fr)}
 body:not(.adventure) .control-col{display:none}
 body.adventure .stage{grid-template-columns:minmax(0,1.1fr) minmax(310px,.9fr)}
+/* v82 手机端冒险：说明栏放到弹珠机下方，单列堆叠，不再挤扁机台 */
+@media(max-width:860px){body.adventure .stage{grid-template-columns:minmax(0,1fr);gap:12px}}
 </style>
 </head>
 <body>
