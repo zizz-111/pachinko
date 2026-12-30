@@ -532,6 +532,93 @@ body.adventure .adv-side .adv-cond{margin:0 0 10px}
   .relic-card h4{font-size:12px;flex-wrap:wrap}
   .relic-card p{font-size:11px}
 }
+/* ---- v74 星珠商店：弹窗形态（与小游戏栏目一致） + 皮肤/称号/卡框 ---- */
+body.shop .toast-box{top:auto;bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+.shop-modal .shop-hero{position:relative;padding:0;border:0;background:none;box-shadow:none;overflow:visible}
+.shop-modal .shop-hero::after{display:none}
+.shop-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;position:relative;z-index:1}
+.shop-kpi{background:rgba(8,14,24,.72);border:1px solid #2b3f59;border-left:2px solid rgba(245,196,81,.55);
+  border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;justify-content:center}
+.shop-kpi span{display:block;font-size:11px;color:var(--muted);font-weight:700}
+.shop-kpi b{display:block;margin-top:2px;font-size:17px;color:var(--gold);font-variant-numeric:tabular-nums}
+.shop-pity-bar{height:6px;margin-top:9px;border-radius:99px;background:#0b121d;border:1px solid #2b3f59;overflow:hidden;position:relative;z-index:1}
+.shop-pity-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--gold));transition:width .25s}
+.shop-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:11px 0 10px}
+.shop-tabs .tab{padding:8px 15px;font-size:13px;min-height:36px}
+.shop-section-title{display:flex;align-items:baseline;justify-content:flex-start;flex-wrap:wrap;gap:12px;margin:0 0 10px}
+.shop-section-title h3{margin:0;font-size:15px;font-weight:800;color:#e4eef9}
+.shop-section-title span{font-size:12px;color:var(--muted)}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.shop-item{background:linear-gradient(160deg,#141f31,#101927);border:1px solid #2b3f59;border-radius:14px;
+  padding:12px;display:flex;flex-direction:column;gap:10px;transition:border-color .15s,transform .15s}
+.shop-item:hover{border-color:#4e7298;transform:translateY(-2px)}
+.shop-item.equipped{border-color:var(--gold);box-shadow:inset 0 0 0 1px rgba(245,196,81,.28)}
+.shop-item.owned{border-color:#365b74}
+.shop-preview{height:72px;border-radius:10px;background:#0b1421;border:1px solid #22344b;display:grid;place-items:center;overflow:hidden}
+.shop-preview svg{width:100%;height:100%;display:block}
+.shop-item-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.shop-item h4{margin:0;font-size:14px;font-weight:800;color:#edf4fc}
+.shop-price{flex:none;font-size:12px;font-weight:800;color:var(--gold);background:rgba(245,196,81,.12);
+  border:1px solid rgba(245,196,81,.32);border-radius:99px;padding:2px 8px;white-space:nowrap}
+.shop-item p{margin:6px 0 0;font-size:12px;color:var(--muted);line-height:1.5}
+.shop-btn{width:100%;min-height:36px;border-radius:9px;border:1px solid #3a5575;background:#1b2c42;
+  color:#e6eef8;font-size:13px;font-weight:800;cursor:pointer;transition:.12s}
+.shop-btn:hover{border-color:var(--cyan);color:#fff}
+.shop-btn.buy{border-color:#a97b25;background:linear-gradient(135deg,#f5c451,#d99b2b);color:#1b2430}
+.shop-btn.buy:hover{filter:brightness(1.07)}
+.shop-btn.equipped{background:#2a2314;border-color:var(--gold);color:var(--gold)}
+.shop-btn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
+.shop-card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.shop-card{position:relative;border-radius:12px;background:#131e2e;border:1px solid #354e6b;padding:6px;display:flex;flex-direction:column;gap:6px}
+.shop-card .card-item{width:100%;height:auto;aspect-ratio:3/4;border-radius:8px}
+.shop-card .shop-price{position:absolute;right:9px;bottom:40px;font-size:11px;background:#0a0f18e8}
+.shop-card .shop-btn{min-height:30px;font-size:12px}
+.shop-filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.shop-filter .tab{padding:5px 11px;font-size:12px;min-height:30px}
+.shop-note{margin-top:10px;font-size:12px;color:var(--muted);line-height:1.6;
+  background:rgba(13,22,36,.75);border:1px solid #24374f;border-radius:10px;padding:8px 10px}
+/* 皮肤效果：仅视觉，机台几何与 HUD 布局不变 */
+body[data-theme="violet"] .machine-unit{border-color:#5c4387;background:#150f24}
+body[data-theme="violet"] .machine-frame{border-color:#5c4387;background:#171028}
+body[data-theme="violet"] .lever-panel{border-color:#5c4387;background:#1a122c}
+body[data-theme="violet"] .hud-top{background:#171028}
+body[data-theme="candy"] .machine-unit{border-color:#8c4584;background:#1d1026}
+body[data-theme="candy"] .machine-frame{border-color:#8c4584;background:#23122c}
+body[data-theme="candy"] .lever-panel{border-color:#8c4584;background:#24132c}
+body[data-theme="candy"] .hud-top{background:#24132c}
+body[data-theme="arcade"] .machine-unit{border-color:#8a6b37;background:#15100a}
+body[data-theme="arcade"] .machine-frame{border-color:#8a6b37;background:#1a140d}
+body[data-theme="arcade"] .lever-panel{border-color:#8a6b37;background:#1b150d}
+body[data-theme="arcade"] .hud-top{background:#1b150d}
+body[data-lever="cyan"] .lever-knob{background:linear-gradient(145deg,#7ef0ff,#1c9cc7);color:#06202b;border-color:#d8fbff}
+body[data-lever="sakura"] .lever-knob{background:linear-gradient(145deg,#ffd1e8,#e06aa8);color:#3a0d26;border-color:#ffe9f5}
+body[data-lever="blackgold"] .lever-knob{background:linear-gradient(145deg,#3a3a44,#121216);color:#f5c451;border-color:#f5c451}
+body[data-frame="fr_star"] .card-item{border-color:#7bc8ff;box-shadow:0 0 10px rgba(123,200,255,.35)}
+body[data-frame="fr_gold"] .card-item{border-color:#ffd447;box-shadow:0 0 12px rgba(255,212,71,.42)}
+.fx-layer{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden}
+.fx-piece{position:absolute;width:7px;height:7px;border-radius:2px;animation:fxFall 1.25s ease-out forwards}
+.fx-piece.star{border-radius:50%;width:5px;height:5px;box-shadow:0 0 8px #fff}
+@keyframes fxFall{from{transform:translateY(0) rotate(0);opacity:1}to{transform:translateY(46vh) rotate(320deg);opacity:0}}
+@media(max-width:860px){
+  .shop-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px){
+  .shop-hero{padding:14px 14px 14px;border-radius:14px}
+  .shop-hero h2{font-size:20px}
+  .shop-sub{font-size:11.5px}
+  .shop-kpis{gap:7px;margin-top:12px}
+  .shop-kpi{padding:7px 9px}
+  .shop-kpi b{font-size:16px}
+  .shop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .shop-item{padding:9px;gap:7px}
+  .shop-preview{height:64px}
+  .shop-item h4{font-size:12.5px}
+  .shop-item p{font-size:11px}
+  .shop-btn{min-height:38px}
+  .shop-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .shop-tabs .tab{padding:7px 10px;font-size:12px}
+  .shop-modal{max-height:calc(100dvh - 84px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+}
 </style>
 </head>
 <body>
@@ -543,6 +630,7 @@ body.adventure .adv-side .adv-cond{margin:0 0 10px}
       <button class="icon-btn" id="btnHubAch">🏆 成就</button>
       <button class="icon-btn gold" id="btnHubRogue">⚔ 进入冒险</button>
       <button class="icon-btn" id="btnHubMini">🎯 小游戏</button>
+      <button class="icon-btn" id="btnShop">🛒 商店</button>
       <button class="icon-btn" id="btnAlbum">卡册</button>
       <button class="icon-btn" id="btnSettings">⚙ 设置</button>
       <button class="icon-btn" id="btnHelp">?</button>
@@ -648,6 +736,7 @@ body.adventure .adv-side .adv-cond{margin:0 0 10px}
           <button class="icon-btn gold" id="entryRogue">⚔ 进入冒险</button>
           <button class="icon-btn" id="entryMini">🎯 小游戏</button>
         </div>
+        <button class="icon-btn gold" id="entryShop" style="width:100%;margin-top:7px">🛒 星珠商店 · 外观与收藏</button>
       </section>
 
       <section class="panel main-only">
@@ -660,6 +749,28 @@ body.adventure .adv-side .adv-cond{margin:0 0 10px}
   </div>
   <div class="footer-note">纯单机娱乐模拟 · 小卡与弹珠仅存于本机浏览器，不涉及真实货币、押分或兑奖</div>
 </div>
+
+<!-- v74 星珠商店弹窗（与小游戏栏目一致，覆盖在主界面之上） -->
+<div class="overlay" id="shopModal">
+  <div class="modal shop-modal" style="max-width:820px">
+    <div class="row-between"><div><h2>🛒 星珠商店</h2><p class="sub">用弹珠兑换外观、8-bit 音乐与收藏；不改变中奖率、亮灯数量与物理手感</p></div>
+      <button class="icon-btn" data-close="shopModal">关闭</button></div>
+    <div class="shop-hero">
+      <div class="shop-kpis">
+        <div class="shop-kpi"><span>当前弹珠</span><b id="shopMarbles">200</b></div>
+        <div class="shop-kpi"><span>小卡收集</span><b id="shopCards">0/96</b></div>
+        <div class="shop-kpi"><span>新卡保底</span><b id="shopPity">0/5</b></div>
+        <div class="shop-kpi"><span>已拥有装扮</span><b id="shopOwned">0/19</b></div>
+      </div>
+      <div class="shop-pity-bar" title="连续 4 次未出新卡，第 5 次必出新卡"><i id="shopPityFill"></i></div>
+    </div>
+    <div class="shop-tabs" id="shopTabs"></div>
+    <div id="shopBody"></div>
+    <div class="shop-note">说明：商店商品全部为外观、音乐与收藏，不影响 12 槽分布、倍率权重与冒险难度。新卡保底按出卡次数计：前 4 次均为已有卡时，第 5 次必出一张未拥有新卡；在商店直购新卡也会重置计数。重复卡兑换需持有超过 1 张，每种卡至少保留 1 张。</div>
+    <div class="btn-row"><button class="cta" data-close="shopModal">返回机台</button></div>
+  </div>
+</div>
+<div class="fx-layer" id="fxLayer"></div>
 
 <!-- 卡册 -->
 <div class="overlay" id="albumModal">
@@ -713,8 +824,10 @@ body.adventure .adv-side .adv-cond{margin:0 0 10px}
     <input type="range" class="set-range" id="setBgmVol" min="0" max="200" step="5" value="100" aria-label="背景音乐音量">
     <div class="set-row"><label class="toggle"><input type="checkbox" id="setSound"> 音效</label><span class="set-val" id="setSfxVal">100%</span></div>
     <input type="range" class="set-range" id="setSfxVol" min="0" max="200" step="5" value="100" aria-label="音效音量">
-    <div class="set-row" style="margin-top:18px"><label class="toggle"><input type="checkbox" id="setQuickStart"> 免按「开始」，直接拉杆开局</label></div>
-    <div class="set-note">开启后，弹珠≥5 颗时无需点「开始」，直接向下拉右侧「拉」把手即可自动开局并蓄力发射。内置 3 首 8-bit 电子背景音乐，每首约 34 秒、随机轮换；重置将清空小卡与成绩，恢复初始 200 颗弹珠。</div>
+    <div class="set-row" style="margin-top:14px"><label class="toggle" for="setBgmTrack">背景曲目</label>
+      <select id="setBgmTrack" class="icon-btn" style="max-width:190px;font-size:12px;min-height:34px"></select></div>
+    <div class="set-row" style="margin-top:14px"><label class="toggle"><input type="checkbox" id="setQuickStart"> 免按「开始」，直接拉杆开局</label></div>
+    <div class="set-note">开启后，弹珠≥5 颗时无需点「开始」，直接向下拉右侧「拉」把手即可自动开局并蓄力发射。内置 3 首 8-bit 电子背景音乐，每首约 40 秒、随机轮换；重置将清空小卡与成绩，恢复初始 200 颗弹珠。</div>
     <div style="margin-top:18px;padding-top:14px;border-top:1px solid rgba(150,180,212,.22)">
       <div class="row-between"><b style="font-size:14px">本地存档</b><span class="set-val" id="saveSlotMeta">暂无手动存档</span></div>
       <div class="set-note" id="autoSaveInfo" style="margin-top:6px">自动存档：—</div>
@@ -737,8 +850,9 @@ body.adventure .adv-side .adv-cond{margin:0 0 10px}
       <li><b>发射</b>：在机台右侧「拉」把手上按住，<em>向下拉</em>蓄力，松手发射（也可按住空格键）。母球从右下发射位沿右侧白色玻璃通道上行：真机轨道带坡度，<b>越往上越慢</b>；力度到 <b>35% 以上</b>才能沿机台内部右上圆角顺势拐出，沿顶部导轨向左滑入钉板——<b>中等力度落中间槽、力度增大逐渐左移；撞左端弹性挡壁后可在顶部导轨多次反弹、分散落回右侧，整体 12 格概率接近均匀且两端略低</b>；8 行左右对称短柱左右碰撞按 45:55 随机方向偏斜。低于 35% 会在半途停下并滑回发射位、可重拉（不扣本局珠）。</li>
       <li><b>物理</b>：钉板略有后倾坡度——球向上弹起时减速更快、向下时略快，钉与钉之间按真实碰撞衰减；落点由钉板碰撞决定，技巧与运气各半。</li>
       <li><b>中奖</b>：球落进亮灯槽，得珠 = 投珠 × 本局倍率；每局有 8% 概率在某个亮灯槽亮起绿色 JP 灯，命中该槽收益 ×2；6 倍及以上中奖额外吐小卡。</li>
-      <li><b>小卡</b>：96 张分 8 系（每系 12 张），重复自动升星，满星转碎片，碎片可合成指定缺卡；收集 16 张解锁黄金拉杆皮肤。顶部「我的背包」可查看卡册与兑换。</li>
-      <li><b>音乐与设置</b>：内置 3 首 8-bit 电子背景音乐，首次点击机台后自动播放、每首约 34 秒随机轮换；点顶部「⚙ 设置」可分别开关音乐/音效、调节音量，或重置存档（0 张小卡、初始 200 颗弹珠）。</li>
+      <li><b>小卡</b>：96 张分 8 系（每系 12 张），重复自动升星，满星转碎片，碎片可合成指定缺卡；每张卡至少保留 1 张，持有超过 1 张才可兑换多余份数。<em>新卡保底：连续 4 次都未出新卡，第 5 次必出未拥有新卡</em>；收集 16 张解锁黄金拉杆皮肤。顶部「我的背包」可查看卡册与兑换。</li>
+      <li><b>商店</b>：顶部「🛒 商店」打开弹窗，用弹珠购买拉杆皮肤、机台主题、弹珠外观、8-bit 曲目、称号、卡册边框与特效，或按稀有度直购指定缺卡（N 50 / R 150 / SR 400 / SSR 1000 珠）；商品仅改外观与收藏，不影响中奖率与物理手感。</li>
+      <li><b>音乐与设置</b>：内置 3 首 8-bit 电子背景音乐，商店可再解锁 3 首，首次点击机台后自动播放、每首约 40 秒随机轮换；点顶部「⚙ 设置」可分别开关音乐/音效、调节音量、选择曲目，或重置存档（0 张小卡、初始 200 颗弹珠）。</li>
     </ul>
     <button class="cta" data-close="helpModal" style="margin-top:10px">明白了</button>
   </div>
@@ -939,6 +1053,47 @@ const CARDS=[
 const CARD_IDS=new Set(CARDS.map(c=>c.id));
 const RARITY={N:{max:2,shard:2,synth:20},R:{max:3,shard:5,synth:30},SR:{max:4,shard:12,synth:50},SSR:{max:5,shard:30,synth:80}};
 const EXCHANGE={N:20,R:50,SR:120,SSR:300};
+/* v71 星珠商店：全部为外观、音乐与收藏，不触碰物理常量与倍率权重 */
+const SHOP_CARD_PRICE={N:50,R:150,SR:400,SSR:1000};
+const SHOP_CARD_DRY_MAX=5;
+const SHOP_EQUIP_KEYS=['lever','theme','ball','title','frame','effect','bgm'];
+const SHOP_ITEMS=[
+  {id:'lv_cyan',cat:'lever',slot:'lever',name:'霓虹青拉杆',desc:'青蓝金属手感，冷光高亮',price:400},
+  {id:'lv_sakura',cat:'lever',slot:'lever',name:'樱花粉拉杆',desc:'柔和樱粉，柔光描边',price:400},
+  {id:'lv_blackgold',cat:'lever',slot:'lever',name:'黑金拉杆',desc:'曜石黑配鎏金镶边',price:900},
+  {id:'th_violet',cat:'theme',slot:'theme',name:'紫金冒险',desc:'紫金盘面与暖金光晕',price:600},
+  {id:'th_candy',cat:'theme',slot:'theme',name:'糖果霓虹',desc:'粉紫霓虹盘面',price:800},
+  {id:'th_arcade',cat:'theme',slot:'theme',name:'复古街机',desc:'琥珀色街机质感',price:1200},
+  {id:'bl_gold',cat:'ball',slot:'ball',name:'鎏金弹珠',desc:'温润金珠，高光更亮',price:150},
+  {id:'bl_azure',cat:'ball',slot:'ball',name:'晶蓝弹珠',desc:'冰蓝透亮珠子',price:250},
+  {id:'bl_aurora',cat:'ball',slot:'ball',name:'极光弹珠',desc:'青紫渐变极光珠',price:350},
+  {id:'bgm_4',cat:'bgm',slot:'bgm',name:'霓虹夜行',desc:'8-bit 电子曲 · 约 40 秒',price:300},
+  {id:'bgm_5',cat:'bgm',slot:'bgm',name:'星海漫游',desc:'8-bit 电子曲 · 约 40 秒',price:450},
+  {id:'bgm_6',cat:'bgm',slot:'bgm',name:'幸运轮盘',desc:'8-bit 电子曲 · 约 40 秒',price:600},
+  {id:'tt_rookie',cat:'title',slot:'title',name:'星珠新人',desc:'主界面副标题展示称号',price:100},
+  {id:'tt_lucky',cat:'title',slot:'title',name:'幸运拉杆手',desc:'主界面副标题展示称号',price:300},
+  {id:'tt_collector',cat:'title',slot:'title',name:'卡片收藏家',desc:'主界面副标题展示称号',price:800},
+  {id:'fr_star',cat:'frame',slot:'frame',name:'星辉卡框',desc:'卡册卡片星辉边框',price:200},
+  {id:'fr_gold',cat:'frame',slot:'frame',name:'鎏金卡框',desc:'卡册卡片鎏金边框',price:500},
+  {id:'fx_star',cat:'effect',slot:'effect',name:'星芒特效',desc:'翻卡时星芒闪光',price:400},
+  {id:'fx_confetti',cat:'effect',slot:'effect',name:'彩带特效',desc:'翻卡时彩带庆祝',price:800}
+];
+const SHOP_MAP=Object.fromEntries(SHOP_ITEMS.map(i=>[i.id,i]));
+const SHOP_IDS=new Set(SHOP_ITEMS.map(i=>i.id));
+const SHOP_TITLES={tt_rookie:'星珠新人 · 从第一颗弹珠开始',tt_lucky:'幸运拉杆手 · 手感即正义',tt_collector:'卡片收藏家 · 96 张全收集之路'};
+const THEME_PAL={
+  night:{bg:['#111f33','#0d1828','#0a1321'],cg:'rgba(76,201,240,.08)',cg0:'rgba(76,201,240,0)',eg:'rgba(46,160,110,.12)',eg0:'rgba(46,160,110,0)',egl:'rgba(46,160,110,.16)',wm:'rgba(76,201,240,.055)'},
+  violet:{bg:['#241838','#1a112b','#120c1f'],cg:'rgba(245,196,81,.11)',cg0:'rgba(147,92,255,0)',eg:'rgba(168,112,255,.10)',eg0:'rgba(168,112,255,0)',egl:'rgba(168,112,255,.16)',wm:'rgba(245,196,81,.07)'},
+  candy:{bg:['#2b1433','#1f1129','#160c20'],cg:'rgba(255,122,190,.10)',cg0:'rgba(255,122,190,0)',eg:'rgba(255,168,210,.10)',eg0:'rgba(255,168,210,0)',egl:'rgba(255,168,210,.18)',wm:'rgba(255,150,205,.06)'},
+  arcade:{bg:['#241b10','#19130c','#100d08'],cg:'rgba(245,196,81,.10)',cg0:'rgba(245,196,81,0)',eg:'rgba(220,160,70,.10)',eg0:'rgba(220,160,70,0)',egl:'rgba(220,160,70,.18)',wm:'rgba(245,196,81,.06)'}
+};
+const BALL_PAL={
+  silver:['#fff','#e8eef2','#9aa9b8','#4c5a6b','#e8eef2'],
+  gold:['#fffbe8','#ffe08a','#d99b2b','#7a4c10','#ffe08a'],
+  azure:['#f2fdff','#8be9ff','#2795d4','#0f446e','#8be9ff'],
+  aurora:['#f4f0ff','#d2a8ff','#6bd8e8','#2d4f8a','#c9b3ff']
+};
+const shopDefault=()=>({owned:[],equipped:{lever:'classic',theme:'night',ball:'silver',title:'',frame:'',effect:'',bgm:''}});
 const MILESTONES=[
   {n:4,type:'marbles',v:50,label:'收集4张：+50弹珠'},
   {n:8,type:'card',v:1,label:'收集8张：+1张小卡'},
@@ -979,7 +1134,7 @@ const RG_DEBUFF_TABLE=[
   ['d_tax2','d_short2']
 ];
 const rgDebuffsOf=stage=>(RG_DEBUFF_TABLE[clamp(stage,1,RG_STAGE_MAX)-1]||[]).map(id=>RG_DEBUFFS[id]);
-const defaultSave=()=>({v:1,marbles:200,bet:5,cards:{},shards:{N:0,R:0,SR:0,SSR:0},slot:0,pity:0,claimed:[],streak:0,lastSlot:-1,stats:{rounds:0,wins:0,earned:0},best:0,totalMarbles:200,score:0,bestMult:0,maxStreak:0,sound:true,bgm:true,bgmVol:1,sfxVol:1,quickStart:false,savedAt:'',bonusWins:0,ach:{},achCount:{},rogue:null,rogueBest:0,mini:{day:'',dailyPlays:0,precisionPlays:0,catchPlays:0,precisionBest:0,catchBest:0,spinBest:0,totalEarned:0}});
+const defaultSave=()=>({v:1,marbles:200,bet:5,cards:{},shards:{N:0,R:0,SR:0,SSR:0},slot:0,pity:0,cardDry:0,claimed:[],streak:0,lastSlot:-1,stats:{rounds:0,wins:0,earned:0},best:0,totalMarbles:200,score:0,bestMult:0,maxStreak:0,sound:true,bgm:true,bgmVol:1,sfxVol:1,quickStart:false,savedAt:'',bonusWins:0,ach:{},achCount:{},rogue:null,rogueBest:0,shop:shopDefault(),mini:{day:'',dailyPlays:0,precisionPlays:0,catchPlays:0,precisionBest:0,catchBest:0,spinBest:0,totalEarned:0}});
 const safeNum=(v,def=0,max=1e9)=>{const n=Number(v);return Number.isFinite(n)?clamp(n,0,max):def;};
 function sanitizeSave(o){
   if(!o||o.v!==1||typeof o!=='object')return defaultSave();
@@ -988,6 +1143,16 @@ function sanitizeSave(o){
   out.bet=Math.floor(clamp(safeNum(o.bet,d.bet,99),5,99));
   out.slot=Math.floor(safeNum(o.slot,0,CARD_NEED-1));
   out.pity=Math.floor(safeNum(o.pity,0,99));
+  out.cardDry=Math.floor(safeNum(o.cardDry,0,SHOP_CARD_DRY_MAX-1));
+  const so=o.shop&&typeof o.shop==='object'?o.shop:{};
+  const shopOwn=Array.isArray(so.owned)?[...new Set(so.owned.filter(x=>SHOP_IDS.has(x)))].slice(0,SHOP_ITEMS.length):[];
+  const eq=Object.assign({},shopDefault().equipped);
+  if(so.equipped&&typeof so.equipped==='object')for(const k of SHOP_EQUIP_KEYS){
+    const v=so.equipped[k];if(typeof v!=='string'||v.length>24)continue;
+    if(k==='bgm'){if(v===''||SHOP_IDS.has(v)||/^bgm[0-2]$/.test(v))eq[k]=v;}
+    else if(v===''||SHOP_IDS.has(v)||['classic','night','silver'].includes(v))eq[k]=v;
+  }
+  out.shop={owned:shopOwn,equipped:eq};
   out.streak=Math.floor(safeNum(o.streak,0,999));
   out.lastSlot=Number.isInteger(o.lastSlot)&&o.lastSlot>=-1&&o.lastSlot<SLOT_N?o.lastSlot:-1;
   out.sound=o.sound!==false;
@@ -1097,7 +1262,7 @@ function loadManual(){
   save=s.snap;save.savedAt=s.savedAt;
   bet=5;phase='idle';charging=false;pendingQuickCharge=null;leverStartY=null;leverCurY=null;dragPower=.06;
   ball=null;launching=null;launchBall=null;lit=[];gainedCards=[];jpSlot=-1;
-  clearPayout();clearHold();persist();syncUI();
+  clearPayout();clearHold();persist();applyShopVisual();syncUI();
   if(save.bgm){audio();startBgm();}else stopBgm();
   $('settingsModal').classList.remove('show');
   toast('已读取存档：'+fmtSaveTime(s.savedAt)+' · '+save.marbles+' 珠 · '+cardCount()+' 张小卡',true);
@@ -1145,27 +1310,61 @@ function winSound(mult){const notes=mult>=10?[523,659,784,1046,1318,1568]:mult>=
 function loseSound(){tone(240,.14,'sine',.04);tone(180,.18,'sine',.04,.1);}
 function cardSound(){[880,1175,1568].forEach((f,i)=>tone(f,.12,'sine',.07,i*.06));}
 
-/* ---------- 8-bit 电子背景音乐：3 首各 80 步 × 0.42s ≈ 33.6s，随机轮换（WebAudio 合成，无外链） ---------- */
+/* ---------- 8-bit 电子背景音乐：6 首各 96 步 × 0.42s ≈ 40.3s，四段式编曲（主题/发展/副歌/收束），含旋律、行走低音、和弦琶音与分层鼓点，WebAudio 合成无外链 ---------- */
 const BGM_SEMI={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11};
 const bgmSeq=s=>{
   const a=s.trim().split(/\s+/).map(tok=>{
     const m=/^([A-G](?:#|b)?)(\d)$/.exec(tok);
     return m?440*Math.pow(2,((Number(m[2])+1)*12+BGM_SEMI[m[1]]-69)/12):0;
   });
-  return Array.from({length:80},(_,i)=>a[i]||0);
+  return Array.from({length:a.length},(_,i)=>a[i]||0);
 };
+const BGM_CHORDS={C:[0,4,7],G:[7,11,2],Am:[9,0,4],F:[5,9,0],Dm:[2,5,9],Em:[4,7,11],Bm:[11,2,6],D:[2,6,9],A:[9,1,4],Bb:[10,2,5],Gm:[7,10,2]};
+const bgmHz=(s,oct)=>440*Math.pow(2,((oct+1)*12+s-69)/12);
 const BGM_TRACKS=[
-  {name:'星珠乐园',step:.42,
-    mel:'C5 E5 G5 E5 A5 G5 E5 C5 D5 F5 A5 F5 G5 E5 C5 D5 E5 G5 E5 0 C5 E5 G5 C6 B5 G5 E5 G5 A5 F5 C6 A5 G5 E5 D5 F5 G5 B4 D5 0 E5 G5 C6 G5 F5 A5 C6 A5 G5 B5 D6 B5 A5 C6 E6 C6 G5 E5 D5 C5 C5 D5 E5 G5 A5 G5 E5 D5 F5 E5 D5 C5 G4 B4 D5 G5 E5 C5 0 0',
-    bass:'C3 0 G3 0 C3 0 G3 0 D3 0 A3 0 E3 0 G3 0 C3 0 G3 0 G3 0 C3 0 G3 0 C3 0 E3 0 F3 0 C4 0 F3 0 G3 0 D3 0 G3 0 G3 0 A3 0 E3 0 F3 0 C4 0 G3 0 D4 0 C3 0 E3 0 F3 0 G3 0 C3 0 C3 0 G3 0 C3 0 G3 0 F3 0 C3 0 G3 0 C3 0 G3 0 C3 0 C3 0'},
-  {name:'糖果弹跳',step:.42,
-    mel:'F5 A5 C6 A5 D6 C6 A5 F5 G5 Bb5 D6 Bb5 C6 A5 F5 G5 A5 C6 A5 0 F5 G5 A5 C6 D6 C6 A5 G5 Bb5 A5 G5 F5 E5 G5 Bb5 D6 C6 A5 G5 0 C6 A5 F5 A5 Bb5 G5 D5 G5 A5 F5 D5 F5 G5 Bb5 D6 F6 E6 D6 C6 A5 F5 A5 C6 F6 E6 C6 A5 G5 Bb5 D6 C6 A5 G5 E5 F5 A5 G5 F5 0 0',
-    bass:'F3 0 C4 0 F3 0 C4 0 G3 0 D4 0 C3 0 G3 0 F3 0 C4 0 C4 0 F3 0 C4 0 D4 0 A3 0 Bb3 0 F4 0 C4 0 G3 0 D4 0 C4 0 C4 0 D4 0 A3 0 G3 0 D4 0 F3 0 C4 0 Bb3 0 F4 0 C4 0 G3 0 C4 0 F3 0 C4 0 F3 0 C4 0 Bb3 0 F4 0 C4 0 G3 0 C4 0 F3 0 F3 0'},
-  {name:'大奖进击',step:.42,
-    mel:'G5 B5 D6 B5 E6 D6 B5 G5 A5 C6 E6 C6 D6 B5 G5 A5 B5 D6 B5 0 G5 A5 B5 D6 E6 D6 B5 A5 C6 B5 A5 G5 F#5 A5 C6 E6 D6 B5 A5 0 E6 D6 B5 G5 A5 C6 E6 C6 D6 B5 G5 F#5 G5 B5 D6 G6 F#6 E6 D6 B5 G5 B5 D6 G6 F#6 D6 B5 A5 C6 E6 G6 E6 D6 B5 A5 B5 G5 0 0',
-    bass:'G3 0 D4 0 G3 0 D4 0 A3 0 E4 0 G3 0 D4 0 G3 0 D4 0 D4 0 G3 0 D4 0 C4 0 G3 0 F#3 0 D4 0 E3 0 B3 0 C4 0 D4 0 D4 0 E3 0 B3 0 C4 0 G3 0 D3 0 A3 0 G3 0 D4 0 C4 0 D4 0 G3 0 G3 0 D4 0 G3 0 D4 0 C4 0 G4 0 D4 0 G3 0 D4 0 G3 0 G3 0'}
-].map(t=>({...t,mel:bgmSeq(t.mel),bass:bgmSeq(t.bass)}));
-let bgmTimer=null,bgmStep=0,bgmNext=0,bgmTrack=Math.floor(Math.random()*BGM_TRACKS.length);
+  {name:'星珠乐园',step:0.42,vel:[0.85,0.95,1.05,0.9],drum:[1,2,3,1],
+   chords:'C G Am F C G | Am F C G Dm G | F G Em Am Dm G | C G Am F G C',
+   mel:'C5 E5 G5 E5  D5 G5 B5 G5  C6 B5 A5 E5  F5 A5 C6 A5  G5 E5 C5 E5  D5 F#5 G5 0  A5 C6 E6 C6  A5 F5 C5 F5  E5 G5 C6 G5  B5 D6 B5 G5  F5 A5 D6 A5  G5 B5 D6 0  A5 C6 F6 C6  B5 D6 G6 D6  E6 B5 G5 E5  E6 C6 A5 E5  D6 A5 F5 D5  G5 B5 D6 G6  E5 G5 C6 E6  D6 B5 G5 D5  C6 A5 E5 A5  F5 A5 C6 A5  B5 D6 G5 B5  C6 G5 E5 C5'},
+  {name:'糖果弹跳',step:0.42,vel:[0.85,0.95,1.05,0.9],drum:[1,2,3,1],
+   chords:'F C Dm Bb F C | Bb C Am Dm Gm C | Dm Bb F C Gm C | F Bb Gm C F F',
+   mel:'F5 A5 C6 A5  G5 C6 E6 C6  D6 A5 F5 A5  Bb5 D6 F6 D6  C6 A5 F5 A5  G5 E5 C5 0  F5 Bb5 D6 Bb5  E5 G5 C6 G5  A5 C6 E6 A5  F6 A5 D6 F5  D6 Bb5 G5 D5  G5 E5 C5 G5  A5 D6 F6 D6  Bb5 F6 D6 Bb5  C6 A5 F5 C6  G5 C6 E6 G6  Bb5 D6 G6 D6  E6 C6 G5 E5  A5 C6 F6 C6  Bb5 D6 F6 D6  D6 Bb5 G5 Bb5  C6 G5 E5 G5  A5 F5 C5 F5  F5 0 0 0'},
+  {name:'大奖进击',step:0.42,vel:[0.88,0.98,1.08,0.92],drum:[1,2,3,2],
+   chords:'G D Em C G D | C D Bm Em Am D | Em C G D Am D | G C D G D G',
+   mel:'G5 B5 D6 B5  A5 D6 F#6 D6  E6 B5 G5 B5  C6 E6 G6 E6  D6 B5 G5 B5  A5 F#5 D5 B4  E5 G5 C6 G5  F#5 A5 D6 A5  F#6 D6 B5 F#6  E6 G6 B5 E5  A5 C6 E6 C6  D6 F#6 A5 D5  G5 B5 E6 G6  E6 C6 G5 C6  D6 B5 G5 D6  F#6 D6 A5 D6  E6 C6 A5 E5  F#5 A5 D6 F#6  G6 D6 B5 G5  E6 C6 G5 E5  F#6 D6 A5 F#5  G5 B5 D6 G6  A5 F#5 D5 A5  D5 B4 G4 0'},
+  {name:'霓虹夜行',shopId:'bgm_4',step:0.42,vel:[0.85,0.96,1.06,0.9],drum:[1,2,3,1],
+   chords:'Dm Bb F C Dm A | Gm Dm Bb F Gm A | Bb C Dm F Gm A | Dm Bb Gm A Dm Dm',
+   mel:'D5 F5 A5 D6  Bb5 F5 D5 F5  A5 C6 F6 C6  G5 E5 C5 E5  A5 F5 D5 F5  E5 C#5 A4 0  G5 Bb5 D6 Bb5  D5 A5 F5 D5  D6 Bb5 F5 Bb5  C6 A5 F5 A5  G5 Bb5 D6 G6  E6 C#6 A5 E5  F5 Bb5 D6 F6  E6 C6 G5 C6  D6 A5 F5 D5  C6 A5 F5 C6  D6 Bb5 G5 Bb5  C#6 A5 E5 A5  F6 D6 A5 D6  F5 Bb5 D6 F6  G5 Bb5 D6 Bb5  E5 C#5 A4 C#5  D5 F5 A5 D6  A5 0 0 0'},
+  {name:'星海漫游',shopId:'bgm_5',step:0.42,vel:[0.82,0.93,1.05,0.88],drum:[0,1,2,1],
+   chords:'C G Am Em F C | Am Em F C Dm G | F G Em Am Dm G | C Em F G C C',
+   mel:'C5 G5 E6 G5  D5 B5 G5 B5  E5 A5 C6 A5  G5 B5 E6 B5  A5 C6 F6 C6  G5 E5 C5 0  A5 E6 C6 E6  B5 G5 E5 G5  F5 C6 A5 C6  G5 C6 E6 C6  D5 A5 F5 A5  G5 D6 B5 G5  A5 F5 C5 F5  G5 B5 D6 G6  E6 B5 G5 E5  A5 C6 E6 G6  F5 A5 D6 A5  G5 B5 D6 G6  E6 G6 C7 G6  G5 E5 B5 E6  A5 F5 C5 F5  B5 G5 D5 G5  C6 E6 G5 C5  C5 0 0 0'},
+  {name:'幸运轮盘',shopId:'bgm_6',step:0.42,vel:[0.88,0.98,1.08,0.92],drum:[1,2,3,2],
+   chords:'G C D G Em D | Am D G Bm C D | C D Em Bm Am D | G D C D G G',
+   mel:'G5 B5 D6 B5  C6 E6 G6 E6  D6 F#6 A5 D6  B5 G5 D5 G5  E5 G5 B5 E6  F#5 A5 D6 F#6  A5 C6 E6 C6  D6 F#6 A5 F#5  D6 B5 G5 B5  B5 D6 F#6 D6  E6 C6 G5 C6  A5 F#5 D5 A4  G5 C6 E6 G6  F#6 D6 A5 D6  E6 B5 G5 E5  F#6 D6 B5 D6  C6 A5 E5 C6  F#6 A5 D6 F#5  G6 D6 B5 G5  A5 F#5 D5 F#5  E6 C6 G5 C6  F#5 A5 D6 F#6  G5 B5 D6 G6  G5 0 0 0'},
+].map(t=>{
+  const cs=t.chords.replace(/\|/g,' ').trim().split(/\s+/);
+  const mel=bgmSeq(t.mel),bass=new Array(mel.length).fill(0),arp=new Array(mel.length).fill(0);
+  cs.forEach((c,i)=>{
+    const tn=BGM_CHORDS[c];if(!tn)return;
+    bass[i*4]=bgmHz(tn[0],3);bass[i*4+2]=bgmHz((tn[0]+7)%12,3);
+    arp[i*4+1]=bgmHz(tn[1],4);arp[i*4+3]=bgmHz(tn[2],4);
+  });
+  return {...t,mel,bass,arp};
+});
+let bgmTimer=null,bgmStep=0,bgmNext=0,bgmTrack=Math.floor(Math.random()*3); /* 默认只在原 3 首中起步，商店新曲需购买后解锁 */
+function shopOwned(id){return !id||id==='classic'||id==='night'||id==='silver'||/^bgm[0-2]$/.test(id)||!!(save.shop&&save.shop.owned.includes(id));}
+function curEquip(k){return (save.shop&&save.shop.equipped&&save.shop.equipped[k])||'';}
+function bgmPool(){return BGM_TRACKS.map((t,i)=>({t,i})).filter(x=>!x.t.shopId||shopOwned(x.t.shopId));}
+function syncBgmTrack(){
+  const prev=bgmTrack,sel=curEquip('bgm'),pool=bgmPool();
+  if(sel){
+    const idx=/^bgm[0-2]$/.test(sel)?Number(sel[3]):BGM_TRACKS.findIndex(t=>t.shopId===sel||t.name===sel);
+    if(idx>=0&&(!BGM_TRACKS[idx].shopId||shopOwned(BGM_TRACKS[idx].shopId)))bgmTrack=idx;
+    else bgmTrack=pool.length?pool[0].i:0;
+  }else if(!BGM_TRACKS[bgmTrack]||(BGM_TRACKS[bgmTrack].shopId&&!shopOwned(BGM_TRACKS[bgmTrack].shopId))){
+    bgmTrack=pool.length?pool[Math.floor(Math.random()*pool.length)].i:0;
+  }
+  if(bgmTrack!==prev)bgmStep=0;
+}
 function bgmAudio(){
   if(!save.bgm)return null;
   if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return null;}}
@@ -1179,18 +1378,46 @@ function bgmNote(freq,when,dur,type,vol){
   g.gain.exponentialRampToValueAtTime(.0001,when+dur);
   o.connect(g);g.connect(actx.destination);o.start(when);o.stop(when+dur+.02);
 }
+function bgmPerc(when,kind,v){
+  if(!actx)return;
+  const o=actx.createOscillator(),g=actx.createGain();
+  if(kind==='kick'){
+    o.type='square';o.frequency.setValueAtTime(110,when);o.frequency.exponentialRampToValueAtTime(42,when+.09);
+    g.gain.setValueAtTime(.055*v,when);g.gain.exponentialRampToValueAtTime(.0001,when+.10);
+    o.start(when);o.stop(when+.12);
+  }else if(kind==='snare'){
+    o.type='square';o.frequency.setValueAtTime(240,when);o.frequency.exponentialRampToValueAtTime(120,when+.055);
+    g.gain.setValueAtTime(.024*v,when);g.gain.exponentialRampToValueAtTime(.0001,when+.06);
+    o.start(when);o.stop(when+.08);
+  }else{
+    o.type='square';o.frequency.setValueAtTime(1600,when);
+    g.gain.setValueAtTime(.013*v,when);g.gain.exponentialRampToValueAtTime(.0001,when+.028);
+    o.start(when);o.stop(when+.04);
+  }
+  o.connect(g);g.connect(actx.destination);
+}
 function bgmTick(){
   const a=bgmAudio();if(!a)return;
   if(bgmNext<a.currentTime-.1)bgmNext=a.currentTime+.02;
+  syncBgmTrack();
   while(bgmNext<a.currentTime+.25){
-    const T=BGM_TRACKS[bgmTrack],m=T.mel[bgmStep],b=T.bass[bgmStep],gv=bgmGain();
-    if(m)bgmNote(m,bgmNext,T.step*.82,'square',.100*gv);
-    if(b)bgmNote(b,bgmNext,T.step*.90,'triangle',.130*gv);
-    if(bgmStep%4===0)bgmNote(55,bgmNext,.045,'square',.044*gv);
+    const T=BGM_TRACKS[bgmTrack],i=bgmStep,gv=bgmGain();
+    const sec=Math.floor(i/24),v=(T.vel&&T.vel[sec])||1,dl=(T.drum&&T.drum[sec])||1;
+    const m=T.mel[i],b=T.bass[i],p=T.arp[i];
+    if(m)bgmNote(m,bgmNext,T.step*.78,'square',.086*gv*v);
+    if(b)bgmNote(b,bgmNext,T.step*.88,'triangle',.115*gv*v);
+    if(p)bgmNote(p,bgmNext,T.step*.42,'triangle',.038*gv*v);
+    if(i%4===0)bgmPerc(bgmNext,'kick',gv*v);
+    else if(dl>=2&&i%4===2)bgmPerc(bgmNext,'snare',gv*v);
+    else if(dl>=3&&i%2===1)bgmPerc(bgmNext,'hat',gv*v);
     bgmNext+=T.step;bgmStep++;
     if(bgmStep>=T.mel.length){
       bgmStep=0;
-      bgmTrack=(bgmTrack+1+Math.floor(Math.random()*(BGM_TRACKS.length-1)))%BGM_TRACKS.length;
+      const pool=bgmPool(),sel=curEquip('bgm');
+      if(!sel&&pool.length>1){
+        const others=pool.filter(x=>x.i!==bgmTrack);
+        bgmTrack=others[Math.floor(Math.random()*others.length)].i;
+      }
       const nt=BGM_TRACKS[bgmTrack];if($('hudBgm'))$('hudBgm').title='8-bit 背景音乐 · '+nt.name;
       break;
     }
@@ -1516,18 +1743,29 @@ function cardArt(c,locked=false){
 
 /* ---------- 小卡逻辑 ---------- */
 function drawCard(){
+  /* v71 新卡保底：前 4 次都没出新卡，第 5 次必出未拥有新卡；SSR 30 抽保底保留 */
+  const allUnowned=CARDS.filter(c=>!save.cards[c.id]);
+  const forceNew=save.cardDry>=SHOP_CARD_DRY_MAX-1&&allUnowned.length>0;
   let r=Math.random(),tier=r<.55?'N':r<.82?'R':r<.97?'SR':'SSR';
   if(save.pity>=29){tier='SSR';}
-  const pool=CARDS.filter(c=>c.r===tier);
-  const unowned=pool.filter(c=>!save.cards[c.id]);
-  const src=(unowned.length&&Math.random()<.65)?unowned:pool;
-  const c=src[Math.floor(Math.random()*src.length)];
+  let c;
+  if(forceNew){
+    c=allUnowned[Math.floor(Math.random()*allUnowned.length)];
+    tier=c.r;
+  }else{
+    const pool=CARDS.filter(x=>x.r===tier);
+    const unowned=pool.filter(x=>!save.cards[x.id]);
+    const src=(unowned.length&&Math.random()<.65)?unowned:pool;
+    c=src[Math.floor(Math.random()*src.length)];
+  }
   save.pity=tier==='SSR'?0:save.pity+1;
   const existing=save.cards[c.id];
   if(!existing){
     save.cards[c.id]={star:1,cnt:1};
-    return {c,tag:'新卡',isNew:true};
+    save.cardDry=0;
+    return {c,tag:forceNew?'保底新卡':'新卡',isNew:true,guaranteed:forceNew};
   }
+  save.cardDry=Math.min(SHOP_CARD_DRY_MAX-1,save.cardDry+1);
   const max=RARITY[c.r].max;
   if(existing.star<max){existing.star++;existing.cnt=(existing.cnt||1)+1;return {c,tag:'升星 '+existing.star+'★',isNew:false};}
   save.shards[c.r]=(save.shards[c.r]||0)+RARITY[c.r].shard;
@@ -1547,6 +1785,182 @@ function checkMilestones(){
 }
 let gainedCards=[];
 
+/* ---------- v71 星珠商店：独立界面与购买 / 装备逻辑 ---------- */
+let shopView=false,shopTab='lever',shopRarity='all';
+const SHOP_TABS=[['lever','拉杆皮肤'],['theme','机台主题'],['ball','弹珠'],['bgm','8-bit 音乐'],['collect','收藏展示'],['cards','指定缺卡']];
+function shopPreviewSvg(it){
+  const C={
+    lv_cyan:['#7ef0ff','#1c9cc7'],lv_sakura:['#ffd1e8','#e06aa8'],lv_blackgold:['#f5c451','#17171c'],
+    th_violet:['#241838','#a98bff','#f5c451'],th_candy:['#2b1433','#ff8bc8','#7ef0ff'],th_arcade:['#241b10','#f5c451','#d97736'],
+    bl_gold:['#fffbe8','#d99b2b'],bl_azure:['#f2fdff','#2795d4'],bl_aurora:['#f4f0ff','#6bd8e8','#a98bff']
+  }[it.id]||['#cfe4f8','#3a8fd4'];
+  const gid='sg_'+it.id;
+  let body='';
+  if(it.cat==='lever'){
+    body=`<defs><radialGradient id="${gid}" cx="34%" cy="28%"><stop offset="0" stop-color="${C[0]}"/><stop offset="1" stop-color="${C[1]}"/></radialGradient></defs>
+      <rect x="96" y="4" width="28" height="76" rx="14" fill="#1b2c42" stroke="#2b3f59"/>
+      <circle cx="110" cy="42" r="27" fill="url(#${gid})" stroke="${C[0]}" stroke-width="2"/>
+      <text x="110" y="47" text-anchor="middle" font-size="13" font-weight="800" fill="#0b1421">拉</text>`;
+  }else if(it.cat==='theme'){
+    body=`<rect x="18" y="10" width="184" height="64" rx="10" fill="${C[0]}" stroke="${C[1]}" stroke-width="1.5"/>
+      <rect x="26" y="18" width="168" height="8" rx="4" fill="${C[1]}" opacity=".6"/>
+      <circle cx="110" cy="48" r="18" fill="${C[2]||C[1]}" opacity=".35"/>
+      <circle cx="110" cy="48" r="8" fill="${C[2]||C[1]}" opacity=".8"/>`;
+  }else if(it.cat==='ball'){
+    body=`<defs><radialGradient id="${gid}" cx="32%" cy="28%"><stop offset="0" stop-color="${C[0]}"/><stop offset=".55" stop-color="${C[1]}"/><stop offset="1" stop-color="#3c4d63"/></radialGradient></defs>
+      <circle cx="82" cy="42" r="22" fill="url(#${gid})" stroke="#8ea4bd" stroke-width="1"/>
+      <circle cx="138" cy="42" r="15" fill="url(#${gid})" stroke="#8ea4bd" stroke-width="1"/>`;
+  }else if(it.cat==='bgm'){
+    body=`<g fill="${C[0]}"><rect x="46" y="46" width="7" height="22" rx="3"/><rect x="60" y="32" width="7" height="36" rx="3"/>
+      <rect x="74" y="20" width="7" height="48" rx="3"/><rect x="88" y="38" width="7" height="30" rx="3"/>
+      <rect x="102" y="14" width="7" height="54" rx="3"/><rect x="116" y="28" width="7" height="40" rx="3"/>
+      <rect x="130" y="42" width="7" height="26" rx="3"/><rect x="144" y="52" width="7" height="16" rx="3"/></g>
+      <text x="176" y="50" text-anchor="middle" font-size="26" fill="${C[1]}">♪</text>`;
+  }else if(it.cat==='title'){
+    body=`<rect x="30" y="22" width="160" height="40" rx="20" fill="${C[0]}" opacity=".18" stroke="${C[0]}" stroke-width="1.2"/>
+      <text x="110" y="48" text-anchor="middle" font-size="17" font-weight="800" fill="${C[0]}">✦ ${it.name}</text>`;
+  }else if(it.cat==='frame'){
+    body=`<rect x="74" y="12" width="72" height="60" rx="8" fill="#121d2e" stroke="${C[0]}" stroke-width="2.5"/>
+      <rect x="84" y="22" width="52" height="40" rx="5" fill="#1b2c42" stroke="${C[1]}" stroke-width="1"/>`;
+  }else{
+    body=`<g fill="${C[0]}">${[0,1,2,3,4,5].map(i=>{const a=i*Math.PI/3,x=110+Math.cos(a)*23,y=42+Math.sin(a)*23;
+      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i%2?4:6}"/>`;}).join('')}</g>
+      <circle cx="110" cy="42" r="8" fill="${C[1]}"/>`;
+  }
+  return `<svg viewBox="0 0 220 84" xmlns="http://www.w3.org/2000/svg"><rect width="220" height="84" fill="#0b1421"/>${body}</svg>`;
+}
+function applyShopVisual(){
+  document.body.dataset.lever=(curEquip('lever')||'classic').replace(/^lv_/,'');
+  document.body.dataset.theme=(curEquip('theme')||'night').replace(/^th_/,'');
+  document.body.dataset.ball=(curEquip('ball')||'silver').replace(/^bl_/,'');
+  document.body.dataset.frame=curEquip('frame')||'';
+  document.body.dataset.effect=curEquip('effect')||'';
+  $('leverTrack').classList.toggle('gold-skin',curEquip('lever')==='gold'||(!curEquip('lever')&&cardCount()>=16));
+  renderBgmSelect();
+  syncBgmTrack();
+}
+function renderBgmSelect(){
+  const el=$('setBgmTrack');if(!el)return;
+  const cur=curEquip('bgm'),opts=[['','随机轮换（已解锁曲目）']];
+  BGM_TRACKS.forEach((t,i)=>{if(!t.shopId||shopOwned(t.shopId))opts.push([t.shopId||'bgm'+i,t.name]);});
+  el.innerHTML=opts.map(([v,n])=>'<option value="'+v+'"'+(cur===v?' selected':'')+'>'+n+'</option>').join('');
+}
+function shopFx(){
+  const kind=curEquip('effect');if(!kind)return;
+  const layer=$('fxLayer'),N=kind==='fx_confetti'?34:22;
+  const cols=kind==='fx_confetti'?['#f5c451','#4cc9f0','#ef5350','#34d399','#c58bff']:['#fff5c8','#ffd447','#9be8ff'];
+  for(let i=0;i<N;i++){
+    const d=document.createElement('div');d.className='fx-piece'+(kind==='fx_star'?' star':'');
+    d.style.left=(20+Math.random()*60)+'%';d.style.top=(18+Math.random()*22)+'%';
+    d.style.background=cols[i%cols.length];d.style.animationDelay=(Math.random()*.25)+'s';
+    layer.appendChild(d);setTimeout(()=>d.remove(),1700);
+  }
+}
+function shopBuy(id){
+  const it=SHOP_MAP[id];if(!it)return;
+  if(shopOwned(id)){toast('已拥有「'+it.name+'」');return;}
+  if(save.marbles<it.price){toast('弹珠不足：需要 '+it.price+' 颗，当前 '+save.marbles+' 颗');return;}
+  save.marbles-=it.price;save.shop.owned.push(id);
+  persist();syncUI();renderShop();tone(880,.12,'triangle',.08);
+  toast('✦ 已购入「'+it.name+'」，可在商店装备',true);
+}
+function shopEquip(key,id){
+  const cur=curEquip(key),next=cur===id?(key==='lever'?'classic':key==='theme'?'night':key==='ball'?'silver':''):id;
+  if(next&&!shopOwned(next)){toast('尚未拥有该装扮');return;}
+  save.shop.equipped[key]=next;
+  persist();applyShopVisual();syncUI();renderShop();tone(660,.09,'sine',.06);
+  toast(next?'已装备「'+(SHOP_MAP[next]?.name||next)+'」':'已恢复默认',true);
+}
+function shopBuyCard(id){
+  const c=CARDS.find(x=>x.id===id);if(!c)return;
+  if(save.cards[id]){toast('已拥有「'+c.n+'」，重复卡请走升星或碎片合成');return;}
+  const price=SHOP_CARD_PRICE[c.r];
+  if(save.marbles<price){toast('弹珠不足：需要 '+price+' 颗，当前 '+save.marbles+' 颗');return;}
+  save.marbles-=price;save.cards[id]={star:1,cnt:1};save.cardDry=0;
+  persist();checkMilestones();persist();applyShopVisual();syncUI();renderShop();cardSound();shopFx();
+  toast('✦ 商店购入新卡：'+c.n+'（'+c.r+'）· 新卡保底已重置',true);
+}
+function renderShop(){
+  if(!shopView)return;
+  $('shopMarbles').textContent=save.marbles;
+  $('shopCards').textContent=cardCount()+'/'+CARDS.length;
+  $('shopPity').textContent=save.cardDry+'/'+SHOP_CARD_DRY_MAX;
+  $('shopOwned').textContent=save.shop.owned.length+'/'+SHOP_ITEMS.length;
+  $('shopPityFill').style.width=Math.round(save.cardDry/(SHOP_CARD_DRY_MAX-1)*100)+'%';
+  const tb=$('shopTabs');tb.innerHTML='';
+  SHOP_TABS.forEach(([k,label])=>{
+    const b=document.createElement('button');b.className='tab'+(shopTab===k?' on':'');
+    b.textContent=label;b.onclick=()=>{shopTab=k;renderShop();};tb.appendChild(b);
+  });
+  const body=$('shopBody');body.innerHTML='';
+  if(shopTab==='cards'){
+    const filt=document.createElement('div');filt.className='shop-filter';
+    [['all','全部缺卡'],...Object.keys(SHOP_CARD_PRICE).map(r=>[r,r+' · '+SHOP_CARD_PRICE[r]+'珠'])].forEach(([k,label])=>{
+      const b=document.createElement('button');b.className='tab'+(shopRarity===k?' on':'');b.textContent=label;
+      b.onclick=()=>{shopRarity=k;renderShop();};filt.appendChild(b);
+    });
+    body.appendChild(filt);
+    const title=document.createElement('div');title.className='shop-section-title';
+    const RO={'N':0,'R':1,'SR':2,'SSR':3};
+    const miss=CARDS.filter(c=>!save.cards[c.id]&&(shopRarity==='all'||c.r===shopRarity))
+      .sort((a,b)=>RO[a.r]-RO[b.r]||a.s-b.s||a.id.localeCompare(b.id));
+    title.innerHTML='<h3>指定缺卡直购</h3><span>已收集 '+cardCount()+'/'+CARDS.length+' 张 · 当前可购 '+miss.length+' 张 · 新卡保底 '+save.cardDry+'/'+SHOP_CARD_DRY_MAX+'</span>';
+    body.appendChild(title);
+    const grid=document.createElement('div');grid.className='shop-card-grid';
+    miss.forEach(c=>{
+      const d=document.createElement('div');d.className='shop-card';
+      const price=SHOP_CARD_PRICE[c.r];
+      d.innerHTML=cardArt(c,false)+'<span class="shop-price">● '+price+'</span>'+
+        '<button class="shop-btn buy">'+price+' 珠购入</button>';
+      d.querySelector('button').onclick=()=>shopBuyCard(c.id);
+      grid.appendChild(d);
+    });
+    if(!miss.length)grid.innerHTML='<div class="shop-note">该稀有度已全部收集完成。</div>';
+    body.appendChild(grid);
+    return;
+  }
+  const items=SHOP_ITEMS.filter(i=>shopTab==='collect'?['title','frame','effect'].includes(i.cat):i.cat===shopTab);
+  const title=document.createElement('div');title.className='shop-section-title';
+  title.innerHTML='<h3>'+SHOP_TABS.find(t=>t[0]===shopTab)[1]+'</h3><span>'+items.length+' 件 · 点击装备或试穿，购买后自动存档</span>';
+  body.appendChild(title);
+  const grid=document.createElement('div');grid.className='shop-grid';
+  items.forEach(it=>{
+    const owned=shopOwned(it.id),eq=curEquip(it.slot)===it.id;
+    const d=document.createElement('div');d.className='shop-item'+(eq?' equipped':owned?' owned':'');
+    d.innerHTML='<div class="shop-preview">'+shopPreviewSvg(it)+'</div>'+
+      '<div><div class="shop-item-head"><h4>'+it.name+'</h4><span class="shop-price">'+(owned?'已拥有':'● '+it.price)+'</span></div>'+
+      '<p>'+it.desc+'</p></div>';
+    const b=document.createElement('button');b.className='shop-btn'+(eq?' equipped':owned?'':' buy');
+    b.textContent=eq?'装备中 · 点击卸下':owned?'装备':it.price+' 珠购买';
+    b.onclick=()=>owned?shopEquip(it.slot,it.id):shopBuy(it.id);
+    d.appendChild(b);grid.appendChild(d);
+  });
+  body.appendChild(grid);
+  if(shopTab==='lever'){
+    const note=document.createElement('div');note.className='shop-note';
+    note.textContent='「黄金拉杆」仍通过收集 16 张小卡自动解锁，商店不单独出售。';
+    body.appendChild(note);
+  }
+  if(shopTab==='bgm'){
+    const note=document.createElement('div');note.className='shop-note';
+    note.textContent='默认仍为原有 3 首「星珠乐园／糖果弹跳／大奖进击」随机轮换；此处为新增 3 首，购买后可在设置中指定单曲或加入轮换。';
+    body.appendChild(note);
+  }
+}
+function setShopView(on){
+  shopView=!!on;
+  document.body.classList.toggle('shop',shopView);
+  $('shopModal').classList.toggle('show',shopView);
+  if(shopView){closePanels();shopView=true;document.body.classList.add('shop');$('shopModal').classList.add('show');applyShopVisual();renderShop();}
+  else syncUI();
+}
+function enterShop(){
+  if(adventureView)setAdventureView(false);
+  setShopView(true);
+  toast('✦ 欢迎来到星珠商店：外观、音乐与收藏',true);
+}
+function exitShop(){setShopView(false);toast('已返回主界面 · 装扮已生效');}
+
 /* ---------- UI 更新 ---------- */
 let adventureView=false;
 function syncUI(){
@@ -1564,6 +1978,7 @@ function syncUI(){
   $('setBgmVol').value=bv;$('setBgmVal').textContent=bv+'%';
   $('setSfxVol').value=sv;$('setSfxVal').textContent=sv+'%';
   $('setQuickStart').checked=!!save.quickStart;
+  renderBgmSelect();
   updateSaveInfo();
   const spinning=phase==='spinning';
   const quickReady=!rgRelicPending()&&!!save.quickStart&&pool>=5&&(phase==='idle'||phase==='done'||spinning);
@@ -1586,7 +2001,10 @@ function syncUI(){
     $('hudProgFill').style.width=Math.min(100,save.slot/CARD_NEED*100)+'%';
     $('hudBox2Label').textContent='亮灯轨道数量';
     $('litCountBox').textContent=(phase==='ready'||phase==='launching'||phase==='flying'||phase==='settling')?litN:'—';
-    if(!adventureView)$('brandSub').textContent='拉杆蓄力 · 亮灯中奖 · 收集限定小卡';
+    if(!adventureView){
+      const tt=curEquip('title');
+      $('brandSub').textContent=tt?(SHOP_TITLES[tt]||('✦ '+tt)):'拉杆蓄力 · 亮灯中奖 · 收集限定小卡';
+    }
   }
   $('resCards').textContent=cardCount()+'/'+CARDS.length;
   if(document.activeElement!==$('betInput'))$('betInput').value=bet;
@@ -1828,7 +2246,7 @@ function afterSettle(){
     else if(rg.stageShots>=rg.stageLimit)rgFail('弹射次数用尽');
     else if(rg.marbles<5)rgFail('弹珠耗尽');
     return;}
-  if(gainedCards.length){phase='cards';syncUI();showReveal();return;}
+  if(gainedCards.length){phase='cards';syncUI();shopFx();showReveal();return;}
   phase='done';syncUI();
   if($('autoPlay').checked&&save.marbles>=5&&!document.querySelector('.overlay.show'))autoNext();
 }
@@ -1884,7 +2302,7 @@ $('btnRevealDone').onclick=()=>{closeReveal();if($('autoPlay').checked&&save.mar
 let albumFilter='all';
 function showAlbum(){
   const owned=cardCount();
-  $('albumSub').textContent='已收集 '+owned+'/'+CARDS.length+' 张 · 8 系列各 12 张 · 收集 16 张解锁「黄金拉杆」';
+  $('albumSub').textContent='已收集 '+owned+'/'+CARDS.length+' 张 · 8 系列各 12 张 · 新卡保底 '+save.cardDry+'/'+SHOP_CARD_DRY_MAX+' · 收集 16 张解锁「黄金拉杆」';
   $('shardInfo').textContent='碎片 N:'+save.shards.N+' R:'+save.shards.R+' SR:'+save.shards.SR+' SSR:'+save.shards.SSR;
   const tabs=[['all','全部 '+owned+'/'+CARDS.length],...SERIES.map((s,i)=>[i,s+' '+CARDS.filter(c=>c.s===i&&save.cards[c.id]).length+'/12'])];
   const tabBox=$('albumTabs');tabBox.innerHTML='';
@@ -1897,7 +2315,7 @@ function showAlbum(){
   Object.keys(EXCHANGE).forEach(r=>{
     const d=document.createElement('div');d.className='ex-item';
     d.innerHTML='<span class="rare rare-'+r+'">'+r+'</span><div class="val">+'+EXCHANGE[r]+'珠/张</div>'+
-      '<div class="avail">可兑 '+avail[r]+' 张</div>'+
+      '<div class="avail">多余可兑 '+avail[r]+' 张</div>'+
       '<button type="button" data-ex="'+r+'"'+(avail[r]?'':' disabled')+'>兑换</button>';
     ex.appendChild(d);
   });
@@ -1916,21 +2334,21 @@ function showAlbum(){
   grid.appendChild(gridFrag);
   const ms=MILESTONES.map(m=>`${m.n}张：${m.label.split('：')[1]}${save.claimed.includes(m.n)?' ✓':''}`);
   const synth=CARDS.filter(c=>(save.shards[c.r]||0)>=RARITY[c.r].synth).length;
-  $('milestoneInfo').innerHTML='里程碑：'+ms.join(' · ')+'<br>重复卡自动升星，满星转碎片；碎片够 '+synth+' 张卡可点击灰色卡位定向合成。';
+  $('milestoneInfo').innerHTML='里程碑：'+ms.join(' · ')+'<br>重复卡自动升星，满星转碎片；每张卡至少保留 1 张，持有超过 1 张才可兑换多余份数。碎片够 '+synth+' 张卡可点击灰色卡位定向合成；新卡保底：连续 '+(save.cardDry||0)+' 次未出新卡，第 '+SHOP_CARD_DRY_MAX+' 次必出新卡。';
   $('albumModal').classList.add('show');
 }
+function spareOf(c){const h=save.cards[c.id];return h?Math.max(0,(h.cnt||1)-1):0;}
 function redeemableByRarity(){
   const out={N:0,R:0,SR:0,SSR:0};
-  CARDS.forEach(c=>{const h=save.cards[c.id];if(h)out[c.r]+=Math.max(0,(h.cnt||1)-1);});
+  CARDS.forEach(c=>{out[c.r]+=spareOf(c);});
   return out;
 }
 function exchangeCards(r){
   let used=0,gained=0;
   CARDS.forEach(c=>{
     if(r&&c.r!==r)return;
-    const h=save.cards[c.id];if(!h)return;
-    const spare=Math.max(0,(h.cnt||1)-1);
-    if(spare>0){h.cnt=1;used+=spare;gained+=spare*EXCHANGE[c.r];}
+    const spare=spareOf(c);
+    if(spare>0){save.cards[c.id].cnt=1;used+=spare;gained+=spare*EXCHANGE[c.r];}
   });
   if(!used){toast(r?'暂无可兑换的 '+r+' 重复卡':'暂无可兑换的重复卡');return;}
   save.marbles+=gained;persist();syncUI();showAlbum();
@@ -2015,7 +2433,7 @@ function draw(now){
     if(d<min){const push=(min-d)*.45,nx=dx/d,ny=dy/d;A.x-=nx*push;A.y-=ny*push;B.x+=nx*push;B.y+=ny*push;}
   }
   $('leverTrack').style.setProperty('--pull',leverPull.toFixed(3));
-  $('leverTrack').classList.toggle('gold-skin',cardCount()>=16);
+  $('leverTrack').classList.toggle('gold-skin',curEquip('lever')==='gold'||(!curEquip('lever')&&cardCount()>=16));
   // 发射槽物理：沿右侧白色玻璃轨道上行（有坡度，越往上越慢），力度不够折返滑回；够 35% 顺右上圆角拐出转为抛物线
   if(phase==='launching'&&launching&&launchBall){
     const L=launching,h=dt/3;
@@ -2074,32 +2492,25 @@ function draw(now){
 
   ctx.save();
   if(shake>0)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
-  // 暗色简约盘面 + 中心微弱冷光（冒险独立界面切换紫金背景，物理几何不变）
+  // 暗色简约盘面 + 中心微弱冷光（冒险独立界面与商店主题仅换配色，物理几何不变）
+  const TP=adventureView?THEME_PAL.violet:(THEME_PAL[(curEquip('theme')||'night').replace(/^th_/,'')]||THEME_PAL.night);
   const bg=ctx.createLinearGradient(0,0,0,PAYOUT_TOP);
-  if(adventureView){
-    bg.addColorStop(0,'#241838');bg.addColorStop(.45,'#1a112b');bg.addColorStop(1,'#120c1f');
-  }else{
-    bg.addColorStop(0,'#111f33');bg.addColorStop(.45,'#0d1828');bg.addColorStop(1,'#0a1321');
-  }
+  bg.addColorStop(0,TP.bg[0]);bg.addColorStop(.45,TP.bg[1]);bg.addColorStop(1,TP.bg[2]);
   ctx.fillStyle=bg;ctx.fillRect(0,0,W,PAYOUT_TOP);
   const cg0=ctx.createRadialGradient(275,440,20,275,440,360);
-  if(adventureView){
-    cg0.addColorStop(0,'rgba(245,196,81,.11)');cg0.addColorStop(1,'rgba(147,92,255,0)');
-  }else{
-    cg0.addColorStop(0,'rgba(76,201,240,.08)');cg0.addColorStop(1,'rgba(76,201,240,0)');
-  }
+  cg0.addColorStop(0,TP.cg);cg0.addColorStop(1,TP.cg0);
   ctx.fillStyle=cg0;ctx.fillRect(0,190,W,PAYOUT_TOP-190);
   // 低饱和绿色椭圆浅盘底纹：承托 8 行左右对称短柱（实拍绿色浅盘意象的暗色转译）
   if(!adventureView){
     const eg=ctx.createRadialGradient(300,500,30,300,500,235);
-    eg.addColorStop(0,'rgba(46,160,110,.12)');eg.addColorStop(1,'rgba(46,160,110,0)');
+    eg.addColorStop(0,TP.eg);eg.addColorStop(1,TP.eg0);
     ctx.fillStyle=eg;ctx.beginPath();ctx.ellipse(300,500,225,180,0,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='rgba(46,160,110,.16)';ctx.lineWidth=1;
+    ctx.strokeStyle=TP.egl;ctx.lineWidth=1;
     ctx.beginPath();ctx.ellipse(300,500,225,180,0,0,Math.PI*2);ctx.stroke();
   }
   // 中央淡水印
   ctx.textAlign='center';ctx.font='800 76px "PingFang SC","Microsoft YaHei",sans-serif';
-  ctx.fillStyle=adventureView?'rgba(245,196,81,.07)':'rgba(76,201,240,.055)';
+  ctx.fillStyle=adventureView?THEME_PAL.violet.wm:TP.wm;
   ctx.fillText(adventureView?'星珠冒险':'弹珠冲啊',275,500);
   // 盘面顶部状态（等待开始 / 发射中 / 弹珠下落中）
   const stText=phase==='spinning'?'倍率轮动中':phase==='ready'?('本局 '+mult+' 倍 · 等待发射'):
@@ -2257,10 +2668,11 @@ function draw(now){
   ctx.font='800 13px "PingFang SC","Microsoft YaHei",sans-serif';ctx.fillStyle='#cfe4f8';
   ctx.fillText(stText,285,237);ctx.restore();
 
-  // 银白金属弹珠（实拍机台用银珠；待发 + 发射槽上冲 + 钉板下落）
+  // 金属弹珠（默认银珠；商店皮肤仅换配色，待发 + 发射槽上冲 + 钉板下落）
+  const BP=BALL_PAL[(curEquip('ball')||'silver').replace(/^bl_/,'')]||BALL_PAL.silver;
   const metalBall=(x,y,r)=>{
     const g=ctx.createRadialGradient(x-r*.32,y-r*.32,.6,x,y,r);
-    g.addColorStop(0,'#fff');g.addColorStop(.42,'#e8eef2');g.addColorStop(.82,'#9aa9b8');g.addColorStop(1,'#4c5a6b');
+    g.addColorStop(0,BP[0]);g.addColorStop(.42,BP[1]);g.addColorStop(.82,BP[2]);g.addColorStop(1,BP[3]);
     ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
     ctx.strokeStyle='rgba(30,22,68,.55)';ctx.lineWidth=1;ctx.stroke();
     ctx.fillStyle='rgba(255,255,255,.95)';ctx.beginPath();ctx.arc(x-r*.32,y-r*.32,r*.26,0,Math.PI*2);ctx.fill();
@@ -2270,13 +2682,13 @@ function draw(now){
   }
   if(phase==='launching'&&launchBall){
     if(launchBall.trail.length>1){for(let i=0;i<launchBall.trail.length;i++){
-      const t=launchBall.trail[i];ctx.globalAlpha=(i+1)/launchBall.trail.length*.28;ctx.fillStyle='#e8eef2';
+      const t=launchBall.trail[i];ctx.globalAlpha=(i+1)/launchBall.trail.length*.28;ctx.fillStyle=BP[4];
       ctx.beginPath();ctx.arc(t.x,t.y,7*(i+1)/launchBall.trail.length,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;}
     metalBall(launchBall.x,launchBall.y,9);
   }
   if(ball){
     if(ball.trail.length>1){for(let i=0;i<ball.trail.length;i++){
-      const t=ball.trail[i];ctx.globalAlpha=(i+1)/ball.trail.length*.20;ctx.fillStyle='#e8eef2';
+      const t=ball.trail[i];ctx.globalAlpha=(i+1)/ball.trail.length*.20;ctx.fillStyle=BP[4];
       ctx.beginPath();ctx.arc(t.x,t.y,ball.r*(i+1)/ball.trail.length*.7,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;}
     metalBall(ball.x,ball.y,ball.r);
   }
@@ -2350,7 +2762,7 @@ window.addEventListener('keydown',e=>{
   }
   if(e.code==='Escape'){
     if($('revealModal').classList.contains('show')){closeReveal();if($('autoPlay').checked)autoNext();}
-    else document.querySelectorAll('.overlay.show').forEach(o=>o.classList.remove('show'));
+    else closePanels();
   }
 });
 window.addEventListener('keyup',e=>{
@@ -2436,7 +2848,7 @@ function resetSave(){
   save=defaultSave();Object.assign(save,keep);
   bet=5;phase='idle';charging=false;pendingQuickCharge=null;leverStartY=null;leverCurY=null;dragPower=.06;
   ball=null;launching=null;launchBall=null;lit=[];gainedCards=[];
-  clearPayout();clearHold();persist();
+  clearPayout();clearHold();persist();applyShopVisual();
   if(adventureView)setAdventureView(false);else syncUI();
   if(save.bgm){audio();startBgm();}
   toast('存档已重置：无小卡，初始 200 颗弹珠');
@@ -2785,6 +3197,7 @@ function setAdventureView(on){
   syncUI();
 }
 function enterAdventure(){
+  if(shopView)setShopView(false);
   if(!save.rogue)rgStart();
   setAdventureView(true);
   toast('⚔ 已进入冒险界面：直接拉机台右侧把手发射',true);
@@ -3103,9 +3516,10 @@ function renderMiniGame(kind){
     $('spinInfoBtn').onclick=()=>$('spinInfo').classList.toggle('open');
   }
 }
-const PANEL_IDS=['achModal','rogueModal','miniModal','miniGameModal'];
+const PANEL_IDS=['achModal','rogueModal','miniModal','miniGameModal','shopModal'];
 function closePanels(){
   PANEL_IDS.forEach(id=>$(id).classList.remove('show'));
+  shopView=false;document.body.classList.remove('shop');
   stopMiniTimers();miniState.charge=null;miniState.catch=null;miniState.game=null;
 }
 function openPanel(kind){
@@ -3123,6 +3537,12 @@ $('btnHubMini').onclick=()=>openPanel('mini');
 $('entryAch').onclick=()=>openPanel('ach');
 $('entryRogue').onclick=()=>adventureView?exitAdventure():enterAdventure();
 $('entryMini').onclick=()=>openPanel('mini');
+$('btnShop').onclick=()=>shopView?exitShop():enterShop();
+$('entryShop').onclick=()=>shopView?exitShop():enterShop();
+$('setBgmTrack').onchange=e=>{
+  save.shop.equipped.bgm=e.target.value;persist();syncBgmTrack();syncUI();
+  toast(e.target.value?'已切换曲目：'+(BGM_TRACKS[bgmTrack]?.name||''):'已恢复随机轮换');
+};
 $('miniBackBtn').onclick=()=>openPanel('mini');
 document.querySelectorAll('[data-close]').forEach(el=>el.onclick=()=>{
   if(PANEL_IDS.includes(el.dataset.close))closePanels();
@@ -3136,6 +3556,7 @@ document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{
 }));
 
 if(!save.savedAt)persist();
+applyShopVisual();
 syncUI();
 })();
 </script>
