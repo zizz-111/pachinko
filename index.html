@@ -145,11 +145,11 @@ button,.tab,.chip,.icon-btn,.relic-card{touch-action:manipulation;-webkit-tap-hi
 @media(max-width:520px){
   .app{padding:calc(8px + env(safe-area-inset-top,0px)) calc(10px + env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) calc(10px + env(safe-area-inset-left,0px))}
   .machine-unit{border-radius:0 0 12px 12px}
-  .board-bet{left:50%;gap:3px;padding:3px 4px;border-radius:8px}
-  .board-bet .bb-label{font-size:7.5px}
-  .board-bet .bb-val{font-size:12px}
-  .bb-step{width:28px;height:28px;font-size:16px}
-  .board-start{width:clamp(36px,14%,48px);height:auto;aspect-ratio:1;min-height:36px;font-size:13px;border-width:2px}
+  .board-bet{left:64%;gap:1px;padding:2px;border-radius:8px}
+  .board-bet .bb-label{font-size:7px}
+  .board-bet .bb-val{font-size:11px;gap:2px}
+  .bb-step{width:22px;height:22px;font-size:14px}
+  .board-start{left:90%;width:clamp(36px,14%,48px);height:auto;aspect-ratio:1;min-height:36px;font-size:13px;border-width:2px}
   .lever-track{height:168px}
   .lever-panel{width:46px;padding:5px 3px}
   .lever-panel .power-wrap{min-height:80px}
@@ -166,6 +166,10 @@ button,.tab,.chip,.icon-btn,.relic-card{touch-action:manipulation;-webkit-tap-hi
   .hud-mult .dot{width:8px;height:8px;border-width:1.5px}
 }
 @media(max-width:360px){
+  .board-bet{left:64.5%;gap:1px;padding:2px}
+  .board-bet .bb-label{display:none}
+  .board-bet .bb-val{font-size:10px}
+  .bb-step{width:21px;height:21px;font-size:13px}
   .hud-top{padding:1% 3% 0;gap:0}
   .led-cell{gap:0}
   .led-cell span{font-size:7px}
