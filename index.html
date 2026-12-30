@@ -61,12 +61,12 @@ button,.tab,.chip,.icon-btn,.relic-card{touch-action:manipulation;-webkit-tap-hi
 .machine-frame canvas{display:block;width:100%;height:100%;touch-action:none;user-select:none}
 .hud-top{position:absolute;top:0;left:0;right:0;height:19.4%;z-index:5;
   background:#0f1a2b;border-bottom:1px solid #2b3f59;border-radius:0;
-  padding:2.5% 3% 1%;display:flex;flex-direction:column;justify-content:space-between;gap:1px}
+  padding:2.5% 3% 1%;display:flex;flex-direction:column;justify-content:space-evenly;gap:2px}
 .hud-leds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:end}
 .led-cell{display:flex;flex-direction:column;gap:2px;min-width:0}
 .led-cell span{font-size:clamp(10px,1.5vw,12px);color:#9db5cf;font-weight:700;text-align:center;white-space:nowrap}
-.led-cell b{display:block;background:#150f14;border:1px solid #3b2830;border-radius:5px;padding:1px 2px;
-  color:#ff6b6b;font:700 clamp(12px,1.8vw,16px)/1.15 "Courier New",monospace;text-align:center;
+.led-cell b{display:block;background:#150f14;border:1px solid #3b2830;border-radius:5px;padding:3px 2px;
+  color:#ff6b6b;font:700 clamp(14px,2vw,19px)/1.2 "Courier New",monospace;text-align:center;
   overflow:hidden;white-space:nowrap}
 .hud-icons{display:flex;flex-direction:row;gap:3px;flex:none}
 .hud-icons button{position:relative;background:#182538;border:1px solid #304864;color:#cfe4f8;border-radius:50%;
@@ -75,30 +75,14 @@ button,.tab,.chip,.icon-btn,.relic-card{touch-action:manipulation;-webkit-tap-hi
 .hud-icons button:hover{border-color:var(--cyan)}
 .hud-icons button i{font-style:normal;font-size:12px;line-height:1}
 .hud-mults{display:flex;justify-content:space-between;gap:2px}
-.hud-mult{flex:1;text-align:center;color:#8ea4bd;font-weight:800;font-size:clamp(10px,1.6vw,13px);
+.hud-mult{flex:1;text-align:center;color:#8ea4bd;font-weight:800;font-size:clamp(12px,1.8vw,15px);
   display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.05;white-space:nowrap}
-.hud-mult .dot{width:8px;height:8px;border-radius:50%;background:#24354b;border:1px solid #3b5572}
+.hud-mult .dot{width:10px;height:10px;border-radius:50%;background:#24354b;border:1px solid #3b5572}
 .hud-mult.on{color:var(--gold)}
 .hud-mult.on .dot{background:#ff6b3d;border-color:#ffd8a8;box-shadow:0 0 8px #ff6b3d99;animation:ledBreath 1.6s infinite}
 .hud-mult.spin{color:var(--cyan)}
 .hud-mult.spin .dot{background:var(--cyan);box-shadow:0 0 8px #4cc9f088}
 @keyframes ledBreath{0%,100%{box-shadow:0 0 4px #ff6b3d99}50%{box-shadow:0 0 10px #ff6b3d}}
-.hud-mid{display:flex;align-items:center;gap:6px}
-.hud-prog{flex:1;min-width:28px;height:7px;background:#162336;border:1px solid #2b3f59;border-radius:99px;overflow:hidden}
-.hud-prog i{display:block;height:100%;width:0;background:var(--cyan);transition:width .2s}
-.hud-mini{position:relative;background:#182538;color:#cfe4f8;border:1px solid #304864;border-radius:99px;padding:2px 6px;
-  font-size:10px;font-weight:700;cursor:pointer;white-space:nowrap}
-.hud-mini::after{content:"";position:absolute;inset:-5px -2px}
-.hud-mini:hover{border-color:var(--cyan)}
-.hud-mini:active{transform:translateY(1px)}
-.hud-boxes{display:flex;gap:6px}
-.hud-box{flex:1;min-width:0;background:#182538;border:1px solid #304864;border-radius:8px;padding:1px 5px;
-  display:flex;align-items:center;justify-content:space-between;gap:4px}
-.hud-box span{font-size:clamp(9px,1.5vw,11px);color:#9db5cf;font-weight:700;white-space:nowrap}
-.hud-box input,.hud-box output{width:42px;flex:none;background:#150f14;border:1px solid #5a2b31;border-radius:5px;
-  color:#ff6b6b;font-size:clamp(12px,1.9vw,16px);font-weight:800;text-align:center;padding:1px 0;
-  font-family:"Courier New",monospace}
-.hud-box output{color:var(--gold);border-color:#5a4a28}
 /* 机内下方：中下「投入的弹珠数量」+ 无字长按加弹珠按钮，右下红圆「开始」 */
 .board-bet{position:absolute;left:61.5%;top:93.2%;transform:translate(-50%,-50%);z-index:6;
   display:flex;align-items:center;gap:4px;padding:4px 5px;border-radius:10px;
@@ -118,6 +102,7 @@ button,.tab,.chip,.icon-btn,.relic-card{touch-action:manipulation;-webkit-tap-hi
   transition:transform .1s,filter .1s;font-family:inherit}
 .board-btn:active{filter:brightness(1.08)}
 .board-btn:disabled{opacity:.5;cursor:not-allowed;filter:grayscale(.55)}
+.board-start.off{opacity:.5;filter:grayscale(.55)}
 .board-start{left:88%;top:94.4%;width:11.5%;aspect-ratio:1;border-radius:50%;
   background:#d93b38;border:1px solid #f0b7b5;color:#fff;font-size:clamp(13px,2.2vw,18px);font-weight:800;
   display:grid;place-items:center;padding:0;line-height:1;box-shadow:0 4px 14px #0009}
@@ -156,8 +141,6 @@ button,.tab,.chip,.icon-btn,.relic-card{touch-action:manipulation;-webkit-tap-hi
   .lever-knob{width:36px;height:36px;font-size:13px}
   .lever-slot{bottom:26px;width:12px}
   .lever-rod{width:7px}
-  .hud-box{padding:2px 4px;gap:2px}
-  .hud-box input,.hud-box output{width:36px;font-size:14px}
 }
 @media(max-width:520px){
   .app{padding:calc(8px + env(safe-area-inset-top,0px)) calc(10px + env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) calc(10px + env(safe-area-inset-left,0px))}
@@ -175,31 +158,20 @@ button,.tab,.chip,.icon-btn,.relic-card{touch-action:manipulation;-webkit-tap-hi
   .hud-top{padding:2.5% 3% 1%;border-radius:0}
   .hud-leds{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
   .led-cell span{font-size:8px}
-  .led-cell b{font-size:11px;padding:1px}
+  .led-cell b{font-size:13px;padding:2px 1px}
   .hud-icons{gap:2px}
   .hud-icons button{font-size:8px;min-height:20px;min-width:20px}
   .hud-icons button i{font-size:10px}
   .hud-mult{font-size:10px}
   .hud-mult .dot{width:8px;height:8px;border-width:1.5px}
-  .hud-prog{min-width:14px;height:7px;border-width:1px}
-  .hud-mini{font-size:8px;padding:2px 4px}
-  .hud-boxes{gap:3px}
-  .hud-box{padding:0 3px;gap:2px}
-  .hud-box span{font-size:7.5px}
-  .hud-box input,.hud-box output{width:24px;font-size:10px;padding:1px 0}
 }
 @media(max-width:360px){
   .hud-top{padding:1% 3% 0;gap:0}
   .led-cell{gap:0}
   .led-cell span{font-size:7px}
-  .led-cell b{font-size:10px;padding:0 1px}
+  .led-cell b{font-size:11px;padding:1px}
   .hud-mult{font-size:8.5px;gap:0}
   .hud-mult .dot{width:6px;height:6px}
-  .hud-mid{gap:4px}
-  .hud-prog{height:5px}
-  .hud-mini{font-size:7.5px;padding:1px 3px}
-  .hud-box span{font-size:7px}
-  .hud-box{padding:0 2px}
 }
 @media(orientation:landscape) and (max-height:500px){
   .app{padding:calc(6px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px))}
@@ -314,11 +286,12 @@ button,.tab,.chip,.icon-btn,.relic-card{touch-action:manipulation;-webkit-tap-hi
 .flip-card.ssr .flip-front{border-color:var(--gold);box-shadow:0 0 18px #f5c45166}
 .reveal-banner{text-align:center;font-size:15px;font-weight:800;color:var(--gold);margin-bottom:6px}
 /* toast */
-.toast-box{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:6px;pointer-events:none;width:min(92vw,420px)}
+.toast-box{position:fixed;top:auto;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));left:auto;transform:none;z-index:80;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none;width:min(92vw,340px)}
+@media(max-width:860px){.toast-box{left:50%;right:auto;transform:translateX(-50%);align-items:center;width:min(92vw,420px)}}
 .toast{background:#182538;border:1px solid var(--cyan);border-radius:10px;padding:9px 14px;font-size:13px;
   font-weight:700;color:#e6eef8;text-align:center;box-shadow:0 8px 20px #0009;animation:pop .25s ease}
 .toast.gold{border-color:var(--gold);color:var(--gold);background:#241d17}
-@keyframes pop{from{opacity:0;transform:translateY(-8px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.95)}to{opacity:1;transform:none}}
 .btn-row{display:flex;gap:8px;margin-top:12px}
 .btn-row .cta{flex:1}
 @media(max-width:860px){
@@ -534,7 +507,6 @@ body.adventure .adv-side .adv-cond{margin:0 0 10px}
   .relic-card p{font-size:11px}
 }
 /* ---- v74 星珠商店：弹窗形态（与小游戏栏目一致） + 皮肤/称号/卡框 ---- */
-body.shop .toast-box{top:auto;bottom:calc(18px + env(safe-area-inset-bottom,0px))}
 .shop-modal .shop-hero{position:relative;padding:0;border:0;background:none;box-shadow:none;overflow:visible}
 .shop-modal .shop-hero::after{display:none}
 .shop-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;position:relative;z-index:1}
@@ -620,6 +592,10 @@ body[data-frame="fr_gold"] .card-item{border-color:#ffd447;box-shadow:0 0 12px r
   .shop-tabs .tab{padding:7px 10px;font-size:12px}
   .shop-modal{max-height:calc(100dvh - 84px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 }
+/* v78 极简主界面：右侧说明/日志全移除，机台居中；冒险界面保留右侧专属说明 */
+body:not(.adventure) .stage{grid-template-columns:minmax(0,1fr)}
+body:not(.adventure) .control-col{display:none}
+body.adventure .stage{grid-template-columns:minmax(0,1.1fr) minmax(310px,.9fr)}
 </style>
 </head>
 <body>
@@ -668,20 +644,6 @@ body[data-frame="fr_gold"] .card-item{border-color:#ffd447;box-shadow:0 0 12px r
                   <div class="led-cell"><span id="ledScoreLabel">我的积分</span><b id="ledScore">0</b></div>
                 </div>
                 <div class="hud-mults" id="hudMults"></div>
-                <div class="hud-mid">
-                  <div class="hud-prog" title="卡槽进度"><i id="hudProgFill"></i></div>
-                  <button class="hud-mini" id="hudBag">🎁 我的背包</button>
-                  <div class="hud-icons">
-                    <button id="hudRank" title="排行榜"><i>🏆</i></button>
-                    <button id="hudBgm" title="8-bit 背景音乐"><i>♪</i></button>
-                    <button id="hudSet" title="设置/音效"><i>⚙</i></button>
-                    <button id="hudRules" title="规则"><i>?</i></button>
-                  </div>
-                </div>
-                <div class="hud-boxes">
-                  <label class="hud-box"><span>投弹珠数量</span><input id="betInput" type="number" min="5" max="99" value="5" inputmode="numeric"></label>
-                  <label class="hud-box"><span id="hudBox2Label">亮灯轨道数量</span><output id="litCountBox">—</output></label>
-                </div>
               </div>
             </div>
             <div class="lever-panel">
@@ -698,51 +660,6 @@ body[data-frame="fr_gold"] .card-item{border-color:#ffd447;box-shadow:0 0 12px r
     </div>
 
     <div class="control-col">
-      <section class="panel main-only">
-        <h3 class="panel-title">① 轮动倍率开局 <span class="tag">每局 5~99 颗</span></h3>
-        <div class="chips" id="betChips">
-          <button class="chip on" data-bet="5">5珠</button>
-          <button class="chip" data-bet="10">10珠</button>
-          <button class="chip" data-bet="20">20珠</button>
-          <button class="chip" data-bet="50">50珠</button>
-          <button class="chip" data-bet="99">99珠</button>
-        </div>
-        <div class="row-between" style="margin-top:14px">
-          <label class="toggle"><input type="checkbox" id="autoPlay"> 自动开下一局（仍需手动拉杆）</label>
-          <label class="toggle"><input type="checkbox" id="autoFlip"> 自动翻卡</label>
-        </div>
-        <div class="cta-sub" id="statusText">第1步：点机台右下红色「开始」轮动倍率，第2步：向下拉右侧「拉」把手（≥35%）松手发射；力度小偏右、中等力度偏中间槽，满力过力反弹向右</div>
-      </section>
-
-      <section class="panel main-only">
-        <h3 class="panel-title">玩法速览 <span class="tag">街机风弹珠台</span></h3>
-        <ul class="rules">
-          <li>点机内红色「开始」按所选<b>投珠数（5~99 颗，初始 5 颗，之后沿用上一局设置）</b>开局，倍率<em>轮动</em>停在 <b>2 / 4 / 6 / 8 / 10 倍</b>之一；倍率出来后可在拉杆前<em>继续加注至 99 颗</em>。</li>
-          <li>倍率越高，亮灯轨道越少（数量显示在「亮灯轨道数量」框），<b>每局亮灯点位随机分布</b>；弹珠经真实钉板碰撞落进<em>亮灯轨道</em>即中奖，得珠 = 投入 × 倍率，中奖口逐颗吐珠。</li>
-          <li><b>奖励关</b>：累计中奖 <b>10 次</b>后，下一局触发一次奖励关，亮灯点位 <b>+2</b>；未中奖不计入次数，进度在状态栏显示。</li>
-          <li>连中同一轨道 <b>3/4/5 次</b>额外 +1/2/3 珠；每局有 <b>8% 概率</b>在某个亮灯槽亮起<em>绿色 JP 灯</em>，命中该槽本局收益 <b>×2</b>（绿点只出现在亮灯槽内）。</li>
-          <li>赢珠每满 <b>100 颗</b>吐 1 张小卡（单局最多 5 张），<em>6 倍及以上中奖额外 +1 张</em>；不足 100 颗的余额累计到下一局。集齐任意<b>一个系列 12 张</b>额外奖励 <b>+300 弹珠</b>（8 个系列各可领一次）。</li>
-          <li>卡册里<em>重复小卡</em>可按稀有度换弹珠：<b>N +20 / R +50 / SR +120 / SSR +300 珠</b>（每张至少保留 1 张）。</li>
-          <li><b>发射</b>：在机台右侧「拉」把手上按住，<em>向下拉</em>蓄力，松手发射（也可按住空格键）。真机轨道带坡度：母球从右下发射位沿右侧白色玻璃通道上行会越走越慢；力度到 <b>35% 以上</b>才能沿机台内部右上圆角拐出，沿顶部导轨向左滑行——<b>力度小落右侧、中等力度落中间槽、力度增大逐渐左移；撞左端弹性挡壁后会在顶部导轨多次反弹，分散落回右侧，整体 12 格概率接近均匀且两端略低</b>；进入 8 行左右对称短柱后，左右碰撞按 45:55 随机方向偏斜。低于 35% 母球会在半途停下、滑回发射位（不耗本局珠，可重拉）。</li>
-          <li>弹珠不足时点「开始」会自动补 100 颗；连续点击左上角「星珠乐园」5 次可补充 200 颗。纯娱乐模拟，不涉及现金与实物兑换。</li>
-        </ul>
-      </section>
-
-      <section class="panel main-only">
-        <h3 class="panel-title">拓展玩法 <span class="tag">成就 · 冒险 · 小游戏</span></h3>
-        <div class="hub-entry">
-          <button class="icon-btn" id="entryAch">🏆 成就栏</button>
-          <button class="icon-btn gold" id="entryRogue">⚔ 进入冒险</button>
-          <button class="icon-btn" id="entryMini">🎯 小游戏</button>
-        </div>
-        <button class="icon-btn gold" id="entryShop" style="width:100%;margin-top:7px">🛒 星珠商店 · 外观与收藏</button>
-      </section>
-
-      <section class="panel main-only">
-        <h3 class="panel-title">最近对局 <span class="tag" id="slotProgress">卡槽进度 0/100</span></h3>
-        <div class="log" id="log"><div class="log-item lose"><span>欢迎来到星珠乐园</span><span>先点「开始」开局吧</span></div></div>
-      </section>
-
       <aside class="adv-side adv-only" id="advSide"></aside>
     </div>
   </div>
@@ -826,12 +743,14 @@ body[data-frame="fr_gold"] .card-item{border-color:#ffd447;box-shadow:0 0 12px r
     <div class="set-row" style="margin-top:14px"><label class="toggle" for="setBgmTrack">背景曲目</label>
       <select id="setBgmTrack" class="icon-btn" style="max-width:190px;font-size:12px;min-height:34px"></select></div>
     <div class="set-row" style="margin-top:14px"><label class="toggle"><input type="checkbox" id="setQuickStart"> 免按「开始」，直接拉杆开局</label></div>
-    <div class="set-note">开启后，弹珠≥5 颗时无需点「开始」，直接向下拉右侧「拉」把手即可自动开局并蓄力发射。内置 3 首 8-bit 电子背景音乐，每首约 40 秒、随机轮换；重置将清空小卡与成绩，恢复初始 200 颗弹珠。</div>
+    <div class="set-row" style="margin-top:10px"><label class="toggle"><input type="checkbox" id="autoFlip"> 自动翻卡</label></div>
+    <div class="set-note">开启「免按开始」后，弹珠≥5 颗时无需点「开始」，直接向下拉右侧「拉」把手即可自动开局并蓄力发射；开启「自动翻卡」后，吐出的小卡会自动翻开。内置 3 首 8-bit 电子背景音乐，每首约 40 秒、随机轮换；重置将清空小卡与成绩，恢复初始 200 颗弹珠。</div>
     <div style="margin-top:18px;padding-top:14px;border-top:1px solid rgba(150,180,212,.22)">
       <div class="row-between"><b style="font-size:14px">本地存档</b><span class="set-val" id="saveSlotMeta">暂无手动存档</span></div>
       <div class="set-note" id="autoSaveInfo" style="margin-top:6px">自动存档：—</div>
       <div class="btn-row" style="margin-top:10px"><button class="cta" id="btnManualSave">手动存档</button>
-        <button class="icon-btn" id="btnLoadSave">读取存档</button></div>
+        <button class="icon-btn" id="btnLoadSave">读取存档</button>
+        <button class="icon-btn" id="btnRank">本机排行</button></div>
       <div class="set-note" style="margin-top:8px">存档保存在本机浏览器 localStorage，刷新或关闭页面后仍保留；自动存档实时更新，手动存档可留一份快照，重置存档后仍可读取。</div>
     </div>
     <div class="btn-row" style="margin-top:16px"><button class="cta" data-close="settingsModal">返回机台</button>
@@ -844,14 +763,14 @@ body[data-frame="fr_gold"] .card-item{border-color:#ffd447;box-shadow:0 0 12px r
   <div class="modal">
     <div class="row-between"><h2>怎么玩</h2><button class="icon-btn" data-close="helpModal">关闭</button></div>
     <ul class="rules" style="font-size:13px">
-      <li><b>开局</b>：顶部「投弹珠数量」填 5~99（或点右侧快捷档位），初始 5 颗，之后每局自动沿用上一局投珠数；点机内右下红色「开始」后倍率轮动并停在 2/4/6/8/10 倍之一（概率 40%/25%/15%/10%/10%）；倍率只定亮灯数量，<b>点位每局随机</b>。累计中奖 10 次后下一局触发一次奖励关（亮灯点位 +2），未中奖不计入。</li>
+      <li><b>开局</b>：机台下方「投入的弹珠数量」用 −/＋ 调 5~99（长按快速调整），初始 5 颗，之后每局自动沿用上一局投珠数；点机内右下红色「开始」后倍率轮动并停在 2/4/6/8/10 倍之一（概率 40%/25%/15%/10%/10%）；倍率只定亮灯数量，<b>点位每局随机</b>。累计中奖 10 次后下一局触发一次奖励关（亮灯点位 +2），未中奖不计入。</li>
       <li><b>补珠</b>：连续点击左上角「星珠乐园」5 次可补充 200 颗弹珠（2.5 秒内连续点击有效）；弹珠不足时点「开始」也会自动补 100 颗。</li>
       <li><b>发射</b>：在机台右侧「拉」把手上按住，<em>向下拉</em>蓄力，松手发射（也可按住空格键）。母球从右下发射位沿右侧白色玻璃通道上行：真机轨道带坡度，<b>越往上越慢</b>；力度到 <b>35% 以上</b>才能沿机台内部右上圆角顺势拐出，沿顶部导轨向左滑入钉板——<b>中等力度落中间槽、力度增大逐渐左移；撞左端弹性挡壁后可在顶部导轨多次反弹、分散落回右侧，整体 12 格概率接近均匀且两端略低</b>；8 行左右对称短柱左右碰撞按 45:55 随机方向偏斜。低于 35% 会在半途停下并滑回发射位、可重拉（不扣本局珠）。</li>
       <li><b>物理</b>：钉板略有后倾坡度——球向上弹起时减速更快、向下时略快，钉与钉之间按真实碰撞衰减；落点由钉板碰撞决定，技巧与运气各半。</li>
       <li><b>中奖</b>：球落进亮灯槽，得珠 = 投珠 × 本局倍率；每局有 8% 概率在某个亮灯槽亮起绿色 JP 灯，命中该槽收益 ×2；6 倍及以上中奖额外吐小卡。</li>
-      <li><b>小卡</b>：96 张分 8 系（每系 12 张），重复自动升星，满星转碎片，碎片可合成指定缺卡；每张卡至少保留 1 张，持有超过 1 张才可兑换多余份数。<em>新卡保底：连续 4 次都未出新卡，第 5 次必出未拥有新卡</em>；<em>集齐任一整套 12 张 +300 弹珠</em>（8 套各领一次）；收集 16 张解锁黄金拉杆皮肤。顶部「我的背包」可查看卡册与兑换。</li>
+      <li><b>小卡</b>：96 张分 8 系（每系 12 张），重复自动升星，满星转碎片，碎片可合成指定缺卡；每张卡至少保留 1 张，持有超过 1 张才可兑换多余份数。<em>新卡保底：连续 4 次都未出新卡，第 5 次必出未拥有新卡</em>；<em>集齐任一整套 12 张 +300 弹珠</em>（8 套各领一次）；收集 16 张解锁黄金拉杆皮肤。顶部「卡册」可查看卡册与兑换。</li>
       <li><b>商店</b>：顶部「🛒 商店」打开弹窗，用弹珠购买拉杆皮肤、机台主题、弹珠外观、8-bit 曲目、称号、卡册边框与特效，或按稀有度直购指定缺卡（N 50 / R 150 / SR 400 / SSR 1000 珠）；商品仅改外观与收藏，不影响中奖率与物理手感。</li>
-      <li><b>音乐与设置</b>：内置 3 首 8-bit 电子背景音乐，商店可再解锁 3 首，首次点击机台后自动播放、每首约 40 秒随机轮换；点顶部「⚙ 设置」可分别开关音乐/音效、调节音量、选择曲目，或重置存档（0 张小卡、初始 200 颗弹珠）。</li>
+      <li><b>音乐与设置</b>：内置 3 首 8-bit 电子背景音乐，商店可再解锁 3 首，首次点击机台后自动播放、每首约 40 秒随机轮换；点顶部「⚙ 设置」可分别开关音乐/音效、调节音量、选择曲目、开启自动翻卡或本机排行，或重置存档（0 张小卡、初始 200 颗弹珠）。</li>
     </ul>
     <button class="cta" data-close="helpModal" style="margin-top:10px">明白了</button>
   </div>
@@ -925,7 +844,7 @@ const raf=(typeof window.requestAnimationFrame==='function')?window.requestAnima
 const nowMs=()=>((window.performance&&typeof performance.now==='function')?performance.now():Date.now());
 const W=600,H=1040,WALL_L=18,WALL_R=600,PLAY_TOP=206,CR_WALL=72,CR=60,CORNER_CY=278;
 const SLOT_TOP=748,SLOT_BOT=842,SLOT_N=12,SLOT_X0=21,SLOT_W=46;
-const PAYOUT_TOP=892,MOUTH_X=168,MOUTH_Y=966;
+const PAYOUT_TOP=892,MOUTH_X=153,MOUTH_Y=966; // v80 出珠口与接珠篮中心 x=153 对齐
 const pegRows=8,pegDx=48,pegDy=42,pegY0=360,pegR=4.2,ballR=12;
 const PEG_ROWS=[[11,60],[10,84],[11,60],[10,84],[11,60],[10,84],[11,60],[10,84]]; // 8 行左右对称、隔行一致（11/10 交错，中心 x=300）
 const LAUNCH_MIN=0.35; // 发射门槛：力度≈35% 即可冲出圆角，低于此值滑回发射位
@@ -1133,13 +1052,14 @@ const RG_DEBUFF_TABLE=[
   ['d_tax2','d_short2']
 ];
 const rgDebuffsOf=stage=>(RG_DEBUFF_TABLE[clamp(stage,1,RG_STAGE_MAX)-1]||[]).map(id=>RG_DEBUFFS[id]);
-const defaultSave=()=>({v:1,marbles:200,bet:5,cards:{},shards:{N:0,R:0,SR:0,SSR:0},slot:0,pity:0,cardDry:0,claimed:[],claimedSeries:[],streak:0,lastSlot:-1,stats:{rounds:0,wins:0,earned:0},best:0,totalMarbles:200,score:0,bestMult:0,maxStreak:0,sound:true,bgm:true,bgmVol:1,sfxVol:1,quickStart:false,savedAt:'',bonusWins:0,ach:{},achCount:{},rogue:null,rogueBest:0,shop:shopDefault(),mini:{day:'',dailyPlays:0,precisionPlays:0,catchPlays:0,precisionBest:0,catchBest:0,spinBest:0,totalEarned:0}});
+const defaultSave=()=>({v:1,marbles:200,bet:5,cards:{},shards:{N:0,R:0,SR:0,SSR:0},slot:0,pity:0,cardDry:0,claimed:[],claimedSeries:[],streak:0,lastSlot:-1,stats:{rounds:0,wins:0,earned:0},best:0,totalMarbles:200,score:0,bestMult:0,maxStreak:0,sound:true,bgm:true,bgmVol:1,sfxVol:1,quickStart:false,autoFlip:false,savedAt:'',bonusWins:0,ach:{},achCount:{},rogue:null,rogueBest:0,shop:shopDefault(),mini:{day:'',dailyPlays:0,precisionPlays:0,catchPlays:0,precisionBest:0,catchBest:0,spinBest:0,totalEarned:0}});
 const safeNum=(v,def=0,max=1e9)=>{const n=Number(v);return Number.isFinite(n)?clamp(n,0,max):def;};
 function sanitizeSave(o){
   if(!o||o.v!==1||typeof o!=='object')return defaultSave();
   const d=defaultSave(),out=Object.assign({},d);
   out.marbles=Math.floor(safeNum(o.marbles,d.marbles));
   out.bet=Math.floor(clamp(safeNum(o.bet,d.bet,99),5,99));
+  out.autoFlip=!!o.autoFlip;
   out.slot=Math.floor(safeNum(o.slot,0,CARD_NEED-1));
   out.pity=Math.floor(safeNum(o.pity,0,99));
   out.cardDry=Math.floor(safeNum(o.cardDry,0,SHOP_CARD_DRY_MAX-1));
@@ -1418,7 +1338,6 @@ function bgmTick(){
         const others=pool.filter(x=>x.i!==bgmTrack);
         bgmTrack=others[Math.floor(Math.random()*others.length)].i;
       }
-      const nt=BGM_TRACKS[bgmTrack];if($('hudBgm'))$('hudBgm').title='8-bit 背景音乐 · '+nt.name;
       break;
     }
   }
@@ -1595,7 +1514,7 @@ let charging=false,chargeStart=0,power=0,lastTs=0,settleT=0,result=null,autoTime
 let leverStartY=null,leverCurY=null,leverScale=1,dragPower=0,leverVel=0;
 let particles=[],shake=0,banner=null,machineT=0,leverPull=0,lastResult=null,hitSlot=-1,hitT=0;
 let payout={active:false,balls:[],emitted:0,vc:0,step:0,timer:0,from:0,to:0};
-const bowlY=x=>1012-0.0012*(x-168)*(x-168);
+const bowlY=x=>1012-0.0012*(x-153)*(x-153);
 // 发射槽（右侧）：母球在右下发射位 (588,940)，沿贴右内壁的玻璃通道直行到 (588,288)，
 // 再撞弹珠区右上圆角（墙半径 72、圆心 (528,288)）自然反弹拐出，不另画弧形管
 const LAUNCH={x0:588,y0:940,cy:CORNER_CY,r:CR,arcEnd:-Math.PI/2};
@@ -1979,13 +1898,13 @@ function syncUI(){
   $('boardBet').textContent=bet;
   $('mbtnSub').disabled=bet<=5;
   $('mbtnAdd').disabled=bet>=99||pool<=0;
-  $('hudBgm').style.opacity=save.bgm?'1':'.45';
   $('setBgm').checked=save.bgm;
   $('setSound').checked=save.sound;
   const bv=Math.round((save.bgmVol==null?1:save.bgmVol)*100),sv=Math.round((save.sfxVol==null?1:save.sfxVol)*100);
   $('setBgmVol').value=bv;$('setBgmVal').textContent=bv+'%';
   $('setSfxVol').value=sv;$('setSfxVal').textContent=sv+'%';
   $('setQuickStart').checked=!!save.quickStart;
+  $('autoFlip').checked=!!save.autoFlip;
   renderBgmSelect();
   updateSaveInfo();
   const spinning=phase==='spinning';
@@ -1997,33 +1916,22 @@ function syncUI(){
     $('ledTotalLabel').textContent='剩余弹射';$('ledTotal').textContent=Math.max(0,rg.stageLimit-rg.stageShots)+' / '+rg.stageLimit;
     $('ledMarblesLabel').textContent='冒险弹珠';$('ledMarbles').textContent=pool;
     $('ledScoreLabel').textContent='本关积分';$('ledScore').textContent=rg.score+' / '+rg.goal;
-    $('hudProgFill').style.width=Math.min(100,rg.score/rg.goal*100)+'%';
-    $('hudBox2Label').textContent='亮灯轨道数量';
-    $('litCountBox').textContent=(phase==='ready'||phase==='launching'||phase==='flying'||phase==='settling')?litN:'—';
     $('brandSub').textContent='⚔ 第 '+rg.stage+'/'+RG_STAGE_MAX+' 关 · 已通关 '+rg.cleared+' 关 · 遗物 '+rg.relics.length+' 件';
   }else{
     $('ledBestLabel').textContent='最高分';$('ledBest').textContent=save.best;
     $('ledTotalLabel').textContent='总弹子';$('ledTotal').textContent=save.totalMarbles;
     $('ledMarblesLabel').textContent='我的弹子';$('ledMarbles').textContent=pool;
     $('ledScoreLabel').textContent='我的积分';$('ledScore').textContent=save.score;
-    $('hudProgFill').style.width=Math.min(100,save.slot/CARD_NEED*100)+'%';
-    $('hudBox2Label').textContent='亮灯轨道数量';
-    $('litCountBox').textContent=(phase==='ready'||phase==='launching'||phase==='flying'||phase==='settling')?litN:'—';
     if(!adventureView){
       const tt=curEquip('title');
       $('brandSub').textContent=tt?(SHOP_TITLES[tt]||('✦ '+tt)):'拉杆蓄力 · 亮灯中奖 · 收集限定小卡';
     }
   }
   $('resCards').textContent=cardCount()+'/'+CARDS.length;
-  if(document.activeElement!==$('betInput'))$('betInput').value=bet;
-  $('betInput').max=rg&&adventureView?rgEffects().betCap:99;
-  $('slotProgress').textContent='卡槽进度 '+save.slot+'/'+CARD_NEED;
-  document.querySelectorAll('#betChips .chip').forEach(el=>el.classList.toggle('on',+el.dataset.bet===bet));
   if(!spinning)renderHud(phase==='ready'?mult:null,false);
   const canStart=!rgRelicPending()&&phase!=='ready'&&phase!=='launching'&&phase!=='flying'&&phase!=='settling'&&phase!=='cards'&&!spinning&&pool>=5;
-  $('betInput').disabled=spinning||phase==='launching'||phase==='flying'||phase==='settling';
   $('mbtnStart').textContent=pool<5?'补珠':'开始';
-  $('mbtnStart').disabled=rgRelicPending()||phase==='ready'||phase==='launching'||phase==='flying'||phase==='settling'||phase==='cards'||spinning;
+  $('mbtnStart').classList.toggle('off',rgRelicPending()||phase==='ready'||phase==='launching'||phase==='flying'||phase==='settling'||phase==='cards'||spinning);
   $('mbtnLever').disabled=rgRelicPending()||(phase!=='ready'&&!quickReady);
   $('mbtnStart').classList.toggle('pulse',canStart&&!save.quickStart);
   $('mbtnLever').classList.toggle('pulse',(phase==='ready'||quickReady)&&!charging);
@@ -2033,20 +1941,12 @@ function syncUI(){
     :'（中奖 '+save.bonusWins+'/'+BONUS_NEED+' 触发奖励关）'));
   const rgTag=rg&&adventureView?'【冒险 第'+rg.stage+'/'+RG_STAGE_MAX+'关 · '+rg.score+'/'+rg.goal+'分 · 弹射剩余 '+Math.max(0,rg.stageLimit-rg.stageShots)+'/'+rg.stageLimit+' 次 · 冒险弹珠 '+rg.marbles+' 颗】':'';
   const endHint=adventureView?'':(rg?'（点「⚔ 进入冒险」可结束结算）':nextHint);
-  $('statusText').textContent=rgRelicPending()?'⚔ 请先选择一项遗物加成，或点「50弹珠」，之后才可继续发射':
-    rgTag+(spinning?(roundBonus.active?roundBonus.label+' · 倍率轮动中……':'倍率轮动中……'):
-    phase==='ready'?('本局 '+mult+' 倍 · '+litN+' 条亮灯轨道'+(roundBonus.active?'（'+roundBonus.label+' · 点位 +'+roundBonus.extra+'）':'')+' → 可加注至 '+Math.min(99,bet+pool)+' 珠，≥35% 发射 · 中等力度偏中间槽 / 满力过力回弹向右！'):
-    phase==='launching'?(launching&&launching.fail?'力度不足，母球滑回……':'发射中……'):phase==='flying'?'弹珠下落中……':
-    phase==='settling'?'结算中……':phase==='cards'?'翻看小卡……':
-    pool<5?(rg?'冒险弹珠不足 5 颗，冒险结束':'弹珠不足，点「开始」自动补珠'):
-    phase==='done'?(save.quickStart?'本局结束，直接向下拉右侧「拉」把手继续玩':'本局结束，点「开始」或按空格继续')+endHint:
-    (save.quickStart?'弹珠充足，直接向下拉右侧「拉」把手即可开局并蓄力发射':'第1步：点机台右下红色「开始」轮动倍率，第2步：向下拉右侧「拉」把手（≥35%）松手发射；力度小偏右、中等力度偏中间槽，满力过力反弹向右')+endHint);
   if(adventureView)renderAdvSide();
 }
 function log(msg,win){
   const d=document.createElement('div');d.className='log-item '+(win?'win':'lose');
   d.innerHTML='<span>'+msg+'</span><span>'+(win?'▲ 中奖':'—')+'</span>';
-  const box=$('log');box.insertBefore(d,box.firstChild);while(box.children.length>12)box.removeChild(box.lastChild);
+  const box=$('log');if(!box)return;box.insertBefore(d,box.firstChild);while(box.children.length>12)box.removeChild(box.lastChild);
 }
 function toast(msg,gold){const d=document.createElement('div');d.className='toast'+(gold?' gold':'');d.textContent=msg;
   $('toastBox').appendChild(d);setTimeout(()=>d.remove(),2600);}
@@ -2062,7 +1962,7 @@ function setBet(v){
     bet=target;save.bet=bet;
     persist();syncUI();return;
   }
-  bet=nb;save.bet=bet;persist();$('betInput').value=bet;syncUI();
+  bet=nb;save.bet=bet;persist();syncUI();
 }
 
 /* ---------- 流程 ---------- */
@@ -2244,11 +2144,12 @@ function settle(slot){
   if(hit){startPayout(win);syncUI();$('resMarbles').textContent=payout.from;$('ledMarbles').textContent=payout.from;}
   else syncUI();
 }
+const autoPlayOn=()=>false; // v78 右侧「自动开下一局」已移除
 function autoNext(){
   clearTimeout(autoTimer);
   autoTimer=setTimeout(()=>{
     const rg=rgActive(),pool=rg?rg.marbles:save.marbles;
-    if($('autoPlay').checked&&pool>=5&&!document.querySelector('.overlay.show')&&(phase==='done'||phase==='cards'))startRound();
+    if(autoPlayOn()&&pool>=5&&!document.querySelector('.overlay.show')&&(phase==='done'||phase==='cards'))startRound();
   },1100);
 }
 function afterSettle(){
@@ -2261,7 +2162,7 @@ function afterSettle(){
     return;}
   if(gainedCards.length){phase='cards';syncUI();shopFx();showReveal();return;}
   phase='done';syncUI();
-  if($('autoPlay').checked&&save.marbles>=5&&!document.querySelector('.overlay.show'))autoNext();
+  if(autoPlayOn()&&save.marbles>=5&&!document.querySelector('.overlay.show'))autoNext();
 }
 
 /* ---------- 翻卡 ---------- */
@@ -2303,13 +2204,13 @@ function flipAll(){
 }
 function flipFinished(){
   $('btnFlipAll').style.display='none';$('btnRevealDone').style.display='';
-  if($('autoFlip').checked&&$('autoPlay').checked){
+  if($('autoFlip').checked&&autoPlayOn()){
     clearTimeout(flipTimer);
     flipTimer=setTimeout(()=>{closeReveal();autoNext();},700);
   }
 }
 $('btnFlipAll').onclick=()=>{clearFlipTimers();flipAll();};
-$('btnRevealDone').onclick=()=>{closeReveal();if($('autoPlay').checked&&save.marbles>=5)autoNext();};
+$('btnRevealDone').onclick=()=>{closeReveal();if(autoPlayOn()&&save.marbles>=5)autoNext();};
 
 /* ---------- 卡册 ---------- */
 let albumFilter='all';
@@ -2440,7 +2341,7 @@ function draw(now){
     b.vy+=1100*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
     const floor=bowlY(b.x)-b.r;
     if(b.y>floor){b.y=floor;if(Math.abs(b.vy)>40){b.vy=-b.vy*.28;b.vx*=.72;}else{b.vy=0;b.vx*=.8;}}
-    b.x=clamp(b.x,58,262);
+    b.x=clamp(b.x,62,246);
   }
   for(let it=0;it<3;it++)for(let i=0;i<payout.balls.length;i++)for(let j=i+1;j<payout.balls.length;j++){
     const A=payout.balls[i],B=payout.balls[j],dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy)||.001,min=A.r+B.r;
@@ -2527,7 +2428,7 @@ function draw(now){
   ctx.fillStyle=adventureView?THEME_PAL.violet.wm:TP.wm;
   ctx.fillText(adventureView?'星珠冒险':'弹珠冲啊',275,500);
   // 盘面顶部状态（等待开始 / 发射中 / 弹珠下落中）
-  const stText=phase==='spinning'?'倍率轮动中':phase==='ready'?('本局 '+mult+' 倍 · 等待发射'):
+  const stText=phase==='spinning'?'倍率轮动中':phase==='ready'?('本局 '+mult+' 倍 · '+lit.filter(Boolean).length+' 条亮灯 · 拉把手发射'):
     phase==='launching'?(launching&&launching.fail?'力度不足，滑回中':'发射中……'):
     phase==='flying'?(reboundFx>0?'力度过大 · 多次回弹':'弹珠下落中'):phase==='settling'?'结算中':phase==='cards'?'翻看小卡':'等待开始';
   // 弹珠区圆角玻璃边界：顶部直角 HUD 之下，弹珠区上方左右均为圆角，球撞圆角自然反弹
@@ -2617,10 +2518,10 @@ function draw(now){
   pyg.addColorStop(0,'#132238');pyg.addColorStop(1,'#0e1a2b');
   ctx.fillStyle=pyg;ctx.fillRect(0,PAYOUT_TOP,W,66);
   ctx.fillStyle='#2b3f59';ctx.fillRect(0,PAYOUT_TOP,W,1);
-  // 梯形出珠口（MOUTH_Y=966 在其下方逐颗吐珠，与左侧接珠篮对齐）
-  ctx.fillStyle='#162336';ctx.beginPath();ctx.moveTo(124,898);ctx.lineTo(212,898);ctx.lineTo(205,930);ctx.lineTo(131,930);ctx.closePath();ctx.fill();
+  // 梯形出珠口（中心 x=153，与下方接珠篮居中；MOUTH_Y=966 在其下方逐颗吐珠）
+  ctx.fillStyle='#162336';ctx.beginPath();ctx.moveTo(109,898);ctx.lineTo(197,898);ctx.lineTo(190,930);ctx.lineTo(116,930);ctx.closePath();ctx.fill();
   ctx.strokeStyle='#3a5575';ctx.lineWidth=2;ctx.stroke();
-  ctx.fillStyle='#0a121d';roundRect(136,904,64,12,4);ctx.fill();
+  ctx.fillStyle='#0a121d';roundRect(121,904,64,12,4);ctx.fill();
   // 右下「开始」红圆钮为可点击 HTML 按钮（叠加在画布同位置），此处留出底座光晕
   ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.arc(520,986,35,0,Math.PI*2);ctx.fill();
   // 下方槽底
@@ -2775,7 +2676,7 @@ window.addEventListener('keydown',e=>{
     }
   }
   if(e.code==='Escape'){
-    if($('revealModal').classList.contains('show')){closeReveal();if($('autoPlay').checked)autoNext();}
+    if($('revealModal').classList.contains('show')){closeReveal();if(autoPlayOn())autoNext();}
     else closePanels();
   }
 });
@@ -2786,9 +2687,11 @@ window.addEventListener('keyup',e=>{
 });
 
 /* ---------- 控件绑定 ---------- */
-$('betInput').addEventListener('change',e=>setBet(+e.target.value));
-document.querySelectorAll('#betChips .chip').forEach(el=>el.onclick=()=>setBet(+el.dataset.bet));
 $('mbtnStart').onclick=()=>{
+  if(rgRelicPending()){rgRelicGate();return;}
+  if(phase==='ready'){toast('本局已就绪，向下拉右侧「拉」把手（≥35%）发射',true);return;}
+  if(phase==='spinning'){toast('倍率轮动中，请稍候');return;}
+  if(['launching','flying','settling','cards'].includes(phase)){toast('本局进行中，请等待结算');return;}
   const rg=rgActive();
   if(!rg&&save.marbles<5){refill(100);toast('弹珠不足，已补 100 珠，请再点「开始」');return;}
   startRound();
@@ -2834,13 +2737,9 @@ function bindBetStep(btn,sign){
 }
 bindBetStep($('mbtnSub'),-1);
 bindBetStep($('mbtnAdd'),1);
-$('hudBag').onclick=showAlbum;
-$('hudRules').onclick=()=>$('helpModal').classList.add('show');
-$('hudBgm').onclick=()=>{save.bgm=!save.bgm;persist();syncUI();
-  if(save.bgm){audio();startBgm();toast('8-bit 背景音乐已开启');}
-  else{stopBgm();toast('8-bit 背景音乐已关闭');}};
-$('hudSet').onclick=()=>{syncUI();$('settingsModal').classList.add('show');};
-$('hudRank').onclick=()=>{
+$('autoFlip').onchange=e=>{save.autoFlip=e.target.checked;persist();toast(save.autoFlip?'已开启自动翻卡':'已关闭自动翻卡');};
+$('btnRank').onclick=()=>{
+  $('settingsModal').classList.remove('show');
   $('rankInfo').innerHTML='<div>最高分：<b>'+save.best+'</b></div><div>当前积分：<b>'+save.score+'</b></div>'+
     '<div>累计弹子：<b>'+save.totalMarbles+'</b></div><div>最高倍率：<b>'+save.bestMult+'×</b></div>'+
     '<div>最长连击：<b>'+save.maxStreak+'</b></div><div>总局数 / 中奖：<b>'+save.stats.rounds+' / '+save.stats.wins+'</b></div>'+
@@ -3212,7 +3111,6 @@ function setAdventureView(on){
   adventureView=!!on;
   document.body.classList.toggle('adventure',adventureView);
   $('btnHubRogue').textContent=adventureView?'← 返回主界面':'⚔ 进入冒险';
-  $('entryRogue').textContent=adventureView?'← 返回主界面':'⚔ 进入冒险';
   if(adventureView)closePanels();
   if(!adventureView)bet=clamp(save.bet,5,99); // 回主界面恢复主玩法上次投珠数
   syncUI();
@@ -3555,11 +3453,7 @@ function openMiniGame(kind){
 $('btnHubAch').onclick=()=>openPanel('ach');
 $('btnHubRogue').onclick=()=>adventureView?exitAdventure():enterAdventure();
 $('btnHubMini').onclick=()=>openPanel('mini');
-$('entryAch').onclick=()=>openPanel('ach');
-$('entryRogue').onclick=()=>adventureView?exitAdventure():enterAdventure();
-$('entryMini').onclick=()=>openPanel('mini');
 $('btnShop').onclick=()=>shopView?exitShop():enterShop();
-$('entryShop').onclick=()=>shopView?exitShop():enterShop();
 $('setBgmTrack').onchange=e=>{
   save.shop.equipped.bgm=e.target.value;persist();syncBgmTrack();syncUI();
   toast(e.target.value?'已切换曲目：'+(BGM_TRACKS[bgmTrack]?.name||''):'已恢复随机轮换');
@@ -3571,7 +3465,7 @@ document.querySelectorAll('[data-close]').forEach(el=>el.onclick=()=>{
 });
 document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{
   if(e.target!==o)return;
-  if(o.id==='revealModal'){closeReveal();if($('autoPlay').checked)autoNext();}
+  if(o.id==='revealModal'){closeReveal();if(autoPlayOn())autoNext();}
   else if(PANEL_IDS.includes(o.id))closePanels();
   else o.classList.remove('show');
 }));
@@ -3580,6 +3474,7 @@ if(!save.savedAt)persist();
 bet=clamp(save.bet,5,99);
 applyShopVisual();
 syncUI();
+if(rgRelicPending())rgRelicGate(); // v79 刷新后遗物待选自动弹出，避免开始键灰化卡死
 })();
 </script>
 </body>
