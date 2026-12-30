@@ -30,7 +30,8 @@ button,.tab,.chip,.icon-btn,.relic-card{touch-action:manipulation;-webkit-tap-hi
 .app{max-width:1180px;margin:0 auto;
   padding:calc(12px + env(safe-area-inset-top,0px)) calc(22px + env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) calc(22px + env(safe-area-inset-left,0px))}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.brand{display:flex;align-items:center;gap:10px;order:-1}
+.brand{display:flex;align-items:center;gap:10px;order:-1;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.brand:active .brand-mark{transform:scale(.94)}
 .brand-mark{width:38px;height:38px;border-radius:11px;background:#182538;border:1px solid #3a5575;
   display:grid;place-items:center;color:var(--gold);font-size:20px}
 .brand h1{margin:0;font-size:20px;letter-spacing:.5px;color:#f2f7ff;font-weight:800}
@@ -670,7 +671,6 @@ body[data-frame="fr_gold"] .card-item{border-color:#ffd447;box-shadow:0 0 12px r
                 <div class="hud-mid">
                   <div class="hud-prog" title="卡槽进度"><i id="hudProgFill"></i></div>
                   <button class="hud-mini" id="hudBag">🎁 我的背包</button>
-                  <button class="hud-mini" id="hudFree">＋ 免费加弹</button>
                   <div class="hud-icons">
                     <button id="hudRank" title="排行榜"><i>🏆</i></button>
                     <button id="hudBgm" title="8-bit 背景音乐"><i>♪</i></button>
@@ -724,9 +724,8 @@ body[data-frame="fr_gold"] .card-item{border-color:#ffd447;box-shadow:0 0 12px r
           <li>赢珠每满 <b>100 颗</b>吐 1 张小卡（单局最多 5 张），<em>6 倍及以上中奖额外 +1 张</em>；不足 100 颗的余额累计到下一局。</li>
           <li>卡册里<em>重复小卡</em>可按稀有度换弹珠：<b>N +20 / R +50 / SR +120 / SSR +300 珠</b>（每张至少保留 1 张）。</li>
           <li><b>发射</b>：在机台右侧「拉」把手上按住，<em>向下拉</em>蓄力，松手发射（也可按住空格键）。真机轨道带坡度：母球从右下发射位沿右侧白色玻璃通道上行会越走越慢；力度到 <b>35% 以上</b>才能沿机台内部右上圆角拐出，沿顶部导轨向左滑行——<b>力度小落右侧、中等力度落中间槽、力度增大逐渐左移；撞左端弹性挡壁后会在顶部导轨多次反弹，分散落回右侧，整体 12 格概率接近均匀且两端略低</b>；进入 8 行左右对称短柱后，左右碰撞按 45:55 随机方向偏斜。低于 35% 母球会在半途停下、滑回发射位（不耗本局珠，可重拉）。</li>
-          <li>弹珠用完可免费补珠，纯娱乐模拟，不涉及现金与实物兑换。</li>
+          <li>弹珠不足时点「开始」会自动补 100 颗；连续点击左上角「星珠乐园」5 次可补充 200 颗。纯娱乐模拟，不涉及现金与实物兑换。</li>
         </ul>
-        <button class="icon-btn" id="btnRefill" style="width:100%;margin-top:10px">＋ 免费补珠 100 颗</button>
       </section>
 
       <section class="panel main-only">
@@ -846,7 +845,7 @@ body[data-frame="fr_gold"] .card-item{border-color:#ffd447;box-shadow:0 0 12px r
     <div class="row-between"><h2>怎么玩</h2><button class="icon-btn" data-close="helpModal">关闭</button></div>
     <ul class="rules" style="font-size:13px">
       <li><b>开局</b>：顶部「投弹珠数量」填 5~99（或点右侧快捷档位），点机内右下红色「开始」后倍率轮动并停在 2/4/6/8/10 倍之一（概率 40%/25%/15%/10%/10%）；倍率只定亮灯数量，<b>点位每局随机</b>。累计中奖 10 次后下一局触发一次奖励关（亮灯点位 +2），未中奖不计入。</li>
-      <li><b>补珠</b>：点顶部「＋ 免费加弹」或右侧「＋ 免费补珠 100 颗」免费补珠；弹珠不足时点「开始」也会自动补 100 颗。</li>
+      <li><b>补珠</b>：连续点击左上角「星珠乐园」5 次可补充 200 颗弹珠（2.5 秒内连续点击有效）；弹珠不足时点「开始」也会自动补 100 颗。</li>
       <li><b>发射</b>：在机台右侧「拉」把手上按住，<em>向下拉</em>蓄力，松手发射（也可按住空格键）。母球从右下发射位沿右侧白色玻璃通道上行：真机轨道带坡度，<b>越往上越慢</b>；力度到 <b>35% 以上</b>才能沿机台内部右上圆角顺势拐出，沿顶部导轨向左滑入钉板——<b>中等力度落中间槽、力度增大逐渐左移；撞左端弹性挡壁后可在顶部导轨多次反弹、分散落回右侧，整体 12 格概率接近均匀且两端略低</b>；8 行左右对称短柱左右碰撞按 45:55 随机方向偏斜。低于 35% 会在半途停下并滑回发射位、可重拉（不扣本局珠）。</li>
       <li><b>物理</b>：钉板略有后倾坡度——球向上弹起时减速更快、向下时略快，钉与钉之间按真实碰撞衰减；落点由钉板碰撞决定，技巧与运气各半。</li>
       <li><b>中奖</b>：球落进亮灯槽，得珠 = 投珠 × 本局倍率；每局有 8% 概率在某个亮灯槽亮起绿色 JP 灯，命中该槽收益 ×2；6 倍及以上中奖额外吐小卡。</li>
@@ -2780,7 +2779,14 @@ $('mbtnStart').onclick=()=>{
   startRound();
 };
 const refill=(n=100,silent=false)=>{save.marbles=Math.floor(safeNum(save.marbles,0))+n;save.totalMarbles=(save.totalMarbles||0)+n;persist();syncUI();if(!silent)toast('＋'+n+' 颗免费弹珠已到账');};
-$('btnRefill').onclick=()=>refill();
+let brandTaps=0,brandTapAt=0;
+document.querySelector('.brand').addEventListener('click',()=>{
+  const now=Date.now();
+  if(now-brandTapAt>2500)brandTaps=0;
+  brandTapAt=now;brandTaps++;
+  if(brandTaps>=5){brandTaps=0;refill(200,true);toast('✦ 连点彩蛋：＋200 颗弹珠已到账',true);}
+  else if(brandTaps>=3)toast('再点 '+(5-brandTaps)+' 次补珠…');
+});
 let holdTimer=null,holdAdded=0;
 function clearHold(){if(holdTimer){clearInterval(holdTimer);holdTimer=null;}holdAdded=0;}
 // 机内无字「－ / ＋」：点按先 ±1，长按满 0.7s 才加速，逐颗增减（最低 5 颗，局内同步退/扣珠）
@@ -2814,7 +2820,6 @@ function bindBetStep(btn,sign){
 bindBetStep($('mbtnSub'),-1);
 bindBetStep($('mbtnAdd'),1);
 $('hudBag').onclick=showAlbum;
-$('hudFree').onclick=()=>refill();
 $('hudRules').onclick=()=>$('helpModal').classList.add('show');
 $('hudBgm').onclick=()=>{save.bgm=!save.bgm;persist();syncUI();
   if(save.bgm){audio();startBgm();toast('8-bit 背景音乐已开启');}
@@ -3039,7 +3044,7 @@ function rgLog(msg){
 }
 function rgStart(){
   if(save.rogue){toast('已有进行中的冒险，请先结算');return;}
-  if(save.marbles<RG_TICKET){toast('入场需要 '+RG_TICKET+' 弹珠，当前不足，可回机台免费补珠');return;}
+  if(save.marbles<RG_TICKET){toast('入场需要 '+RG_TICKET+' 弹珠，当前不足，可回机台连点左上角「星珠乐园」5 次补珠');return;}
   save.marbles-=RG_TICKET;
   const g1=rgGoal(1,rgEffects()),lim1=rgShotLimit(1);
   save.rogue={stage:1,marbles:RG_START,score:0,goal:g1,stageShots:0,stageLimit:lim1,
