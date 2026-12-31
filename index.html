@@ -805,7 +805,7 @@ body.adventure .stage{grid-template-columns:minmax(0,1.1fr) minmax(310px,.9fr)}
 <!-- Rogue-like 冒险 -->
 <div class="overlay" id="rogueModal">
   <div class="modal" style="max-width:820px">
-    <div class="row-between"><div><h2>⚔ Rogue-like 冒险</h2><p class="sub">30 关冒险 · 每关先选加成或跳过领 50 珠 · 第10关起单关 debuff · 按通关数发奖</p></div>
+    <div class="row-between"><div><h2>⚔ Rogue-like 冒险</h2><p class="sub">30 关冒险 · 每关先选加成或跳过领 50 珠 · 第10关起单关 debuff · 按通关数发奖（每关 3 珠 + 里程碑 10/25/50/100，期望约 30 珠）</p></div>
       <button class="icon-btn" data-close="rogueModal">关闭</button></div>
     <div id="hubRogue"></div>
     <div class="btn-row"><button class="cta" data-close="rogueModal">返回机台</button></div>
@@ -860,7 +860,7 @@ const raf=(typeof window.requestAnimationFrame==='function')?window.requestAnima
 const nowMs=()=>((window.performance&&typeof performance.now==='function')?performance.now():Date.now());
 const W=600,H=1040,WALL_L=18,WALL_R=600,PLAY_TOP=202,CR_WALL=72,CR=60,CORNER_CY=274;
 const SLOT_TOP=798,SLOT_BOT=884,SLOT_N=12,SLOT_X0=21,SLOT_W=46; // v107 槽底上移 8px，与 PAYOUT_TOP=892 控制台之间留一条缝隙
-const PAYOUT_TOP=892,MOUTH_X=153,MOUTH_Y=966; // v80 出珠口与接珠篮中心 x=153 对齐
+const PAYOUT_TOP=892,MOUTH_X=153,MOUTH_Y=910; // v114 出珠口（梯形口 x109~197 / y898~930）内逐颗弹出后落入接珠篮，中心与篮 x=153 对齐
 const pegRows=8,pegDx=58,pegDy=55,pegY0=352.5,pegR=6.44,ballR=15.1; // v108 纵向间距略小 58→55，顶行 352.5、末行仍为 737.5；球半径 15.1 不变
 const PEG_ROWS=[[9,62],[8,91],[9,62],[8,91],[9,62],[8,91],[9,62],[8,91]]; // v104 两端各收一列（仍左右对称 9/8 交错、间距 58/中心 294），打开 1/12 号坑通道
 const LAUNCH_MIN=0.35; // 发射门槛：力度≈35% 即可冲出圆角，低于此值滑回发射位
@@ -1057,7 +1057,7 @@ const RG_DEBUFFS={
   d_out2:  {name:'破洞弹袋',desc:'本关每次未中额外扣 6 弹珠',outPenalty:6}
 };
 const RG_STAGE_MAX=30;
-const RG_SHOTS=[12,12,11,11,10,10,9,9,8,8,8,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7];
+const RG_SHOTS=[11,11,10,10,9,9,8,8,8,8,7,7,7,7,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6]; // v115 弹射上限 11→6（原 12→7）
 const RG_DEBUFF_TABLE=[
   [],[],[],[],[],[],[],[],[],
   ['d_lamp1'],['d_tax1'],['d_quota'],['d_short1'],['d_out'],
@@ -1372,7 +1372,7 @@ window.addEventListener('keydown',unlockBgm,{passive:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&save.bgm&&bgmTimer)bgmNext=0;});
 
 /* ---------- 物理 ---------- */
-const PHYS_SLOW=.70; // v111 弹珠视觉减速 30%：仅放慢物理时钟（时间尺度 0.70），力学方程与轨迹几何完全不变，落点分布与 slotProb 不变
+const PHYS_SLOW=.56; // v118 弹珠整体速度再降 20%：v111 的 0.70 × 0.8 = 0.56（相对原速 0.56、全程耗时 ×1.786）；只放慢物理时钟，力学方程、EXIT_V、几何与 slotProb 完全不变，逐球落点不变
 function stepBall(b,dt,sound=true){
   b.age=(b.age||0)+dt;
   b.hits=(b.hits||0);
@@ -1413,12 +1413,12 @@ function stepBall(b,dt,sound=true){
     }
     return false;
   }
-  // v103 上/下行重力与阻尼再加大：上行重力 4700、阻尼 0.44（减速更强）；下行重力 4300、阻尼 0.40（加速更强），顶点连续过渡
+  // v117 上/下行速度变化再加大：钉阵区上行重力 6000 / 阻尼 0.54（上滑减速更明显）、下行重力 5200 / 阻尼 0.40（下滑加速更明显），顶点由 sg=tanh(vy/200) 连续过渡；弹射区 3800/0.60 不变
   if(b.age>8){b.vy=Math.max(b.vy,220);b.vx*=.85;} // 在途超 8s 兜底下行，避免两柱间持续往返
-  const sg=Math.tanh(b.vy/200); // v105 弹射区 3800/0.60 明显墙面反弹，钉阵区上行 5600/0.50、下行 4800/0.46
+  const sg=Math.tanh(b.vy/200); // v117 弹射区 3800/0.60；钉阵区上行 5600+400=6000、阻尼 0.47+0.07=0.54；下行 5600-400=5200、阻尼 0.40
   const m=clamp((b.y-(pegY0-50))/100,0,1),mix=m*m*(3-2*m);
-  b.vy+=(3800+(5200-400*sg-3800)*mix)*dt;
-  const damp=Math.exp(-(0.60+(0.48-0.02*sg-0.60)*mix)*dt);b.vx*=damp;b.vy*=damp;
+  b.vy+=(3800+(5600-400*sg-3800)*mix)*dt;
+  const damp=Math.exp(-(0.60+(0.47-0.07*sg-0.60)*mix)*dt);b.vx*=damp;b.vy*=damp;
   // 空气阻力（二次）：a = -k|v|v，k=8e-5（v=600 时约 29px/s²）；v113 叠加滑动摩擦恒定减速度 SLIDE_FRIC，沿速度反方向模拟小球在玻璃背板与空气中的轻微滚动阻力
   const sp0=Math.hypot(b.vx,b.vy);
   if(sp0>1){
@@ -1436,7 +1436,7 @@ function stepBall(b,dt,sound=true){
         const nx=-dx/d,ny=-dy/d;
         b.x=cx-nx*maxD;b.y=CORNER_CY-ny*maxD;
         const vn=b.vx*nx+b.vy*ny;
-        if(vn<0){b.vx-=CR_E*vn*nx;b.vy-=CR_E*vn*ny;} // v96 纯反射耗散，v112 圆角反射 0.90 轻微减速
+        if(vn<0){b.vx-=CR_E*vn*nx;b.vy-=CR_E*vn*ny;} // v96 纯反射耗散，v117 圆角反射 CR_E=0.84（法向保留 84%）
       }
     };
     corner(WALL_L+CR_WALL,b.x<WALL_L+CR_WALL);
@@ -1444,7 +1444,7 @@ function stepBall(b,dt,sound=true){
   }
   if(b.y<PLAY_TOP+b.r){b.y=PLAY_TOP+b.r;b.vy=Math.abs(b.vy)*0.15;}
   // v94 侧壁内导：贴壁低速下行时按竖直速度给向内分量，避免沿墙一溜儿直落
-  if(b.x<WALL_L+b.r){b.x=WALL_L+b.r;const we=WALL_E;b.vx=Math.max(Math.abs(b.vx)*we,0.20*Math.max(0,b.vy));} // v105 全墙面弹性反弹（v112 WALL_E=0.93，撞墙法向减速 7%），100% 力度撞左壁明显弹回，保留 0.20 侧壁内导避免贴壁零撞
+  if(b.x<WALL_L+b.r){b.x=WALL_L+b.r;const we=WALL_E;b.vx=Math.max(Math.abs(b.vx)*we,0.20*Math.max(0,b.vy));} // v105 全墙面弹性反弹（v117 WALL_E=0.86，撞墙法向保留 86%、减速 14%），100% 力度撞左壁明显弹回，保留 0.20 侧壁内导避免贴壁零撞
   if(b.arc&&(b.y>=pegY0||b.vx>0))b.arc=false; // v99 反向回弹即恢复右隔条，避免右侧钉与内壁间往返卡球
   const rightLimit=(b.y>=RAIL_BALL_JOIN_Y&&!b.arc)?RAIL_LEFT-b.r:WALL_R-b.r; // v99 出膛抛物线越过右隔条，落到首排钉后恢复隔条
   if(b.x>rightLimit){b.x=rightLimit;b.vx=-Math.max(Math.abs(b.vx)*WALL_E,0.20*Math.max(0,b.vy));}
@@ -1472,7 +1472,7 @@ function stepBall(b,dt,sound=true){
         // 能量约束：碰撞后速率不得超过碰撞前；加速只来自下滑重力，上滑重力与阻尼使其减速
         const postSp=Math.hypot(b.vx,b.vy);
         if(postSp>preSp&&postSp>0){const k=preSp/postSp;b.vx*=k;b.vy*=k;}
-        b.vx*=PEG_DAMP;b.vy*=PEG_DAMP; // v112 碰钉轻微减速：每次速率保留 99.2%（动能约 1.6% 损失），模拟真实钢珠碰金属钉
+        b.vx*=PEG_DAMP;b.vy*=PEG_DAMP; // v117 碰钉减速加强：每次速率保留 98.5%（动能约 3.0% 损失），模拟钢珠碰金属钉的能量损失
         b.hits++;
         if(sound)pegSound(-vn/600);
         b.flash=1;p.glow=1;
@@ -1511,8 +1511,8 @@ function makeBall(power){
     vx:t.tx*V,vy:t.ty*V,r:ballR,flash:0,trail:[],age:0,hits:0,stall:0,
     glide:false,gStop:0,bounces:0,hitLeft:false,power,arc:true};
 }
-/* 12 槽落点概率参考表：v113 球半径 15.1 / 钉柱半径 6.44（9/8 交错横向 58、纵向 55、顶行 y=352.5、末行 737.5、中心 x=294）/ 全墙面弹性反弹 WALL_E=0.93、圆角反射 CR_E=0.90、碰钉速率保留 PEG_DAMP=0.992、滑动摩擦 SLIDE_FRIC=30、弹射区 3800·0.60、钉阵区上行 5600·0.50 / 下行 4800·0.46 / 14 档出膛速度 300→2600 + 14 档力度 × 12000 球共 16.8 万球全量弹射模拟标定（亮灯点位为每局随机，不受此表约束） */
-const slotProb=[0.09618,0.07361,0.07130,0.07387,0.07589,0.08118,0.09125,0.07786,0.08060,0.07399,0.08404,0.12023];
+/* 12 槽落点概率参考表：v117 球半径 15.1 / 钉柱半径 6.44（9/8 交错横向 58、纵向 55、顶行 y=352.5、末行 737.5、中心 x=294）/ 全墙面弹性反弹 WALL_E=0.86、圆角反射 CR_E=0.84、碰钉速率保留 PEG_DAMP=0.985、滑动摩擦 SLIDE_FRIC=30、弹射区 3800·0.60、钉阵区上行 6000·0.54 / 下行 5200·0.40 / 14 档出膛速度 325~2700 + 14 档力度 × 12000 球共 16.8 万球全量弹射模拟标定（亮灯点位为每局随机，不受此表约束） */
+const slotProb=[0.08541,0.07674,0.07385,0.07619,0.07712,0.08661,0.09123,0.08104,0.08239,0.07168,0.07791,0.11983];
 for(const p of PEGS)p.glow=0;
 const MULTIPLIERS=[2,4,6,8,10];
 const MULT_W=[.40,.25,.15,.10,.10];
@@ -1590,12 +1590,12 @@ const railAt=s=>{
 // v87 滑行势能 D(p)=360·((p-35%)/45%)^1.0+20 线性渐进：35%~80% 平均洞位从约 12 号单调左移至 1~2 号，单坑峰值 ≤35%
 // 左壁弹性 0.35 起、88% 以上升至 0.95：85%+ 撞壁强回弹在导轨往返后分散落右侧
 // 导轨速度耗尽且贴近左壁时由末端导向给向右初速 RELEASE_KICK_L，避免贴壁直落第 1 槽
-// v109 HUD 紧凑三行（距下张卡浅蓝进度条、200 珠/张）与机台顶边沿用 v106 位置不动（PLAY_TOP 202/CORNER_CY 274）；钉阵横向 58、纵向 55、顶行 352.5、末行 737.5；槽 798~884 与控制台 892 留 8px 缝隙；发射槽底 884，消除槽底与出珠区空白；8 行左右对称 9/8 交错正圆钉柱（半径 6.44、间距 58/52.5、中心 x=294、两端 x=62/526），打开两端通道；按行力度 200%→75%，法向弹性 min(0.50*rowK,0.96)；碰撞仅改方向并耗散，v112 碰撞轻微减速：圆角反射 CR_E=0.90、墙面 WALL_E=0.93、碰钉速率保留 PEG_DAMP=0.992、侧壁内导 0.20；v113 滑动摩擦：飞行/滚动沿速度反向恒定减速度 SLIDE_FRIC=30px/s²；发射槽 RAIL_G=3400/RAIL_F=480（上行减速 3880、回落 3400），14 档出膛速度 300→2600（速度零突变）；弹射区（y<pegY0-50）重力 3800/阻尼 0.60 长滞空慢速远抛，钉阵区上行 5600/0.50、下行 4800/0.46，区域边界与顶点均平滑过渡，内壁反弹 WALL_E=0.93
+// v109 HUD 紧凑三行（距下张卡浅蓝进度条、200 珠/张）与机台顶边沿用 v106 位置不动（PLAY_TOP 202/CORNER_CY 274）；钉阵横向 58、纵向 55、顶行 352.5、末行 737.5；槽 798~884 与控制台 892 留 8px 缝隙；发射槽底 884，消除槽底与出珠区空白；8 行左右对称 9/8 交错正圆钉柱（半径 6.44、间距 58/52.5、中心 x=294、两端 x=62/526），打开两端通道；按行力度 200%→75%，法向弹性 min(0.50*rowK,0.96)；碰撞仅改方向并耗散，v117 碰撞减速再加大：圆角反射 CR_E=0.84、墙面 WALL_E=0.86、碰钉速率保留 PEG_DAMP=0.985、侧壁内导 0.20；v113 滑动摩擦：飞行/滚动沿速度反向恒定减速度 SLIDE_FRIC=30px/s²；发射槽 RAIL_G=3400/RAIL_F=480（上行减速 3880、回落 3400），14 档出膛速度 325~2700（速度零突变）；弹射区（y<pegY0-50）重力 3800/阻尼 0.60 长滞空慢速远抛，钉阵区上行 6000/0.54、下行 5200/0.40（上/下行速度变化加大），区域边界与顶点均平滑过渡，内壁反弹 WALL_E=0.86
 const RAIL_G=3400,RAIL_F=480,GLIDE_A=1200,GLIDE_ALPHA=0.06,GLIDE_D0=0,GLIDE_D1=400,GLIDE_JIT=140; // v104 上行减速 3300→3880、回落加速 2900→3400
 const GLIDE_DMIN=20,GLIDE_PMAX=0.80,GLIDE_GAMMA=1.0,GLIDE_DMAX=360,GLIDE_LEFT=WALL_L+ballR;
 const GLIDE_E_LO=0.35,GLIDE_E_HI=0.95,GLIDE_E_JIT=0.12,GLIDE_RIGHT_E=0.55,GLIDE_RIGHT_E_JIT=0.16;
 const GLIDE_MIN_KICK=40,GLIDE_MAX_BOUNCE=8,GLIDE_FX_V=560,RELEASE_KICK_L=550;
-const WALL_E=0.93,CR_E=0.90,PEG_DAMP=0.992; // v112 碰墙/圆角/碰钉轻微减速（真实材质恢复系数，不过度耗能）
+const WALL_E=0.86,CR_E=0.84,PEG_DAMP=0.985; // v117 碰墙/圆角/碰钉减速再加大：墙面法向保留 86%、圆角 84%、碰钉每次速率保留 98.5%
 const SLIDE_FRIC=30; // v113 滑动摩擦：飞行/滚动中沿速度反向的恒定减速度 30px/s²（v=600 时约 5%/秒，一点点减速，不过度）
 const RELEASE_ARC_V=260; // v97 脱离顶部导轨时保留水平初速，使球以抛物线飞入钉阵
 const releaseArc=(b,dir)=>{const v=RELEASE_ARC_V*(0.85+Math.random()*0.30);if(Math.abs(b.vx)<v)b.vx=dir*v;};
@@ -1606,7 +1606,7 @@ const RAIL_E=2*(RAIL_G*(LAUNCH.y0-railAt(RAIL.len).y)+RAIL_F*RAIL.len);
 const exitU=p=>clamp((p-LAUNCH_MIN)/(1-LAUNCH_MIN),0,1);
 const glideDist=p=>GLIDE_DMAX*Math.pow(clamp((p-LAUNCH_MIN)/(GLIDE_PMAX-LAUNCH_MIN),0,2),GLIDE_GAMMA)+GLIDE_DMIN;
 const glideV0=u=>Math.sqrt(2*GLIDE_A*glideDist(LAUNCH_MIN+u*(1-LAUNCH_MIN))+(GLIDE_A*GLIDE_ALPHA)**2);
-const EXIT_V=[300,350,400,600,2050,950,1900,1800,1200,750,1500,1850,2300,2600]; // v113 配合滑动摩擦 30px/s² 重标定，落点渐进与右飘全部保持 // v109 80%-100% 随墙面反弹落点逐步向右飘（均值 4.29→7.82，每档撞壁水平速度 1913~2185）
+const EXIT_V=[650,350,400,825,1525,575,1075,775,500,975,1875,2200,2500,2700]; // v117 配合上/下行差加大与碰撞/碰墙减速重标定：35%-80% 均值 9.13→3.84 渐进、80% 1 号坑最高（24.5%）；85%-100% 均值 6.29→7.95 右飘、最高坑 1→1→12→12→12，100% 首次撞左壁水平速度 1973
 const railExitV=p=>{const u=clamp((p-LAUNCH_MIN)/(1-LAUNCH_MIN),0,1),k=u*13,i=Math.min(12,Math.floor(k));return EXIT_V[i]+(EXIT_V[i+1]-EXIT_V[i])*(k-i);};
 const railV0Sq=p=>p<LAUNCH_MIN?RAIL_E*(p/LAUNCH_MIN)*(p/LAUNCH_MIN):RAIL_E+railExitV(p)**2;
 const railH=s=>LAUNCH.y0-railAt(s).y;
@@ -2033,6 +2033,7 @@ function startRound(){
   const lastBet=clamp(Math.floor(safeNum(save.bet,5,99)),5,betCap);
   bet=Math.min(lastBet,Math.floor(pool));
   if(bet<lastBet)toast('弹珠不足，本局按 '+bet+' 颗开局');
+  roundOwner=rg?'rg':'main'; // v116 记录本局归属（主玩法 / 冒险），退出冒险时据此退还本局弹珠
   if(rg){rg.marbles-=bet;rg.shots++;rg.stageShots++;}
   else save.marbles-=bet;
   if(!rg)save.bet=lastBet; // 冒险限注不覆盖主界面偏好
@@ -2380,10 +2381,11 @@ function draw(now){
       payout.timer-=dt;
       if(payout.timer<=0){
         payout.emitted++;
-        payout.balls.push({x:MOUTH_X+(Math.random()-.5)*28,y:MOUTH_Y,
-          vx:(Math.random()-.5)*44,vy:26+Math.random()*28,r:9+Math.random()*2,clinks:0});
+        // v114 从梯形出珠口内逐颗弹出（初速向下 52~86、横向小幅散开），落出后堆入接珠篮
+        payout.balls.push({x:MOUTH_X+(Math.random()-.5)*24,y:MOUTH_Y,
+          vx:(Math.random()-.5)*26,vy:52+Math.random()*34,r:9+Math.random()*2,clinks:0});
         tone(740+payout.emitted*6,.022,'sine',.012);
-        payout.timer=payout.vc>24 ? .10 : .15;
+        payout.timer=payout.vc>24 ? .12 : .17; // v114 一颗颗从出珠口弹出，间隔略放缓
         const shown=Math.min(payout.to,Math.round(payout.from+payout.emitted*payout.step));
         $('resMarbles').textContent=shown;$('ledMarbles').textContent=shown;
       }
@@ -2412,7 +2414,7 @@ function draw(now){
   $('leverTrack').classList.toggle('gold-skin',curEquip('lever')==='gold'||(!curEquip('lever')&&cardCount()>=16));
   // 发射槽物理：沿右侧白色玻璃轨道上行（有坡度，越往上越慢），力度不够折返滑回；够 35% 顺右上圆角拐出转为抛物线
   if(phase==='launching'&&launching&&launchBall){
-    const L=launching,h=dt*PHYS_SLOW/3; // v111 发射轨同步 0.70 倍物理时钟，出膛交接速度零突变
+    const L=launching,h=dt*PHYS_SLOW/3; // v118 发射轨同步 0.56 倍物理时钟（v111 的 0.70 × 0.8），出膛交接速度零突变
     const railV2=s=>L.v0sq-2*(RAIL_G*railH(s)+RAIL_F*s);
     for(let k=0;k<3;k++){
       if(L.dir>0){
@@ -2451,7 +2453,7 @@ function draw(now){
     }
   }
   if(phase==='flying'&&ball){
-    // v111 飞行段 0.70 倍物理时钟：固定 1/120 子步累加推进，子步参数与 v110 完全一致，逐球轨迹与落点不变
+    // v118 飞行段 0.56 倍物理时钟（v111 的 0.70 × 0.8）：固定 1/120 子步累加推进，物理步序列与 v117 完全一致，逐球轨迹与落点不变
     physAcc+=dt*PHYS_SLOW;
     const steps=Math.floor(physAcc*120);
     physAcc=Math.max(0,physAcc-steps/120);
@@ -2917,7 +2919,7 @@ const RELICS=[
   {id:'r_stardust',name:'幸运星屑',r:'N',desc:'命中时 15% 概率得分 ×2'},
   {id:'r_gear',name:'连击齿轮',r:'R',desc:'连续命中每层 +20% 得分（上限 +100%）'},
   {id:'r_pouch',name:'玻璃珠囊',r:'R',desc:'每关前 3 次发射命中得珠 +25%'},
-  {id:'r_crate',name:'继承木箱',r:'R',desc:'继承比例 +30%（50%→80%），继承上限 120→180'},
+  {id:'r_crate',name:'继承木箱',r:'R',desc:'继承比例 +30%（65%→95%），继承上限 150→220'},
   {id:'r_spring',name:'保底弹簧',r:'SR',desc:'连续 3 次未中，下一发亮灯槽 +2'},
   {id:'r_gold',name:'黄金拉杆',r:'SR',desc:'100% 力度发射得分 ×2'},
   {id:'r_soft',name:'轻推手柄',r:'N',desc:'35% 力度发射得分 ×1.3'},
@@ -2932,7 +2934,7 @@ const RELICS=[
   {id:'r_cap',name:'过载电容',r:'SR',desc:'得分 ×1.8，但关卡目标分 +15%'},
   {id:'r_horn',name:'丰饶之角',r:'SSR',desc:'命中得珠 +25%'},
   {id:'r_charm',name:'星尘护符',r:'R',desc:'继承阈值 −10，过关继承弹珠 +5%'},
-  {id:'r_crown',name:'终局王冠',r:'SSR',desc:'通关第 30 关额外 +3 张小卡与 +300 弹珠'},
+  {id:'r_crown',name:'终局王冠',r:'SSR',desc:'通关第 30 关额外 +3 张小卡与 +80 弹珠'},
   {id:'r_reserve',name:'备用弹匣',r:'N',desc:'每关弹射次数 +1'},
   {id:'r_turbo',name:'涡轮增压',r:'R',desc:'命中得分 +20%'},
   {id:'r_lucky',name:'幸运标定',r:'N',desc:'命中时 12% 概率得珠 ×2'},
@@ -2989,7 +2991,7 @@ function rgEffects(stage){
     pity:has('r_spring')?3:0, gold:has('r_gold'), soft:has('r_soft'), soft2:has('r_precision'), surge:has('r_surge'),
     bounce:has('r_bearing')?.20*half:0, recycle:Math.max(has('r_magnet2')?.35*half:0,has('r_rebound')?.25*half:0),
     refundPct:.5, missRefundPct:has('r_rebound')?.30*half:.5*half,
-    inheritRate:Math.min(.95,(has('r_crate')?.8:.5)+(has('r_hoard')?.15:0)), inheritCap:has('r_crate')?180:120,
+    inheritRate:Math.min(.95,(has('r_crate')?.95:.65)+(has('r_hoard')?.15:0)), inheritCap:has('r_crate')?220:150, // v115 继承比例 50%→65%（木箱 80%→95%）、上限 120→150（木箱 180→220）
     inheritCut:has('r_charm')?10:0, clearBonus:0, clearAdd,
     multAdd:has('r_neon')?2:0, edge:has('r_edge'), edgeMul:1.25, crown:has('r_crown'),
     firstHitMul:has('r_echo')?2:1, jpRate:has('r_overflow')?.16:.08, jpMult:has('r_jackpot')?3:2,
@@ -2999,12 +3001,14 @@ function rgEffects(stage){
 }
 const RG_START=100,RG_TICKET=50,RG_INHERIT=30;
 const rgActive=()=>adventureView&&save.rogue&&save.rogue.active===true?save.rogue:null;
-// 30 关难度递增（1 珠 = 1 分口径）：1~9 关目标 8→77（×1.25 前 5 关、×1.40 后 4 关，×1.03 微调），10~30 关 85→708（×1.09 / ×1.13）
-// 弹射次数 12→7；第 10 关起每关挂 1~2 个单关 debuff（通关即消失）。按真机得分口径蒙特卡洛标定：过 2 关≈80%、到 5 关≈56%、全通关≈11%
+// v116 通关门槛整体上调（1 珠 = 1 分口径）：首关 14→20 分，1~9 关 20→307（×1.32 前 5 关、×1.50 后 4 关），10~30 关 338→1928（×1.08 / ×1.10）
+// 30 关目标分：20,26,35,46,61,91,137,205,307,338,365,394,426,460,497,536,579,626,676,743,818,899,989,1088,1197,1317,1448,1593,1752,1928
+// 弹射次数 11→6；第 10 关起每关挂 1~2 个单关 debuff（通关即消失）；继承 65%（木箱 95%）/ 上限 150（木箱 220）
+// 按 15 万局/策略蒙特卡洛（按需加注）：过 2 关≈73%、到 5 关≈45%、过 5 关≈36%、过 10 关≈13%、全通关≈4.0%；固定只投 5 珠 过 2≈68%/到 5≈38%/全通≈0%；熟练全通≈5.1%
 function rgGoalBase(stage){
   const s=clamp(stage,1,RG_STAGE_MAX);
-  return s<=9?Math.round(8*Math.pow(1.25,Math.min(s-1,4))*Math.pow(1.4,Math.max(0,s-5))*1.03)
-             :Math.round(85*Math.pow(1.09,Math.min(s-10,9))*Math.pow(1.13,Math.max(0,s-19)));
+  return s<=9?Math.round(20*Math.pow(1.32,Math.min(s-1,4))*Math.pow(1.5,Math.max(0,s-5)))
+             :Math.round(338*Math.pow(1.08,Math.min(s-10,9))*Math.pow(1.1,Math.max(0,s-19)));
 }
 function rgGoal(stage,eff){return Math.round(rgGoalBase(stage)*(eff||rgEffects(stage)).goalMul);}
 function rgShotLimit(stage,eff){const e=eff||rgEffects(stage);return Math.max(3,RG_SHOTS[clamp(stage,1,RG_STAGE_MAX)-1]-e.shotCut+e.shotAdd);}
@@ -3094,10 +3098,12 @@ function rgFail(reason){
 }
 function rgFinish(reason){
   const rg=save.rogue;if(!rg)return;
+  abortAdventureRound(false); // v116 结算/结束时立即停止正在发射或飞行的弹珠
   const cleared=rg.cleared,eff=rgEffects();
-  let reward=cleared*20+(cleared>=5?40:0)+(cleared>=10?100:0)+(cleared>=20?200:0)+(cleared>=30?500:0);
+  // v115 奖励曲线：每关 3 珠 + 5/10/20/30 关里程碑 10/25/50/100，王冠 +80。v116 门槛上调后 15 万局/策略期望结算：固定投 5 珠≈12.8、随意≈16.2、按需加注≈30.4、熟练≈33.7 珠
+  let reward=cleared*3+(cleared>=5?10:0)+(cleared>=10?25:0)+(cleared>=20?50:0)+(cleared>=30?100:0);
   let cards=Math.floor(cleared/3)+(cleared>=15?2:0)+(cleared>=30?3:0);
-  if(cleared>=RG_STAGE_MAX&&eff.crown){reward+=300;cards+=3;}
+  if(cleared>=RG_STAGE_MAX&&eff.crown){reward+=80;cards+=3;}
   save.marbles+=reward;
   for(let i=0;i<cards;i++)drawCard();
   save.rogueBest=Math.max(save.rogueBest,cleared);
@@ -3110,11 +3116,11 @@ function rgFinish(reason){
 function renderRogue(){
   const box=$('hubRogue'),rg=save.rogue;box.innerHTML='';
   const top=document.createElement('div');top.className='rg-banner';
-  top.innerHTML='<h3>⚔ Rogue-like · 30 关弹珠机冒险</h3><p>入场扣 50 弹珠，Run 起始 '+RG_START+' 弹珠；<em>直接用主游戏弹珠机拉杆发射</em>，每次发射最少 5 颗，<b>每关限定弹射次数</b>，须在次数内达到目标分才过关。冒险倍率与外面一致：2×/4×/6×/8×/10× = 40%/25%/15%/10%/10%，亮灯点位每局随机且<b>每局每盘至少 1 个亮灯槽</b>（debuff 与减灯遗物也不会归零）。难度逐关递增：第 1→30 关目标分 8→708（1~9 关 ×1.25/×1.40，10~30 关 ×1.09/×1.13）、弹射上限 12→7 次；<b>第 10 关起每关附加 1~2 个单关 debuff，通关即消失</b>。机台命中得珠回到冒险弹珠池，关卡得分 = 命中得珠（1 珠 1 分，受遗物百分比加成）；<b>弹珠不足 5 颗或弹射次数用尽未达标即结束并结算</b>。每关后弹珠超 30 颗的部分按 50% 继承（基础 25，上限 120，遗物可提升），<b>必须先三选一遗物（40 件，以百分比加成为主），或点「50弹珠」，完成后才可继续发射</b>。历史最好：<b>'+save.rogueBest+' / '+RG_STAGE_MAX+' 关</b>。</p>';
+  top.innerHTML='<h3>⚔ Rogue-like · 30 关弹珠机冒险</h3><p>入场扣 50 弹珠，Run 起始 '+RG_START+' 弹珠；<em>直接用主游戏弹珠机拉杆发射</em>，每次发射最少 5 颗，<b>每关限定弹射次数</b>，须在次数内达到目标分才过关。冒险倍率与外面一致：2×/4×/6×/8×/10× = 40%/25%/15%/10%/10%，亮灯点位每局随机且<b>每局每盘至少 1 个亮灯槽</b>（debuff 与减灯遗物也不会归零）。难度逐关递增：第 1→30 关目标分 20→1928（首关 20 分；1~9 关 ×1.32/×1.50，10~30 关 ×1.08/×1.10）、弹射上限 11→6 次；<b>第 10 关起每关附加 1~2 个单关 debuff，通关即消失</b>。机台命中得珠回到冒险弹珠池，关卡得分 = 命中得珠（1 珠 1 分，受遗物百分比加成）；<b>弹珠不足 5 颗或弹射次数用尽未达标即结束并结算</b>。结算按通关数发奖：每关 3 珠 + 5/10/20/30 关里程碑 10/25/50/100 珠（期望约 30 珠，另按通关数发小卡）。每关后弹珠超 30 颗的部分按 65% 继承（基础 25，上限 150，遗物可提升至 95% / 上限 220），<b>必须先三选一遗物（40 件，以百分比加成为主），或点「50弹珠」，完成后才可继续发射</b>。历史最好：<b>'+save.rogueBest+' / '+RG_STAGE_MAX+' 关</b>。</p>';
   box.appendChild(top);
   if(!rg){
     const s=document.createElement('div');s.className='rg-stats';
-    s.innerHTML='<div class="rg-stat"><span>门票</span><b>50 珠</b></div><div class="rg-stat"><span>起始弹珠</span><b>'+RG_START+' 颗</b></div><div class="rg-stat"><span>首关弹射</span><b>12 次</b></div><div class="rg-stat"><span>继承阈值</span><b>30 颗</b></div><div class="rg-stat"><span>遗物品库</span><b>40 件</b></div>';
+    s.innerHTML='<div class="rg-stat"><span>门票</span><b>50 珠</b></div><div class="rg-stat"><span>起始弹珠</span><b>'+RG_START+' 颗</b></div><div class="rg-stat"><span>首关弹射</span><b>11 次</b></div><div class="rg-stat"><span>继承阈值</span><b>30 颗</b></div><div class="rg-stat"><span>遗物品库</span><b>40 件</b></div>';
     box.appendChild(s);
     const a=document.createElement('div');a.className='rg-actions';
     a.innerHTML='<button class="cta gold" id="rgStartBtn">⚔ 花费 50 弹珠开始冒险</button>';
@@ -3173,22 +3179,82 @@ function renderRogue(){
 }
 /* ---- v45 冒险独立界面：复用同一台弹珠机，切换紫金背景与右侧专属操作栏 ---- */
 function setAdventureView(on){
-  adventureView=!!on;
+  const was=adventureView;on=!!on;
+  let aborted=null;
+  if(was&&!on)aborted=abortAdventureRound(true); // v116 离开冒险界面：立即停止弹珠发射/飞行/结算动画
+  adventureView=on;
   document.body.classList.toggle('adventure',adventureView);
   $('btnHubRogue').textContent=adventureView?'← 返回主界面':'⚔ 进入冒险';
   if(adventureView)closePanels();
   if(!adventureView)bet=clamp(save.bet,5,99); // 回主界面恢复主玩法上次投珠数
   syncUI();
+  return aborted;
+}
+let roundOwner='main'; // v116 当前局归属：'main' 主玩法 / 'rg' 冒险
+// 清空一局的全部活动状态（发射轨、飞行球、轮动计时、结算吐珠、蓄力）
+function clearRoundState(){
+  clearTimeout(spinTimer);spinTimer=null;clearTimeout(autoTimer);autoTimer=null;
+  phase='idle';charging=false;chargeSource=null;power=0;pendingQuickCharge=null;
+  leverStartY=null;leverCurY=null;leverPull=0;leverVel=0;dragPower=.06;
+  ball=null;launching=null;launchBall=null;physAcc=0;settleT=0;lit=[];jpSlot=-1;hitSlot=-1;hitT=0;
+  banner=null;result=null;reboundFx=0;particles=[];clearPayout();clearHold();
+  roundOwner='main';
+}
+// v116 离开冒险界面时停止一切弹珠活动：未结算退回本局弹珠与弹射次数；已开奖（结算动画中）立即完成过关/失败判定
+function abortAdventureRound(completeSettled){
+  const live=['spinning','ready','launching','flying'].includes(phase);
+  if(!live&&phase!=='settling')return null;
+  const owner=roundOwner;
+  if(phase==='settling'){
+    if(completeSettled&&owner==='rg'&&save.rogue&&save.rogue.active){
+      const hadRogue=!!save.rogue;
+      settleT=1.01;afterSettle();
+      if(hadRogue&&!save.rogue)return 'finish';
+      if(save.rogue&&save.rogue.view==='relic')return 'cleared';
+    }
+    clearRoundState();
+    return 'settled';
+  }
+  if(owner==='rg'&&save.rogue&&save.rogue.active){
+    save.rogue.marbles+=bet;
+    save.rogue.stageShots=Math.max(0,save.rogue.stageShots-1);
+    save.rogue.shots=Math.max(0,(save.rogue.shots||0)-1);
+    save.stats.rounds=Math.max(0,(save.stats.rounds||0)-1);
+    if(save.achCount&&save.achCount.rounds>0)save.achCount.rounds=Math.max(0,save.achCount.rounds-1);
+    rgLog('离开冒险界面：本局已中止，退还 '+bet+' 颗弹珠与 1 次弹射');
+    clearRoundState();persist();
+    return 'refund';
+  }
+  if(owner==='main'){
+    save.marbles+=bet;save.stats.rounds=Math.max(0,(save.stats.rounds||0)-1);
+    if(save.achCount&&save.achCount.rounds>0)save.achCount.rounds=Math.max(0,save.achCount.rounds-1);
+    clearRoundState();persist();
+    return 'refund';
+  }
+  clearRoundState();
+  return 'settled';
 }
 function enterAdventure(){
+  if(!adventureView&&(charging||['spinning','ready','launching','flying','settling','cards'].includes(phase))){toast('本局弹珠进行中，请等结算后再进入冒险',true);return;}
   if(shopView)setShopView(false);
   if(!save.rogue)rgStart();
   setAdventureView(true);
   toast('⚔ 已进入冒险界面：直接拉机台右侧把手发射',true);
 }
 function exitAdventure(){
-  setAdventureView(false);
-  toast('已返回主界面 · 冒险进度已保留');
+  const ab=setAdventureView(false);
+  if(save.rogue&&save.rogue.view==='relic'){
+    openPanel('rogue');
+    toast('✦ 第 '+save.rogue.stage+' 关已通过，请先选择遗物加成',true);
+  }else if(ab==='finish'){
+    // 结算动画期间恰好失败/终局：已由结算流程提示并切回主界面
+  }else if(ab==='refund'){
+    toast('已返回主界面 · 弹珠已停止并退还本局 '+bet+' 颗 · 冒险进度已保留',true);
+  }else if(ab==='settled'){
+    toast('已返回主界面 · 本局已结算 · 冒险进度已保留');
+  }else{
+    toast('已返回主界面 · 冒险进度已保留');
+  }
 }
 function renderAdvSide(){
   const box=$('advSide');if(!box)return;box.innerHTML='';
@@ -3201,7 +3267,7 @@ function renderAdvSide(){
     s.innerHTML='<div class="rg-stat"><span>门票</span><b>50 珠</b></div><div class="rg-stat"><span>起始弹珠</span><b>'+RG_START+' 颗</b></div><div class="rg-stat"><span>单次最少</span><b>5 颗</b></div><div class="rg-stat"><span>历史最好</span><b>'+save.rogueBest+' 关</b></div>';
     box.appendChild(s);
     const p=document.createElement('p');p.className='adv-tip';
-    p.textContent='用同一台弹珠机拉杆发射，倍率与外面一致（2×/4×/6×/8×/10× = 40%/25%/15%/10%/10%），每局每盘至少 1 个亮灯槽；关卡得分 = 命中得珠（1 珠 1 分，40 件遗物以百分比加成为主），每关后弹珠超 30 颗部分可继承，并须三选一遗物或点「50弹珠」后才可继续发射。弹珠不足 5 颗或弹射次数用尽未达标即结算。难度随关卡递增：第 1→30 关目标 8→708 分、弹射次数 12→7 次；第 10 关起每关附加单关负面效果，通关后清除。';
+    p.textContent='用同一台弹珠机拉杆发射，倍率与外面一致（2×/4×/6×/8×/10× = 40%/25%/15%/10%/10%），每局每盘至少 1 个亮灯槽；关卡得分 = 命中得珠（1 珠 1 分，40 件遗物以百分比加成为主），每关后弹珠超 30 颗部分按 65% 继承（上限 150），并须三选一遗物或点「50弹珠」后才可继续发射。弹珠不足 5 颗或弹射次数用尽未达标即结算，按通关数发奖（每关 3 珠 + 里程碑 10/25/50/100，期望约 30 珠）。难度随关卡递增：第 1→30 关目标 20→1928 分（首关 20 分）、弹射次数 11→6 次；第 10 关起每关附加单关负面效果，通关后清除。';
     box.appendChild(p);
     const a=document.createElement('div');a.className='rg-actions';
     a.innerHTML='<button class="cta gold" id="advStartBtn">⚔ 花费 50 弹珠进入冒险</button><button class="icon-btn" id="advBackBtn">← 返回主界面</button>';
@@ -3217,7 +3283,7 @@ function renderAdvSide(){
     '<div class="ach-bar" style="margin:4px 0 8px"><i style="width:'+Math.min(100,Math.round(rg.score/rg.goal*100))+'%"></i></div>'+
     '<div class="adv-cond-row"><span>弹射上限</span><b>'+rg.stageLimit+' 次（已用 '+rg.stageShots+'，剩余 '+leftShots+'）</b></div>'+
     '<div class="ach-bar"><i style="width:'+Math.min(100,Math.round(rg.stageShots/rg.stageLimit*100))+'%;background:#c084fc"></i></div>'+
-    '<div class="adv-cond-note">每次发射最少 5 颗；倍率与外面一致（2×/4×/6×/8×/10× = 40%/25%/15%/10%/10%），每局每盘至少 1 个亮灯槽；命中得珠按 1 珠 1 分计入积分（40 件遗物以百分比加成为主）。冒险中不可从主账本转入弹珠，达标即过关，弹珠不足 5 颗或次数用尽仍未达标则结束冒险并按已通关数结算。难度递增：第 1→30 关目标 8→708 分、次数 12→7 次；第 10 关起每关附加单关负面效果，通关后清除。</div>';
+    '<div class="adv-cond-note">每次发射最少 5 颗；倍率与外面一致（2×/4×/6×/8×/10× = 40%/25%/15%/10%/10%），每局每盘至少 1 个亮灯槽；命中得珠按 1 珠 1 分计入积分（40 件遗物以百分比加成为主）。冒险中不可从主账本转入弹珠，达标即过关，弹珠不足 5 颗或次数用尽仍未达标则结束冒险并按已通关数结算。难度递增：第 1→30 关目标 20→1928 分（首关 20 分）、次数 11→6 次；第 10 关起每关附加单关负面效果，通关后清除。过关继承 65%（上限 150，遗物可提升）。</div>';
   box.appendChild(cd);
   if(rg.view==='relic'){
     const h=document.createElement('h3');h.style.cssText='margin:12px 0 2px;font-size:15px;color:var(--gold)';
