@@ -805,7 +805,7 @@ body.adventure .stage{grid-template-columns:minmax(0,1.1fr) minmax(310px,.9fr)}
 <!-- Rogue-like 冒险 -->
 <div class="overlay" id="rogueModal">
   <div class="modal" style="max-width:820px">
-    <div class="row-between"><div><h2>⚔ Rogue-like 冒险</h2><p class="sub">30 关冒险 · 每关先选加成或跳过领 50 珠 · 第10关起单关 debuff · 按通关数发奖（每关 3 珠 + 里程碑 10/25/50/100，期望约 30 珠）</p></div>
+    <div class="row-between"><div><h2>⚔ Rogue-like 冒险</h2><p class="sub">30 关冒险 · 每关先选加成或跳过领 50 珠 · 第10关起单关 debuff · 按通关数发奖（每关 3 珠 + 里程碑 10/25/50/100，期望约 30–40 珠）</p></div>
       <button class="icon-btn" data-close="rogueModal">关闭</button></div>
     <div id="hubRogue"></div>
     <div class="btn-row"><button class="cta" data-close="rogueModal">返回机台</button></div>
@@ -861,13 +861,26 @@ const nowMs=()=>((window.performance&&typeof performance.now==='function')?perfo
 const W=600,H=1040,WALL_L=18,WALL_R=600,PLAY_TOP=202,CR_WALL=72,CR=60,CORNER_CY=274;
 const SLOT_TOP=798,SLOT_BOT=884,SLOT_N=12,SLOT_X0=21,SLOT_W=46; // v107 槽底上移 8px，与 PAYOUT_TOP=892 控制台之间留一条缝隙
 const PAYOUT_TOP=892,MOUTH_X=153,MOUTH_Y=910; // v114 出珠口（梯形口 x109~197 / y898~930）内逐颗弹出后落入接珠篮，中心与篮 x=153 对齐
-const pegRows=8,pegDx=58,pegDy=55,pegY0=352.5,pegR=6.44,ballR=15.1; // v108 纵向间距略小 58→55，顶行 352.5、末行仍为 737.5；球半径 15.1 不变
-const PEG_ROWS=[[9,62],[8,91],[9,62],[8,91],[9,62],[8,91],[9,62],[8,91]]; // v104 两端各收一列（仍左右对称 9/8 交错、间距 58/中心 294），打开 1/12 号坑通道
+const pegRows=8,pegDx=60.5,pegDy=55,pegY0=352.5,pegR=6.44,ballR=15.1; // v122 横向 60.5、中心 x=297、纵向 55、顶行 352.5、末行 737.5、球半径 15.1 不变（隔行同构：0/2/4/6 行 9 根、1/3/5/7 行 8 根）
+// v122 钉阵恢复规整隔行同构（钉柱半径 6.44、球半径 15.1、球径 30.2；去掉 v121 的贴壁钉 x=24.44/569.56，小柱不再贴壁/与隔条重合）：
+//   0/2/4/6 行 9 根：x=55~539（横向 60.5、中心 x=297），两侧空隙 30.56（略大于球径，球贴壁会被 0.20 侧壁内导推回撞钉，且不形成楔形卡位）
+//   1/3/5/7 行 8 根：x=85.25~508.75，与相邻 9 根行错开半格 30.25，四行完全一致（含最底行）；所有钉柱距侧壁 ≥30.56，无贴壁钉
+//   两侧空隙 30.56（9 根行）/ 60.81（8 根行）；底行 8 根开口 60.81 供球落入 1/2/11/12 号坑（保持 1/12 号坑可达与落点分布形状）
+const PEG_ROWS=[
+  [55,115.5,176,236.5,297,357.5,418,478.5,539],
+  [85.25,145.75,206.25,266.75,327.25,387.75,448.25,508.75],
+  [55,115.5,176,236.5,297,357.5,418,478.5,539],
+  [85.25,145.75,206.25,266.75,327.25,387.75,448.25,508.75],
+  [55,115.5,176,236.5,297,357.5,418,478.5,539],
+  [85.25,145.75,206.25,266.75,327.25,387.75,448.25,508.75],
+  [55,115.5,176,236.5,297,357.5,418,478.5,539],
+  [85.25,145.75,206.25,266.75,327.25,387.75,448.25,508.75]
+];
 const LAUNCH_MIN=0.35; // 发射门槛：力度≈35% 即可冲出圆角，低于此值滑回发射位
 const PEGS=[],PEG_BY_ROW=[];
 for(let row=0;row<pegRows;row++){
-  const [count,startX]=PEG_ROWS[row],y=pegY0+row*pegDy,arr=[];
-  for(let i=0;i<count;i++){const p={x:startX+i*pegDx,y,r:pegR,glow:0};PEGS.push(p);arr.push(p);}
+  const y=pegY0+row*pegDy,arr=[];
+  for(const x of PEG_ROWS[row]){const p={x,y,r:pegR,glow:0};PEGS.push(p);arr.push(p);}
   PEG_BY_ROW.push(arr);
 }
 const DIVS=[];for(let i=1;i<SLOT_N;i++)DIVS.push(SLOT_X0+i*SLOT_W);
@@ -1372,7 +1385,7 @@ window.addEventListener('keydown',unlockBgm,{passive:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&save.bgm&&bgmTimer)bgmNext=0;});
 
 /* ---------- 物理 ---------- */
-const PHYS_SLOW=.56; // v118 弹珠整体速度再降 20%：v111 的 0.70 × 0.8 = 0.56（相对原速 0.56、全程耗时 ×1.786）；只放慢物理时钟，力学方程、EXIT_V、几何与 slotProb 完全不变，逐球落点不变
+const PHYS_SLOW=.5096; // v124 弹珠整体速度再快 30%：v123 的 0.392 × 1.3 = 0.5096（相对原速 0.5096、全程耗时 ×1.962、为 v123 的 1/1.3 倍）；只改物理时钟，力学方程、EXIT_V、几何与 slotProb 完全不变，逐球落点不变
 function stepBall(b,dt,sound=true){
   b.age=(b.age||0)+dt;
   b.hits=(b.hits||0);
@@ -1511,8 +1524,8 @@ function makeBall(power){
     vx:t.tx*V,vy:t.ty*V,r:ballR,flash:0,trail:[],age:0,hits:0,stall:0,
     glide:false,gStop:0,bounces:0,hitLeft:false,power,arc:true};
 }
-/* 12 槽落点概率参考表：v117 球半径 15.1 / 钉柱半径 6.44（9/8 交错横向 58、纵向 55、顶行 y=352.5、末行 737.5、中心 x=294）/ 全墙面弹性反弹 WALL_E=0.86、圆角反射 CR_E=0.84、碰钉速率保留 PEG_DAMP=0.985、滑动摩擦 SLIDE_FRIC=30、弹射区 3800·0.60、钉阵区上行 6000·0.54 / 下行 5200·0.40 / 14 档出膛速度 325~2700 + 14 档力度 × 12000 球共 16.8 万球全量弹射模拟标定（亮灯点位为每局随机，不受此表约束） */
-const slotProb=[0.08541,0.07674,0.07385,0.07619,0.07712,0.08661,0.09123,0.08104,0.08239,0.07168,0.07791,0.11983];
+/* 12 槽落点概率参考表：v122 球半径 15.1 / 钉柱半径 6.44（横向 60.5、纵向 55、顶行 y=352.5、末行 737.5、中心 x=297、共 68 根：0/2/4/6 行各 9 根 x=55~539、1/3/5/7 行各 8 根 x=85.25~508.75，隔行同构、无贴壁钉；两侧空隙 30.56/60.81）/ 全墙面弹性反弹 WALL_E=0.86、圆角反射 CR_E=0.84、碰钉速率保留 PEG_DAMP=0.985、滑动摩擦 SLIDE_FRIC=30、弹射区 3800·0.60、钉阵区上行 6000·0.54 / 下行 5200·0.40 / 14 档出膛速度 295~2895 + 14 档力度 × 12000 球共 16.8 万球全量弹射模拟标定（亮灯点位为每局随机，不受此表约束） */
+const slotProb=[0.09313,0.06292,0.0747,0.0776,0.08025,0.08963,0.09155,0.0853,0.08346,0.08518,0.06997,0.10631];
 for(const p of PEGS)p.glow=0;
 const MULTIPLIERS=[2,4,6,8,10];
 const MULT_W=[.40,.25,.15,.10,.10];
@@ -1553,7 +1566,7 @@ let phase='idle',bet=5,mult=2,lit=[],ball=null,jpSlot=-1,roundBonus=bonusInfo();
 let charging=false,chargeStart=0,power=0,lastTs=0,settleT=0,result=null,autoTimer=null,pendingQuickCharge=null;
 let leverStartY=null,leverCurY=null,leverScale=1,dragPower=0,leverVel=0;
 let particles=[],shake=0,banner=null,machineT=0,leverPull=0,lastResult=null,hitSlot=-1,hitT=0;
-let payout={active:false,balls:[],emitted:0,vc:0,step:0,timer:0,from:0,to:0};
+let payout={active:false,balls:[],emitted:0,vc:0,step:0,timer:0,from:0,to:0,owner:'main'};
 const bowlY=x=>1012-0.0012*(x-153)*(x-153);
 // v83 吐珠落筐慢放：低重力 + 阻尼 + 低反弹，落筐轻响独立于出珠口提示音
 const PAYOUT_G=280,PAYOUT_DAMP=1.15,PAYOUT_BOUNCE=.18,PAYOUT_VY_MAX=185;
@@ -1590,7 +1603,7 @@ const railAt=s=>{
 // v87 滑行势能 D(p)=360·((p-35%)/45%)^1.0+20 线性渐进：35%~80% 平均洞位从约 12 号单调左移至 1~2 号，单坑峰值 ≤35%
 // 左壁弹性 0.35 起、88% 以上升至 0.95：85%+ 撞壁强回弹在导轨往返后分散落右侧
 // 导轨速度耗尽且贴近左壁时由末端导向给向右初速 RELEASE_KICK_L，避免贴壁直落第 1 槽
-// v109 HUD 紧凑三行（距下张卡浅蓝进度条、200 珠/张）与机台顶边沿用 v106 位置不动（PLAY_TOP 202/CORNER_CY 274）；钉阵横向 58、纵向 55、顶行 352.5、末行 737.5；槽 798~884 与控制台 892 留 8px 缝隙；发射槽底 884，消除槽底与出珠区空白；8 行左右对称 9/8 交错正圆钉柱（半径 6.44、间距 58/52.5、中心 x=294、两端 x=62/526），打开两端通道；按行力度 200%→75%，法向弹性 min(0.50*rowK,0.96)；碰撞仅改方向并耗散，v117 碰撞减速再加大：圆角反射 CR_E=0.84、墙面 WALL_E=0.86、碰钉速率保留 PEG_DAMP=0.985、侧壁内导 0.20；v113 滑动摩擦：飞行/滚动沿速度反向恒定减速度 SLIDE_FRIC=30px/s²；发射槽 RAIL_G=3400/RAIL_F=480（上行减速 3880、回落 3400），14 档出膛速度 325~2700（速度零突变）；弹射区（y<pegY0-50）重力 3800/阻尼 0.60 长滞空慢速远抛，钉阵区上行 6000/0.54、下行 5200/0.40（上/下行速度变化加大），区域边界与顶点均平滑过渡，内壁反弹 WALL_E=0.86
+// v109 HUD 紧凑三行（距下张卡浅蓝进度条、200 珠/张）与机台顶边沿用 v106 位置不动（PLAY_TOP 202/CORNER_CY 274）；钉阵横向 60.5、纵向 55、顶行 352.5、末行 737.5；槽 798~884 与控制台 892 留 8px 缝隙；发射槽底 884，消除槽底与出珠区空白；8 行左右对称正圆钉柱共 68 根（半径 6.44、横向 60.5/纵向 55、中心 x=297：0/2/4/6 行各 9 根 x=55~539、1/3/5/7 行各 8 根 x=85.25~508.75，v122 隔行同构、去掉贴壁钉），两侧空隙 30.56（9 根行）/ 60.81（8 根行）；按行力度 200%→75%，法向弹性 min(0.50*rowK,0.96)；碰撞仅改方向并耗散，v117 碰撞减速再加大：圆角反射 CR_E=0.84、墙面 WALL_E=0.86、碰钉速率保留 PEG_DAMP=0.985、侧壁内导 0.20；v113 滑动摩擦：飞行/滚动沿速度反向恒定减速度 SLIDE_FRIC=30px/s²；发射槽 RAIL_G=3400/RAIL_F=480（上行减速 3880、回落 3400），14 档出膛速度 295~2895（速度零突变）；弹射区（y<pegY0-50）重力 3800/阻尼 0.60 长滞空慢速远抛，钉阵区上行 6000/0.54、下行 5200/0.40（上/下行速度变化加大），区域边界与顶点均平滑过渡，内壁反弹 WALL_E=0.86
 const RAIL_G=3400,RAIL_F=480,GLIDE_A=1200,GLIDE_ALPHA=0.06,GLIDE_D0=0,GLIDE_D1=400,GLIDE_JIT=140; // v104 上行减速 3300→3880、回落加速 2900→3400
 const GLIDE_DMIN=20,GLIDE_PMAX=0.80,GLIDE_GAMMA=1.0,GLIDE_DMAX=360,GLIDE_LEFT=WALL_L+ballR;
 const GLIDE_E_LO=0.35,GLIDE_E_HI=0.95,GLIDE_E_JIT=0.12,GLIDE_RIGHT_E=0.55,GLIDE_RIGHT_E_JIT=0.16;
@@ -1606,22 +1619,25 @@ const RAIL_E=2*(RAIL_G*(LAUNCH.y0-railAt(RAIL.len).y)+RAIL_F*RAIL.len);
 const exitU=p=>clamp((p-LAUNCH_MIN)/(1-LAUNCH_MIN),0,1);
 const glideDist=p=>GLIDE_DMAX*Math.pow(clamp((p-LAUNCH_MIN)/(GLIDE_PMAX-LAUNCH_MIN),0,2),GLIDE_GAMMA)+GLIDE_DMIN;
 const glideV0=u=>Math.sqrt(2*GLIDE_A*glideDist(LAUNCH_MIN+u*(1-LAUNCH_MIN))+(GLIDE_A*GLIDE_ALPHA)**2);
-const EXIT_V=[650,350,400,825,1525,575,1075,775,500,975,1875,2200,2500,2700]; // v117 配合上/下行差加大与碰撞/碰墙减速重标定：35%-80% 均值 9.13→3.84 渐进、80% 1 号坑最高（24.5%）；85%-100% 均值 6.29→7.95 右飘、最高坑 1→1→12→12→12，100% 首次撞左壁水平速度 1973
+const EXIT_V=[420,405,580,300,295,1065,730,1920,1735,965,1850,2070,2140,2895]; // v122 配合 9/8 隔行同构钉阵（无贴壁钉）重标定：35%-80% 均值 9.11→4.46 渐进、80% 1 号坑最高（20.8%）、35%-80% 合计 range 3.00；85%-100% 均值 5.71→7.78 右飘、最高坑 1→1→12→12→12，100% 首次撞左壁水平速度 2124
 const railExitV=p=>{const u=clamp((p-LAUNCH_MIN)/(1-LAUNCH_MIN),0,1),k=u*13,i=Math.min(12,Math.floor(k));return EXIT_V[i]+(EXIT_V[i+1]-EXIT_V[i])*(k-i);};
 const railV0Sq=p=>p<LAUNCH_MIN?RAIL_E*(p/LAUNCH_MIN)*(p/LAUNCH_MIN):RAIL_E+railExitV(p)**2;
 const railH=s=>LAUNCH.y0-railAt(s).y;
 let launching=null,launchBall=null,rgShotPower=0,reboundFx=0,physAcc=0;
+const payoutOwner=()=>adventureView&&save.rogue&&(save.rogue.active===true||save.rogue.view==='relic')?'rg':'main';
 function startPayout(win,from){
-  const vc=Math.min(win,42),base=from==null?save.marbles:from;
-  payout={active:win>0,balls:[],emitted:0,vc,step:win/vc,timer:.12,from:base,to:base+win};
+  const vc=Math.min(win,42),base=from==null?save.marbles-win:from; // v120 默认从「中奖前余额」起算：win 已入账，不再重复计入显示值
+  payout={active:win>0,balls:[],emitted:0,vc,step:win/vc,timer:.12,from:base,to:base+win,owner:payoutOwner()};
   if(win>0){$('resMarbles').textContent=payout.from;$('ledMarbles').textContent=payout.from;}
 }
-function clearPayout(){payout={active:false,balls:[],emitted:0,vc:0,step:0,timer:0,from:save.marbles,to:save.marbles};}
+function clearPayout(){payout={active:false,balls:[],emitted:0,vc:0,step:0,timer:0,from:save.marbles,to:save.marbles,owner:'main'};}
 const canvas=$('game');
 let ctx=null;try{ctx=canvas.getContext('2d');}catch(e){}
+let perfLvl=0; // v124 帧率守护：0 正常 / 1 轻降级（dpr≤1.25、去拖尾/粒子/光晕）/ 2 重降级（dpr≤1.0）
+function dprCap(){return perfLvl>=2?1:perfLvl>=1?1.25:2;}
 function resize(){
   if(!ctx)return;
-  const dpr=Math.min(window.devicePixelRatio||1,2),r=canvas.getBoundingClientRect();
+  const dpr=Math.min(window.devicePixelRatio||1,dprCap()),r=canvas.getBoundingClientRect();
   const w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
   ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
@@ -1943,7 +1959,9 @@ let adventureView=false;
 function syncUI(){
   const rgRelic=adventureView&&save.rogue&&save.rogue.view==='relic'?save.rogue:null;
   const rg=rgActive()||rgRelic,pool=rg?rg.marbles:save.marbles;
-  $('resMarbles').textContent=pool;
+  // v120 吐珠动画中显示值按动画进度取值（恒 ≤ 真实余额），且仅当动画归属当前弹珠池，避免显示虚高后再掉回
+  const shown=(payout.active&&payout.owner===(rg?'rg':'main'))?Math.min(payout.to,Math.round(payout.from+payout.emitted*payout.step)):pool;
+  $('resMarbles').textContent=shown;
   $('resMarblesLabel').textContent=rg&&adventureView?'冒险弹珠':'弹珠';
   $('boardBet').textContent=bet;
   $('mbtnSub').disabled=bet<=5;
@@ -1964,13 +1982,13 @@ function syncUI(){
     // 冒险独立界面：机台顶部只显示冒险数据，不再显示主游戏弹珠/积分
     $('ledBestLabel').textContent='当前关卡';$('ledBest').textContent=rg.stage+' / '+RG_STAGE_MAX;
     $('ledTotalLabel').textContent='剩余弹射';$('ledTotal').textContent=Math.max(0,rg.stageLimit-rg.stageShots)+' / '+rg.stageLimit;
-    $('ledMarblesLabel').textContent='冒险弹珠';$('ledMarbles').textContent=pool;
+    $('ledMarblesLabel').textContent='冒险弹珠';$('ledMarbles').textContent=shown;
     $('ledScoreLabel').textContent='本关积分';$('ledScore').textContent=rg.score+' / '+rg.goal;
     $('brandSub').textContent='⚔ 第 '+rg.stage+'/'+RG_STAGE_MAX+' 关 · 已通关 '+rg.cleared+' 关 · 遗物 '+rg.relics.length+' 件';
   }else{
     $('ledBestLabel').textContent='最高分';$('ledBest').textContent=save.best;
     $('ledTotalLabel').textContent='总弹子';$('ledTotal').textContent=save.totalMarbles;
-    $('ledMarblesLabel').textContent='我的弹子';$('ledMarbles').textContent=pool;
+    $('ledMarblesLabel').textContent='我的弹子';$('ledMarbles').textContent=shown;
     $('ledScoreLabel').textContent='我的积分';$('ledScore').textContent=save.score;
     if(!adventureView){
       const tt=curEquip('title');
@@ -2194,7 +2212,7 @@ function settle(slot){
   }
   toast(hit?((jp?'💚 JP 绿灯 ×2！':'')+(mult>=10?'🎉 '+mult+'× 大奖！':'')+mult+'× 命中！+'+win+' 珠'+(gainedCards.length?' ＋'+gainedCards.length+'张小卡':'')):'未中奖 · 再来一局',hit);
   persist();
-  if(hit){startPayout(win);syncUI();$('resMarbles').textContent=payout.from;$('ledMarbles').textContent=payout.from;}
+  if(hit){startPayout(win,save.marbles-win);syncUI();$('resMarbles').textContent=payout.from;$('ledMarbles').textContent=payout.from;}
   else syncUI();
 }
 const autoPlayOn=()=>false; // v78 右侧「自动开下一局」已移除
@@ -2331,22 +2349,147 @@ function trySynth(c){
   persist();checkMilestones();persist();syncUI();cardSound();toast('✦ 合成成功：'+c.n,true);showAlbum();
 }
 
-/* 立体银钉贴图（只渲染一次，避免每帧给 126 颗钉各建渐变） */
-const PEG_SPR=48,PEG_SPR_K=1.7;let pegSprite=null;
+/* v124 预渲染贴图库（钉柱 / 碰撞光晕 / 灯具 / 弹珠）与静态图元缓存（背景层、前景层）：
+   逐帧不再新建径向渐变、不再使用 shadowBlur，全部改为 drawImage —— 每帧 canvas 渐变对象 84→0、路径圆弧 315→约 6 */
+const PEG_SPR=96,PEG_SPR_K=4;let pegSprite=null; // 96px 贴图覆盖 24 逻辑像素（中心钉半径 6.44＋偏移投影）
 function getPegSprite(){
   if(pegSprite)return pegSprite;
   const c=document.createElement('canvas');c.width=c.height=PEG_SPR;
   const x=c.getContext('2d');x.translate(PEG_SPR/2,PEG_SPR/2);x.scale(PEG_SPR_K,PEG_SPR_K);
-  // 落影
-  x.fillStyle='rgba(6,4,32,.48)';x.beginPath();x.ellipse(1.6,2.2,5.2,4,0,0,Math.PI*2);x.fill();
-  // 银珠钉身
-  const g=x.createRadialGradient(-1.5,-1.8,.3,0,0,5);
-  g.addColorStop(0,'#ffffff');g.addColorStop(.45,'#e6eef6');g.addColorStop(.82,'#9aabbd');g.addColorStop(1,'#3c4a60');
-  x.fillStyle=g;x.beginPath();x.arc(0,0,4.8,0,Math.PI*2);x.fill();
-  x.strokeStyle='rgba(16,12,56,.55)';x.lineWidth=1.1;x.beginPath();x.arc(0,.6,5.1,0,Math.PI*2);x.stroke();
-  // 左上月牙高光
-  x.strokeStyle='rgba(255,255,255,.92)';x.lineWidth=1.5;x.beginPath();x.arc(0,0,3.5,-2.7,-1.1);x.stroke();
+  const r=6.44;
+  x.fillStyle='rgba(0,0,0,.45)';x.beginPath();x.arc(1,2,r,0,Math.PI*2);x.fill();
+  const pg=x.createRadialGradient(-r*.35,-r*.35,r*.1,0,0,r);
+  pg.addColorStop(0,'#ffffff');pg.addColorStop(.45,'#d6e0ea');pg.addColorStop(.82,'#9fb4c8');pg.addColorStop(1,'#5f748c');
+  x.fillStyle=pg;x.beginPath();x.arc(0,0,r,0,Math.PI*2);x.fill();
+  x.strokeStyle='rgba(16,12,56,.55)';x.lineWidth=1.1;x.beginPath();x.arc(0,0,r,0,Math.PI*2);x.stroke();
+  x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.arc(-r*.3,-r*.32,r*.2,0,Math.PI*2);x.fill();
   return pegSprite=c;
+}
+const glowCache={};
+function getGlowSprite(kind){
+  let s=glowCache[kind];if(s)return s;
+  const sz=128,c=document.createElement('canvas');c.width=c.height=sz;const x=c.getContext('2d');
+  const g=x.createRadialGradient(sz/2,sz/2,1,sz/2,sz/2,sz/2);
+  if(kind==='peg'){g.addColorStop(0,'rgba(255,247,220,.85)');g.addColorStop(.45,'rgba(245,196,81,.42)');g.addColorStop(1,'rgba(245,196,81,0)');}
+  else if(kind==='slotRed'){g.addColorStop(0,'rgba(239,83,80,.6)');g.addColorStop(.55,'rgba(239,83,80,.3)');g.addColorStop(1,'rgba(239,83,80,0)');}
+  else{g.addColorStop(0,'rgba(52,211,153,.6)');g.addColorStop(.55,'rgba(52,211,153,.3)');g.addColorStop(1,'rgba(52,211,153,0)');}
+  x.fillStyle=g;x.fillRect(0,0,sz,sz);
+  return glowCache[kind]=c;
+}
+const LAMP_R=14,LAMP_HALF=20,lampCache={}; // 灯具贴图覆盖 40 逻辑像素见方（灯半径 14＋外描边留白）
+function getLampSprite(kind){
+  let s=lampCache[kind];if(s)return s;
+  const px=Math.ceil(LAMP_HALF*2*4),c=document.createElement('canvas');c.width=c.height=px;
+  const x=c.getContext('2d');const k=px/(LAMP_HALF*2);x.translate(px/2,px/2);x.scale(k,k);
+  const dg=x.createRadialGradient(-4,-4,1,0,0,LAMP_R);
+  if(kind==='on'){dg.addColorStop(0,'#fff0f0');dg.addColorStop(.35,'#ef5350');dg.addColorStop(1,'#8f1e1e');}
+  else if(kind==='jp'){dg.addColorStop(0,'#eafff5');dg.addColorStop(.35,'#34d399');dg.addColorStop(1,'#0e6b4c');}
+  else{dg.addColorStop(0,'#3b4654');dg.addColorStop(.6,'#232c38');dg.addColorStop(1,'#161e2a');}
+  x.fillStyle=dg;x.beginPath();x.arc(0,0,LAMP_R,0,Math.PI*2);x.fill();
+  if(kind==='off'){x.strokeStyle='#3a5575';x.lineWidth=1;x.stroke();}
+  else{
+    x.strokeStyle=kind==='jp'?'#bff5df':'#ffd4cf';x.lineWidth=1.6;x.stroke();
+    x.fillStyle='#fff';x.beginPath();x.arc(0,0,4.5,0,Math.PI*2);x.fill();
+  }
+  return lampCache[kind]=c;
+}
+const ballCache={};
+function getBallSprite(kind,r){
+  const key=kind+'|'+r;
+  let s=ballCache[key];if(s)return s;
+  const half=r+2,px=Math.ceil(half*2*4),c=document.createElement('canvas');c.width=c.height=px;
+  const x=c.getContext('2d');const k=px/(half*2);x.translate(px/2,px/2);x.scale(k,k);
+  const g=x.createRadialGradient(-r*.32,-r*.32,.6,0,0,r);
+  if(kind==='payout'){g.addColorStop(0,'#fff');g.addColorStop(.42,'#dfe9f2');g.addColorStop(.85,'#9aa9b8');g.addColorStop(1,'#5c6b7a');}
+  else{const BP=BALL_PAL[kind]||BALL_PAL.silver;g.addColorStop(0,BP[0]);g.addColorStop(.42,BP[1]);g.addColorStop(.82,BP[2]);g.addColorStop(1,BP[3]);}
+  x.fillStyle=g;x.beginPath();x.arc(0,0,r,0,Math.PI*2);x.fill();
+  x.strokeStyle=kind==='payout'?'rgba(255,255,255,.55)':'rgba(30,22,68,.55)';x.lineWidth=kind==='payout'?.8:1;x.stroke();
+  x.fillStyle='rgba(255,255,255,.95)';x.beginPath();x.arc(-r*.31,-r*.31,r*.26,0,Math.PI*2);x.fill();
+  return ballCache[key]={c,half};
+}
+function drawBall(kind,x,y,r){const s=getBallSprite(kind,r);ctx.drawImage(s.c,x-s.half,y-s.half,s.half*2,s.half*2);}
+/* 静态图元缓存：key 含冒险/主题/画布像素尺寸，主题切换或 dpr 变化自动重建 */
+let artBg=null,artFg=null,artKey='';
+function ensureArt(TP){
+  const key=(adventureView?'adv':'main')+'|'+(curEquip('theme')||'night')+'|'+canvas.width+'x'+canvas.height;
+  if(artKey===key&&artBg&&artFg)return;
+  const mk=()=>{const c=document.createElement('canvas');c.width=canvas.width;c.height=canvas.height;const x=c.getContext('2d');x.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);return {c,x};};
+  const prev=ctx;
+  try{
+    // ---- 背景层：盘面渐变 + 中心冷光 + 浅盘椭圆 + 水印 + 圆角玻璃边框 + 发射通道隔条 ----
+    const A=mk();ctx=A.x;
+    const bg=ctx.createLinearGradient(0,0,0,PAYOUT_TOP);
+    bg.addColorStop(0,TP.bg[0]);bg.addColorStop(.45,TP.bg[1]);bg.addColorStop(1,TP.bg[2]);
+    ctx.fillStyle=bg;ctx.fillRect(0,0,W,PAYOUT_TOP);
+    const cg0=ctx.createRadialGradient(275,440,20,275,440,360);
+    cg0.addColorStop(0,TP.cg);cg0.addColorStop(1,TP.cg0);
+    ctx.fillStyle=cg0;ctx.fillRect(0,190,W,PAYOUT_TOP-190);
+    if(!adventureView){
+      const eg=ctx.createRadialGradient(300,500,30,300,500,235);
+      eg.addColorStop(0,TP.eg);eg.addColorStop(1,TP.eg0);
+      ctx.fillStyle=eg;ctx.beginPath();ctx.ellipse(300,500,225,180,0,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle=TP.egl;ctx.lineWidth=1;
+      ctx.beginPath();ctx.ellipse(300,500,225,180,0,0,Math.PI*2);ctx.stroke();
+    }
+    ctx.textAlign='center';ctx.font='800 76px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillStyle=adventureView?THEME_PAL.violet.wm:TP.wm;
+    ctx.fillText(adventureView?'星珠冒险':'弹珠冲啊',275,500);
+    ctx.lineCap='round';
+    const boardOutline=()=>{
+      ctx.beginPath();
+      ctx.moveTo(WALL_L,PAYOUT_TOP);ctx.lineTo(WALL_L,CORNER_CY);
+      ctx.arc(WALL_L+CR_WALL,CORNER_CY,CR_WALL,Math.PI,Math.PI*1.5);
+      ctx.lineTo(WALL_R-CR_WALL,PLAY_TOP);
+      ctx.arc(WALL_R-CR_WALL,CORNER_CY,CR_WALL,-Math.PI/2,0);
+      ctx.lineTo(WALL_R,PAYOUT_TOP);
+    };
+    boardOutline();ctx.strokeStyle='#2b3f59';ctx.lineWidth=3;ctx.stroke();
+    boardOutline();ctx.strokeStyle='rgba(207,228,248,.28)';ctx.lineWidth=1;ctx.stroke();
+    // 发射通道左内隔条（右外壁即机台右缘，紧贴界面无空隙）：上端止于通道顶部，不向圆角外多出线头
+    ctx.strokeStyle='#3a5575';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(RAIL_LEFT,LAUNCH.y0-6);ctx.lineTo(RAIL_LEFT,CORNER_CY);ctx.stroke();
+    artBg=A.c;
+    // ---- 前景层：机台底部控制台 + 接珠篮底 + 发射槽底/卡箍/底座（不含吐出弹珠、篮口前唇、轨道高光）----
+    const fy0=Math.floor(PAYOUT_TOP*canvas.height/H),fh=Math.max(1,canvas.height-fy0),Bc=document.createElement('canvas');Bc.width=canvas.width;Bc.height=fh;
+    const Bx=Bc.getContext('2d');Bx.setTransform(canvas.width/W,0,0,canvas.height/H,0,-fy0);ctx=Bx;
+    ctx.save();
+    const pyg=ctx.createLinearGradient(0,PAYOUT_TOP,0,958);
+    pyg.addColorStop(0,'#132238');pyg.addColorStop(1,'#0e1a2b');
+    ctx.fillStyle=pyg;ctx.fillRect(0,PAYOUT_TOP,W,66);
+    ctx.fillStyle='#2b3f59';ctx.fillRect(0,PAYOUT_TOP,W,1);
+    // 梯形出珠口（中心 x=153，与下方接珠篮居中；MOUTH_Y=966 在其下方逐颗吐珠）
+    ctx.fillStyle='#162336';ctx.beginPath();ctx.moveTo(109,898);ctx.lineTo(197,898);ctx.lineTo(190,930);ctx.lineTo(116,930);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#3a5575';ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle='#0a121d';roundRect(121,904,64,12,4);ctx.fill();
+    // 右下「开始」红圆钮为可点击 HTML 按钮（叠加在画布同位置），此处留出底座光晕
+    ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.arc(537,969,35,0,Math.PI*2);ctx.fill(); // v104 随「开始」按钮上移与投珠框平齐
+    // 下方槽底
+    const bay=ctx.createLinearGradient(0,958,0,H);
+    bay.addColorStop(0,'#0e1a2b');bay.addColorStop(1,'#0a1321');
+    ctx.fillStyle=bay;ctx.fillRect(0,958,W,H-958);
+    // 浅色 U 形接珠篮（靠左放，与出珠口对齐）
+    const bTop=952,bBot=1026,topL=34,topR=272,botL=52,botR=256;
+    ctx.beginPath();ctx.moveTo(topL,bTop);ctx.lineTo(topR,bTop);ctx.lineTo(botR,bBot);ctx.lineTo(botL,bBot);ctx.closePath();
+    const iy=ctx.createLinearGradient(0,bTop,0,bBot);iy.addColorStop(0,'#3a4e64');iy.addColorStop(.55,'#26374b');iy.addColorStop(1,'#1b2a3b');
+    ctx.fillStyle=iy;ctx.fill();
+    ctx.strokeStyle='#4c6580';ctx.lineWidth=2;ctx.stroke();
+    // 篮内上沿暗部
+    const bsh=ctx.createLinearGradient(0,bTop,0,bTop+26);bsh.addColorStop(0,'rgba(8,16,28,.35)');bsh.addColorStop(1,'rgba(8,16,28,0)');
+    ctx.fillStyle=bsh;ctx.beginPath();ctx.moveTo(topL+4,bTop+8);ctx.lineTo(topR-4,bTop+8);ctx.lineTo(topR-9,bTop+30);ctx.lineTo(topL+9,bTop+30);ctx.closePath();ctx.fill();
+    // 台面孔钉
+    for(const [rx,ry] of [[34,949]]){ctx.fillStyle='#4c6580';ctx.beginPath();ctx.arc(rx,ry,2.6,0,Math.PI*2);ctx.fill();}
+    ctx.restore();
+    // 发射槽：贴右内壁的竖直玻璃通道（底槽三层描边 + 卡箍 + 发射位底座；高光与脉冲逐帧动态画）
+    ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+    const railPath=()=>{
+      ctx.beginPath();ctx.moveTo(LAUNCH.x0,LAUNCH.y0);ctx.lineTo(LAUNCH.x0,LAUNCH.cy);
+    };
+    railPath();ctx.strokeStyle='#070d16';ctx.lineWidth=34;ctx.stroke();
+    railPath();ctx.strokeStyle='#3a5575';ctx.lineWidth=30;ctx.stroke();
+    railPath();ctx.strokeStyle='#1b2c42';ctx.lineWidth=24;ctx.stroke();
+    ctx.restore();
+    artFg=Bc;artKey=key;
+  }finally{ctx=prev;}
 }
 /* ---------- 绘制 ---------- */
 function roundRect(x,y,w,h,r){
@@ -2387,9 +2530,9 @@ function draw(now){
         tone(740+payout.emitted*6,.022,'sine',.012);
         payout.timer=payout.vc>24 ? .12 : .17; // v114 一颗颗从出珠口弹出，间隔略放缓
         const shown=Math.min(payout.to,Math.round(payout.from+payout.emitted*payout.step));
-        $('resMarbles').textContent=shown;$('ledMarbles').textContent=shown;
+        if(payout.owner===payoutOwner()){$('resMarbles').textContent=shown;$('ledMarbles').textContent=shown;}
       }
-    }else{payout.active=false;$('resMarbles').textContent=payout.to;$('ledMarbles').textContent=payout.to;}
+    }else{payout.active=false;if(payout.owner===payoutOwner()){$('resMarbles').textContent=payout.to;$('ledMarbles').textContent=payout.to;}}
   }
   for(const b of payout.balls){
     b.vy=Math.min(b.vy+PAYOUT_G*dt,PAYOUT_VY_MAX)*Math.exp(-PAYOUT_DAMP*dt);
@@ -2414,7 +2557,7 @@ function draw(now){
   $('leverTrack').classList.toggle('gold-skin',curEquip('lever')==='gold'||(!curEquip('lever')&&cardCount()>=16));
   // 发射槽物理：沿右侧白色玻璃轨道上行（有坡度，越往上越慢），力度不够折返滑回；够 35% 顺右上圆角拐出转为抛物线
   if(phase==='launching'&&launching&&launchBall){
-    const L=launching,h=dt*PHYS_SLOW/3; // v118 发射轨同步 0.56 倍物理时钟（v111 的 0.70 × 0.8），出膛交接速度零突变
+    const L=launching,h=dt*PHYS_SLOW/3; // v124 发射轨同步 0.5096 倍物理时钟（v123 的 0.392 × 1.3），出膛交接速度零突变
     const railV2=s=>L.v0sq-2*(RAIL_G*railH(s)+RAIL_F*s);
     for(let k=0;k<3;k++){
       if(L.dir>0){
@@ -2453,7 +2596,7 @@ function draw(now){
     }
   }
   if(phase==='flying'&&ball){
-    // v118 飞行段 0.56 倍物理时钟（v111 的 0.70 × 0.8）：固定 1/120 子步累加推进，物理步序列与 v117 完全一致，逐球轨迹与落点不变
+    // v124 飞行段 0.5096 倍物理时钟（v123 的 0.392 × 1.3）：固定 1/120 子步累加推进，物理步序列与 v123 完全一致，逐球轨迹与落点不变
     physAcc+=dt*PHYS_SLOW;
     const steps=Math.floor(physAcc*120);
     physAcc=Math.max(0,physAcc-steps/120);
@@ -2473,42 +2616,10 @@ function draw(now){
 
   ctx.save();
   if(shake>0)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
-  // 暗色简约盘面 + 中心微弱冷光（冒险独立界面与商店主题仅换配色，物理几何不变）
+  // 暗色简约盘面 + 中心微弱冷光（冒险独立界面与商店主题仅换配色，物理几何不变）；v124 静态背景整层缓存，每帧 1 次 drawImage
   const TP=adventureView?THEME_PAL.violet:(THEME_PAL[(curEquip('theme')||'night').replace(/^th_/,'')]||THEME_PAL.night);
-  const bg=ctx.createLinearGradient(0,0,0,PAYOUT_TOP);
-  bg.addColorStop(0,TP.bg[0]);bg.addColorStop(.45,TP.bg[1]);bg.addColorStop(1,TP.bg[2]);
-  ctx.fillStyle=bg;ctx.fillRect(0,0,W,PAYOUT_TOP);
-  const cg0=ctx.createRadialGradient(275,440,20,275,440,360);
-  cg0.addColorStop(0,TP.cg);cg0.addColorStop(1,TP.cg0);
-  ctx.fillStyle=cg0;ctx.fillRect(0,190,W,PAYOUT_TOP-190);
-  // 低饱和绿色椭圆浅盘底纹：承托 8 行左右对称短柱（实拍绿色浅盘意象的暗色转译）
-  if(!adventureView){
-    const eg=ctx.createRadialGradient(300,500,30,300,500,235);
-    eg.addColorStop(0,TP.eg);eg.addColorStop(1,TP.eg0);
-    ctx.fillStyle=eg;ctx.beginPath();ctx.ellipse(300,500,225,180,0,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle=TP.egl;ctx.lineWidth=1;
-    ctx.beginPath();ctx.ellipse(300,500,225,180,0,0,Math.PI*2);ctx.stroke();
-  }
-  // 中央淡水印
-  ctx.textAlign='center';ctx.font='800 76px "PingFang SC","Microsoft YaHei",sans-serif';
-  ctx.fillStyle=adventureView?THEME_PAL.violet.wm:TP.wm;
-  ctx.fillText(adventureView?'星珠冒险':'弹珠冲啊',275,500);
-  // 盘面顶部状态（等待开始 / 发射中 / 弹珠下落中）
-  const stText=phase==='spinning'?'倍率轮动中':phase==='ready'?('本局 '+mult+' 倍 · '+lit.filter(Boolean).length+' 条亮灯 · 拉把手发射'):
-    phase==='launching'?(launching&&launching.fail?'力度不足，滑回中':'发射中……'):
-    phase==='flying'?(reboundFx>0?'力度过大 · 多次回弹':'弹珠下落中'):phase==='settling'?'结算中':phase==='cards'?'翻看小卡':'等待开始';
-  // 弹珠区圆角玻璃边界：顶部直角 HUD 之下，弹珠区上方左右均为圆角，球撞圆角自然反弹
-  ctx.lineCap='round';
-  const boardOutline=()=>{
-    ctx.beginPath();
-    ctx.moveTo(WALL_L,PAYOUT_TOP);ctx.lineTo(WALL_L,CORNER_CY);
-    ctx.arc(WALL_L+CR_WALL,CORNER_CY,CR_WALL,Math.PI,Math.PI*1.5);
-    ctx.lineTo(WALL_R-CR_WALL,PLAY_TOP);
-    ctx.arc(WALL_R-CR_WALL,CORNER_CY,CR_WALL,-Math.PI/2,0);
-    ctx.lineTo(WALL_R,PAYOUT_TOP);
-  };
-  boardOutline();ctx.strokeStyle='#2b3f59';ctx.lineWidth=3;ctx.stroke();
-  boardOutline();ctx.strokeStyle='rgba(207,228,248,.28)';ctx.lineWidth=1;ctx.stroke();
+  ensureArt(TP);
+  ctx.drawImage(artBg,0,0,W,H);
   // 顶部左端弹性挡壁：仅保留强回弹瞬间的反馈光晕，去掉静态小标记（物理反弹不变）
   if(reboundFx>0){
     const lipX=WALL_L+2,lipY=PLAY_TOP+ballR;
@@ -2516,38 +2627,22 @@ function draw(now){
     g.addColorStop(0,'rgba(255,212,71,'+(.75*reboundFx)+')');g.addColorStop(1,'rgba(255,212,71,0)');
     ctx.fillStyle=g;ctx.beginPath();ctx.arc(lipX+2,lipY,34,0,Math.PI*2);ctx.fill();
   }
-  // 发射通道左内隔条（右外壁即机台右缘，紧贴界面无空隙）：上端止于通道顶部，不向圆角外多出线头
-  ctx.strokeStyle='#3a5575';ctx.lineWidth=2;
-  ctx.beginPath();ctx.moveTo(RAIL_LEFT,LAUNCH.y0-6);ctx.lineTo(RAIL_LEFT,CORNER_CY);ctx.stroke();
-  // 8 行左右对称、10/9 交错的错位正圆钉柱：与物理 PEGS 一一对应（半径 6.44，间距 58，中心 x=294，避开发射槽）
+  // 8 行左右对称错位正圆钉柱（隔行同构 9/8，共 68 根）：v124 改用预渲染贴图（每帧 68 次 drawImage，0 渐变/0 路径）
+  const pegArt=getPegSprite(),pegHalf=pegArt.width/PEG_SPR_K/2,pegGlow=getGlowSprite('peg');
   for(const p of PEGS){
-    const r=p.r;
-    ctx.fillStyle='rgba(0,0,0,.45)';
-    ctx.beginPath();ctx.arc(p.x+1,p.y+2,r,0,Math.PI*2);ctx.fill();
-    const pg=ctx.createRadialGradient(p.x-r*.35,p.y-r*.35,r*.1,p.x,p.y,r);
-    pg.addColorStop(0,'#ffffff');pg.addColorStop(.45,'#d6e0ea');
-    pg.addColorStop(.82,'#9fb4c8');pg.addColorStop(1,'#5f748c');
-    ctx.fillStyle=pg;ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='rgba(16,12,56,.55)';ctx.lineWidth=1.1;
-    ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.stroke();
-    ctx.fillStyle='rgba(255,255,255,.9)';
-    ctx.beginPath();ctx.arc(p.x-r*.3,p.y-r*.32,r*.2,0,Math.PI*2);ctx.fill();
+    ctx.drawImage(pegArt,p.x-pegHalf,p.y-pegHalf,pegHalf*2,pegHalf*2);
     // 碰撞点亮米白光晕（正圆）
-    if(p.glow>0){
+    if(p.glow>0&&perfLvl<1){
       const g=p.glow,hr=13+(1-g)*7;
+      ctx.save();ctx.globalAlpha=g;ctx.drawImage(pegGlow,p.x-hr,p.y-hr,hr*2,hr*2);ctx.restore();
       ctx.save();
-      const hg=ctx.createRadialGradient(p.x,p.y,1,p.x,p.y,hr);
-      hg.addColorStop(0,'rgba(255,247,220,'+(.85*g)+')');
-      hg.addColorStop(.45,'rgba(245,196,81,'+(.42*g)+')');
-      hg.addColorStop(1,'rgba(245,196,81,0)');
-      ctx.fillStyle=hg;ctx.beginPath();ctx.arc(p.x,p.y,hr,0,Math.PI*2);ctx.fill();
       ctx.strokeStyle='rgba(255,244,210,'+(.9*g)+')';ctx.lineWidth=2;
-      ctx.beginPath();ctx.arc(p.x,p.y,r+2,0,Math.PI*2);ctx.stroke();
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r+2,0,Math.PI*2);ctx.stroke();
       ctx.fillStyle='#fff8e0';ctx.beginPath();ctx.arc(p.x,p.y,p.r*.6+.6*g,0,Math.PI*2);ctx.fill();
       ctx.restore();
     }
   }
-  // 12 格圆孔灯排：暗色圆孔 + 细竖条，亮灯为红色；8% 概率其中一个亮灯槽为绿色 JP 灯（命中 ×2）
+  // 12 格圆孔灯排：暗色圆孔 + 细竖条，亮灯为红色；8% 概率其中一个亮灯槽为绿色 JP 灯（命中 ×2）；v124 灯具/光晕均用预渲染贴图（0 shadowBlur）
   ctx.textAlign='center';
   for(let i=0;i<SLOT_N;i++){
     const x=SLOT_X0+i*SLOT_W,cx=x+SLOT_W/2,on=lit[i],jp=on&&i===jpSlot;
@@ -2556,90 +2651,44 @@ function draw(now){
       ctx.fillStyle=i%2===0?'rgba(127,209,75,.55)':'rgba(140,170,200,.35)';
       roundRect(cx-SLOT_W/2-1.5,SLOT_TOP+24,2.4,SLOT_BOT-SLOT_TOP-26,1);ctx.fill();
     }
-    // 暗色圆孔
-    if(on){ctx.save();ctx.shadowColor=jp?'#34d399':'#ef5350';ctx.shadowBlur=14;}
-    const dg=ctx.createRadialGradient(cx-4,SLOT_TOP+8,1,cx,SLOT_TOP+12,14);
-    if(on){dg.addColorStop(0,jp?'#eafff5':'#fff0f0');dg.addColorStop(.35,jp?'#34d399':'#ef5350');dg.addColorStop(1,jp?'#0e6b4c':'#8f1e1e');}
-    else{dg.addColorStop(0,'#3b4654');dg.addColorStop(.6,'#232c38');dg.addColorStop(1,'#161e2a');}
-    ctx.fillStyle=dg;ctx.beginPath();ctx.arc(cx,SLOT_TOP+12,14,0,Math.PI*2);ctx.fill();
-    if(!on){ctx.strokeStyle='#3a5575';ctx.lineWidth=1;ctx.stroke();}
-    if(on){
-      ctx.strokeStyle=jp?'#bff5df':'#ffd4cf';ctx.lineWidth=1.6;ctx.stroke();
-      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(cx,SLOT_TOP+12,4.5,0,Math.PI*2);ctx.fill();
-      ctx.restore();
-    }
-    if(hitT>0&&i===hitSlot){ctx.save();const a=clamp(hitT/1.6,0,1);
-      const sp=(1-a)*16;
-      const hg=ctx.createRadialGradient(cx,SLOT_TOP+12,2,cx,SLOT_TOP+12,22+sp);
-      hg.addColorStop(0,jp?'rgba(52,211,153,'+(a*.45)+')':'rgba(239,83,80,'+(a*.5)+')');
-      hg.addColorStop(1,'rgba(239,83,80,0)');
-      ctx.fillStyle=hg;ctx.beginPath();ctx.arc(cx,SLOT_TOP+12,22+sp,0,Math.PI*2);ctx.fill();
-      ctx.globalAlpha=a;ctx.strokeStyle=jp?'#34d399':'#e6eef8';ctx.lineWidth=2.4;
+    if(on&&perfLvl<1){ctx.save();ctx.globalAlpha=.9;ctx.drawImage(getGlowSprite(jp?'slotJp':'slotRed'),cx-27,SLOT_TOP+12-27,54,54);ctx.restore();}
+    ctx.drawImage(getLampSprite(on?(jp?'jp':'on'):'off'),cx-LAMP_HALF,SLOT_TOP+12-LAMP_HALF,LAMP_HALF*2,LAMP_HALF*2);
+    if(hitT>0&&i===hitSlot){const a=clamp(hitT/1.6,0,1),sp=(1-a)*16;
+      ctx.save();ctx.globalAlpha=a*.9;ctx.drawImage(getGlowSprite(jp?'slotJp':'slotRed'),cx-(22+sp),SLOT_TOP+12-(22+sp),(22+sp)*2,(22+sp)*2);ctx.restore();
+      ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=jp?'#34d399':'#e6eef8';ctx.lineWidth=2.4;
       roundRect(x+2-sp*.3,SLOT_TOP-3-sp*.25,SLOT_W-4+sp*.6,SLOT_BOT-SLOT_TOP+4+sp*.5,6);ctx.stroke();ctx.restore();}
   }
-  // 机台底部控制台：梯形出珠口 + 左侧浅色接珠篮（「投入的弹珠数量」与红圆「开始」为 HTML 叠加层）
-  ctx.save();
-  const pyg=ctx.createLinearGradient(0,PAYOUT_TOP,0,958);
-  pyg.addColorStop(0,'#132238');pyg.addColorStop(1,'#0e1a2b');
-  ctx.fillStyle=pyg;ctx.fillRect(0,PAYOUT_TOP,W,66);
-  ctx.fillStyle='#2b3f59';ctx.fillRect(0,PAYOUT_TOP,W,1);
-  // 梯形出珠口（中心 x=153，与下方接珠篮居中；MOUTH_Y=966 在其下方逐颗吐珠）
-  ctx.fillStyle='#162336';ctx.beginPath();ctx.moveTo(109,898);ctx.lineTo(197,898);ctx.lineTo(190,930);ctx.lineTo(116,930);ctx.closePath();ctx.fill();
-  ctx.strokeStyle='#3a5575';ctx.lineWidth=2;ctx.stroke();
-  ctx.fillStyle='#0a121d';roundRect(121,904,64,12,4);ctx.fill();
-  // 右下「开始」红圆钮为可点击 HTML 按钮（叠加在画布同位置），此处留出底座光晕
-  ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.arc(537,969,35,0,Math.PI*2);ctx.fill(); // v104 随「开始」按钮上移与投珠框平齐
-  // 下方槽底
-  const bay=ctx.createLinearGradient(0,958,0,H);
-  bay.addColorStop(0,'#0e1a2b');bay.addColorStop(1,'#0a1321');
-  ctx.fillStyle=bay;ctx.fillRect(0,958,W,H-958);
-  // 浅色 U 形接珠篮（靠左放，与出珠口对齐）
-  const bTop=952,bBot=1026,topL=34,topR=272,botL=52,botR=256;
-  ctx.beginPath();ctx.moveTo(topL,bTop);ctx.lineTo(topR,bTop);ctx.lineTo(botR,bBot);ctx.lineTo(botL,bBot);ctx.closePath();
-  const iy=ctx.createLinearGradient(0,bTop,0,bBot);iy.addColorStop(0,'#3a4e64');iy.addColorStop(.55,'#26374b');iy.addColorStop(1,'#1b2a3b');
-  ctx.fillStyle=iy;ctx.fill();
-  ctx.strokeStyle='#4c6580';ctx.lineWidth=2;ctx.stroke();
-  // 篮内上沿暗部
-  const bsh=ctx.createLinearGradient(0,bTop,0,bTop+26);bsh.addColorStop(0,'rgba(8,16,28,.35)');bsh.addColorStop(1,'rgba(8,16,28,0)');
-  ctx.fillStyle=bsh;ctx.beginPath();ctx.moveTo(topL+4,bTop+8);ctx.lineTo(topR-4,bTop+8);ctx.lineTo(topR-9,bTop+30);ctx.lineTo(topL+9,bTop+30);ctx.closePath();ctx.fill();
-  // 吐出的银白金属弹珠（按 y 排序，带球间松弛）
-  for(const b of [...payout.balls].sort((a,c)=>a.y-c.y)){
-    ctx.fillStyle='rgba(0,0,0,.35)';
-    ctx.beginPath();ctx.ellipse(b.x+1.5,b.y+b.r*.65,b.r*.9,b.r*.45,0,0,Math.PI*2);ctx.fill();
-    const bgp=ctx.createRadialGradient(b.x-3,b.y-3,1,b.x,b.y,b.r);
-    bgp.addColorStop(0,'#fff');bgp.addColorStop(.42,'#dfe9f2');bgp.addColorStop(.85,'#9aa9b8');bgp.addColorStop(1,'#5c6b7a');
-    ctx.fillStyle=bgp;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=.8;ctx.stroke();
-    ctx.fillStyle='rgba(255,255,255,.95)';ctx.beginPath();ctx.arc(b.x-3,b.y-3,b.r*.28,0,Math.PI*2);ctx.fill();
+  // 盘面顶部状态（等待开始 / 发射中 / 弹珠下落中）
+  const stText=phase==='spinning'?'倍率轮动中':phase==='ready'?('本局 '+mult+' 倍 · '+lit.filter(Boolean).length+' 条亮灯 · 拉把手发射'):
+    phase==='launching'?(launching&&launching.fail?'力度不足，滑回中':'发射中……'):
+    phase==='flying'?(reboundFx>0?'力度过大 · 多次回弹':'弹珠下落中'):phase==='settling'?'结算中':phase==='cards'?'翻看小卡':'等待开始';
+  // 机台底部控制台 + 接珠篮底 + 发射槽底：v124 静态前景整层缓存（artFg）；其上的吐出弹珠、篮口前唇、轨道高光/脉冲逐帧动态绘制
+  const fy0=Math.floor(PAYOUT_TOP*canvas.height/H),fyh=canvas.height-fy0;
+  ctx.drawImage(artFg,0,fy0*H/canvas.height,W,fyh*H/canvas.height); // 前景缓存只含 y≥892 控制台条带（整数设备像素 1:1 贴回，少一次整屏填充且不重采样）
+  // 吐出的银白金属弹珠（按 y 排序；v124 贴图缓存，半径按 0.5 取整复用）
+  if(payout.balls.length){
+    for(const b of [...payout.balls].sort((a,c)=>a.y-c.y)){
+      ctx.fillStyle='rgba(0,0,0,.35)';
+      ctx.beginPath();ctx.ellipse(b.x+1.5,b.y+b.r*.65,b.r*.9,b.r*.45,0,0,Math.PI*2);ctx.fill();
+      drawBall('payout',b.x,b.y,Math.round(b.r*2)/2);
+    }
   }
-  // 篮口前唇
-  ctx.fillStyle='#5c7690';roundRect(topL-2,bTop-4,topR-topL+4,11,6);ctx.fill();
+  // 篮口前唇（吐珠时渐变发光）
+  ctx.fillStyle='#5c7690';roundRect(32,948,242,11,6);ctx.fill();
   ctx.strokeStyle=payout.active?'rgba(76,201,240,'+(.6+.35*Math.sin(machineT*7))+')':'#8ea4bd';
-  ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(topL+2,bTop+8);ctx.lineTo(topR-2,bTop+8);ctx.stroke();
-  // 台面孔钉
-  for(const [rx,ry] of [[34,949]]){ctx.fillStyle='#4c6580';ctx.beginPath();ctx.arc(rx,ry,2.6,0,Math.PI*2);ctx.fill();}
-  ctx.restore();
-
-  // 发射槽：贴右内壁的竖直玻璃通道（外缘与机台右缘齐平，无额外弧形管；球撞上方圆角反弹）
+  ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(36,960);ctx.lineTo(270,960);ctx.stroke();
+  // 发射槽动态高光与脉冲（底槽、卡箍、底座已在 artFg 中）
   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
-  const railPath=()=>{
-    ctx.beginPath();ctx.moveTo(LAUNCH.x0,LAUNCH.y0);ctx.lineTo(LAUNCH.x0,LAUNCH.cy);
-  };
+  const railPath=()=>{ctx.beginPath();ctx.moveTo(LAUNCH.x0,LAUNCH.y0);ctx.lineTo(LAUNCH.x0,LAUNCH.cy);};
   const lv=phase==='launching'?1:phase==='ready'?(charging ? .75 : .3):0;
-  railPath();ctx.strokeStyle='#070d16';ctx.lineWidth=34;ctx.stroke();
-  railPath();ctx.strokeStyle='#3a5575';ctx.lineWidth=30;ctx.stroke();
-  railPath();ctx.strokeStyle='#1b2c42';ctx.lineWidth=24;ctx.stroke();
-  // 玻璃内壁高光
   railPath();ctx.strokeStyle='rgba(207,228,248,'+(.45+lv*.4)+')';ctx.lineWidth=1.8;ctx.stroke();
-  // 发光脉冲（蓄力/发射时沿轨道流动）
   railPath();ctx.setLineDash([10,14]);ctx.lineDashOffset=lv?(-machineT*70):0;
   ctx.strokeStyle='rgba(76,201,240,'+(.12+lv*.45)+')';ctx.lineWidth=6;ctx.stroke();ctx.setLineDash([]);
-  // 简约卡箍
+  // 简约卡箍与发射位底座（画在轨道高光/脉冲之上，保持原叠放次序）
   for(const cy of [796,566,336]){
     ctx.fillStyle='#3a5575';roundRect(LAUNCH.x0-17,cy-4,34,8,3);ctx.fill();
     ctx.fillStyle='#8ea4bd';ctx.fillRect(LAUNCH.x0-13,cy-2,26,2);
   }
-  // 发射位底座（右下）
   ctx.fillStyle='#3a5575';roundRect(LAUNCH.x0-17,LAUNCH.y0-2,34,10,5);ctx.fill(); // v103 底座随发射槽上收
   ctx.restore();
   // 盘面状态胶囊（居中于机台、置于圆角下沿与首排钉之间，框宽随文字自适应）
@@ -2649,34 +2698,26 @@ function draw(now){
   ctx.fillStyle='rgba(17,28,44,.92)';roundRect(stX,stY,stW,stH,15);ctx.fill();
   ctx.strokeStyle='#2b3f59';ctx.lineWidth=1;ctx.stroke();
   ctx.fillStyle='#cfe4f8';ctx.fillText(stText,300,stY+20);ctx.restore();
-
-  // 金属弹珠（默认银珠；商店皮肤仅换配色，待发 + 发射槽上冲 + 钉板下落）
-  const BP=BALL_PAL[(curEquip('ball')||'silver').replace(/^bl_/,'')]||BALL_PAL.silver;
-  const metalBall=(x,y,r)=>{
-    const g=ctx.createRadialGradient(x-r*.32,y-r*.32,.6,x,y,r);
-    g.addColorStop(0,BP[0]);g.addColorStop(.42,BP[1]);g.addColorStop(.82,BP[2]);g.addColorStop(1,BP[3]);
-    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='rgba(30,22,68,.55)';ctx.lineWidth=1;ctx.stroke();
-    ctx.fillStyle='rgba(255,255,255,.95)';ctx.beginPath();ctx.arc(x-r*.32,y-r*.32,r*.26,0,Math.PI*2);ctx.fill();
-  };
+  // 金属弹珠（默认银珠；商店皮肤仅换配色，待发 + 发射槽上冲 + 钉板下落）；v124 贴图缓存
+  const BPK=(curEquip('ball')||'silver').replace(/^bl_/,''),BP=BALL_PAL[BPK]||BALL_PAL.silver;
   if(phase==='ready'||phase==='idle'||phase==='done'){
-    metalBall(LAUNCH.x0,LAUNCH.y0-4,ballR);
+    drawBall(BPK,LAUNCH.x0,LAUNCH.y0-4,ballR);
   }
   if(phase==='launching'&&launchBall){
-    if(launchBall.trail.length>1){for(let i=0;i<launchBall.trail.length;i++){
+    if(perfLvl<1&&launchBall.trail.length>1){for(let i=0;i<launchBall.trail.length;i++){
       const t=launchBall.trail[i];ctx.globalAlpha=(i+1)/launchBall.trail.length*.28;ctx.fillStyle=BP[4];
       ctx.beginPath();ctx.arc(t.x,t.y,ballR*.7*(i+1)/launchBall.trail.length,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;}
-    metalBall(launchBall.x,launchBall.y,ballR);
+    drawBall(BPK,launchBall.x,launchBall.y,ballR);
   }
   if(ball){
-    if(ball.trail.length>1){for(let i=0;i<ball.trail.length;i++){
+    if(perfLvl<1&&ball.trail.length>1){for(let i=0;i<ball.trail.length;i++){
       const t=ball.trail[i];ctx.globalAlpha=(i+1)/ball.trail.length*.20;ctx.fillStyle=BP[4];
       ctx.beginPath();ctx.arc(t.x,t.y,ball.r*(i+1)/ball.trail.length*.7,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;}
-    metalBall(ball.x,ball.y,ball.r);
+    drawBall(BPK,ball.x,ball.y,ball.r);
   }
-  // 粒子
-  for(const p of particles){ctx.globalAlpha=clamp(p.life,0,1);ctx.fillStyle=p.color;
-    ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
+  // 粒子（降级档位跳过）
+  if(perfLvl<1){for(const p of particles){ctx.globalAlpha=clamp(p.life,0,1);ctx.fillStyle=p.color;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;}
   // 浮层横幅
   if(banner){ctx.save();ctx.globalAlpha=clamp(banner.t,0,1);
     ctx.fillStyle='rgba(17,28,44,.96)';roundRect(120,556,330,82,14);ctx.fill();
@@ -2686,9 +2727,22 @@ function draw(now){
   ctx.restore();
   $('powerFill').style.height=(charging?power*100:0)+'%';
 }
-/* 帧循环：先排下一帧再绘制，单帧异常不会让机台永久停摆 */
+/* 帧循环：先排下一帧再绘制，单帧异常不会让机台永久停摆；
+   v124 帧率守护：按原始帧间隔统计，连续两个 1.5s 窗口平均 <29.5fps 即逐级降级渲染（dpr 2→1.25→1.0，并跳过拖尾/粒子/光晕），保证动画帧率不低于 30 帧；
+   物理按固定 1/120s 子步累加推进（physAcc），帧率 20~120fps 落点完全一致 */
+let perfFrames=0,perfAcc=0,perfLast=0,perfFps=60,perfStrikes=0;
+window.__perf={get lvl(){return perfLvl;},get fps(){return perfFps;},reset(){perfLvl=0;perfStrikes=0;perfFrames=0;perfAcc=0;resize();}};
 function tick(now){
   raf(tick);
+  if(perfLast){const rd=(now-perfLast)/1000;
+    if(rd>0&&rd<.5){perfFrames++;perfAcc+=rd;
+      if(perfAcc>=1.5){perfFps=perfFrames/perfAcc;perfFrames=0;perfAcc=0;
+        if(perfFps<29.5){perfStrikes++;if(perfStrikes>=2&&perfLvl<2){perfLvl++;perfStrikes=0;resize();}}
+        else perfStrikes=0;
+      }
+    }
+  }
+  perfLast=now;
   try{draw(now);}catch(err){
     if(!tick._err){tick._err=1;try{console.error('draw error:',err);}catch(e){}}
   }
@@ -2911,7 +2965,7 @@ function renderAch(){
 }
 /* 40 件 Rogue-like 遗物：以百分比加成为主，效果在 rgEffects() 中汇总 */
 const RELICS=[
-  {id:'r_bag',name:'备用弹袋',r:'N',desc:'过关继承弹珠 +10%'},
+  {id:'r_bag',name:'备用弹袋',r:'N',desc:'进入下一关额外 +8 弹珠'},
   {id:'r_magnet',name:'磁吸灯座',r:'R',desc:'每关亮灯槽 +1'},
   {id:'r_prism',name:'双倍棱镜',r:'SR',desc:'命中得分 ×1.5'},
   {id:'r_copper',name:'铜钉回弹',r:'N',desc:'命中得珠 +10%'},
@@ -2919,7 +2973,7 @@ const RELICS=[
   {id:'r_stardust',name:'幸运星屑',r:'N',desc:'命中时 15% 概率得分 ×2'},
   {id:'r_gear',name:'连击齿轮',r:'R',desc:'连续命中每层 +20% 得分（上限 +100%）'},
   {id:'r_pouch',name:'玻璃珠囊',r:'R',desc:'每关前 3 次发射命中得珠 +25%'},
-  {id:'r_crate',name:'继承木箱',r:'R',desc:'继承比例 +30%（65%→95%），继承上限 150→220'},
+  {id:'r_crate',name:'补给木箱',r:'R',desc:'进入下一关额外 +25 弹珠'},
   {id:'r_spring',name:'保底弹簧',r:'SR',desc:'连续 3 次未中，下一发亮灯槽 +2'},
   {id:'r_gold',name:'黄金拉杆',r:'SR',desc:'100% 力度发射得分 ×2'},
   {id:'r_soft',name:'轻推手柄',r:'N',desc:'35% 力度发射得分 ×1.3'},
@@ -2927,13 +2981,13 @@ const RELICS=[
   {id:'r_bearing',name:'滚珠轴承',r:'N',desc:'命中时 20% 概率返还本次投入的 50%'},
   {id:'r_beacon',name:'灯塔核心',r:'SSR',desc:'每关亮灯槽 +2'},
   {id:'r_neon',name:'霓虹倍率',r:'SR',desc:'命中得分 ×1.5'},
-  {id:'r_piggy',name:'储蓄罐',r:'R',desc:'过关继承弹珠 +15%'},
+  {id:'r_piggy',name:'储蓄罐',r:'R',desc:'进入下一关额外 +12 弹珠'},
   {id:'r_edge',name:'精准校准',r:'N',desc:'命中第 1 或第 12 槽得分 ×1.25'},
   {id:'r_spot',name:'聚光灯',r:'N',desc:'命中时 12% 概率再 ×2 得分'},
   {id:'r_magnet2',name:'回收磁铁',r:'R',desc:'未中时 35% 概率返还本次投入的 50%'},
   {id:'r_cap',name:'过载电容',r:'SR',desc:'得分 ×1.8，但关卡目标分 +15%'},
   {id:'r_horn',name:'丰饶之角',r:'SSR',desc:'命中得珠 +25%'},
-  {id:'r_charm',name:'星尘护符',r:'R',desc:'继承阈值 −10，过关继承弹珠 +5%'},
+  {id:'r_charm',name:'星尘护符',r:'R',desc:'进入下一关额外 +10 弹珠'},
   {id:'r_crown',name:'终局王冠',r:'SSR',desc:'通关第 30 关额外 +3 张小卡与 +80 弹珠'},
   {id:'r_reserve',name:'备用弹匣',r:'N',desc:'每关弹射次数 +1'},
   {id:'r_turbo',name:'涡轮增压',r:'R',desc:'命中得分 +20%'},
@@ -2944,7 +2998,7 @@ const RELICS=[
   {id:'r_rebound',name:'反弹护圈',r:'R',desc:'未中时 25% 概率返还本次投入的 30%'},
   {id:'r_surge',name:'浪涌电容',r:'SR',desc:'连续命中 3 次起，得分 ×1.5'},
   {id:'r_precision',name:'精密刻度',r:'R',desc:'≤45% 力度发射得分 ×1.5'},
-  {id:'r_hoard',name:'蓄珠池',r:'R',desc:'继承比例 +15%（可叠加）'},
+  {id:'r_hoard',name:'蓄珠池',r:'R',desc:'进入下一关额外 +15 弹珠（可叠加）'},
   {id:'r_echo',name:'回声灯阵',r:'SR',desc:'每关首次命中得珠 ×2'},
   {id:'r_flux',name:'磁通线圈',r:'N',desc:'关卡目标分 −8%'},
   {id:'r_combo2',name:'多重齿轮',r:'R',desc:'连击每层加成 +10%（20%→30%）'},
@@ -2979,7 +3033,7 @@ function rgEffects(stage){
   const scoreAdd=(has('r_turbo')?.20:0)+(has('r_siphon')?.10:0);
   const ballAdd=(has('r_copper')?.10:0)+(has('r_horn')?.25:0)+(has('r_flow')?.12:0)+(has('r_siphon')?.18:0);
   const goalAdd=(has('r_rail')?-.10:0)+(has('r_cap')?.15:0)+(has('r_flux')?-.08:0)+(has('r_anchor')?-.20:0);
-  const clearAdd=(has('r_bag')?.10:0)+(has('r_piggy')?.15:0)+(has('r_charm')?.05:0);
+  const stageBonus=(has('r_bag')?8:0)+(has('r_piggy')?12:0)+(has('r_charm')?10:0)+(has('r_hoard')?15:0)+(has('r_crate')?25:0); // v119 原继承加成遗物改为进入下一关时额外补给弹珠（可叠加）
   return {
     litAdd:(has('r_magnet')?1:0)+(has('r_wide')?1:0)+(has('r_beacon')?2:0)-(has('r_focus')?1:0)+dsum('litAdd'),
     scoreMul:(has('r_prism')?1.5:1)*(has('r_cap')?1.8:1)*(has('r_neon')?1.5:1)*(has('r_focus')?1.4:1)*dmul('scoreMul'),
@@ -2991,20 +3045,19 @@ function rgEffects(stage){
     pity:has('r_spring')?3:0, gold:has('r_gold'), soft:has('r_soft'), soft2:has('r_precision'), surge:has('r_surge'),
     bounce:has('r_bearing')?.20*half:0, recycle:Math.max(has('r_magnet2')?.35*half:0,has('r_rebound')?.25*half:0),
     refundPct:.5, missRefundPct:has('r_rebound')?.30*half:.5*half,
-    inheritRate:Math.min(.95,(has('r_crate')?.95:.65)+(has('r_hoard')?.15:0)), inheritCap:has('r_crate')?220:150, // v115 继承比例 50%→65%（木箱 80%→95%）、上限 120→150（木箱 180→220）
-    inheritCut:has('r_charm')?10:0, clearBonus:0, clearAdd,
+    stageBonus, // v119 冒险继承固定 100%：原比例/上限/阈值/加成字段已全部移除
     multAdd:has('r_neon')?2:0, edge:has('r_edge'), edgeMul:1.25, crown:has('r_crown'),
     firstHitMul:has('r_echo')?2:1, jpRate:has('r_overflow')?.16:.08, jpMult:has('r_jackpot')?3:2,
     shotAdd:has('r_reserve')?1:0, shotCut:dsum('shotCut')+(has('r_anchor')?1:0), outPenalty:dsum('outPenalty'),
     betCap:dmin('betCap'), jpNo:dflag('jpNo'), debuffs:db
   };
 }
-const RG_START=100,RG_TICKET=50,RG_INHERIT=30;
+const RG_START=100,RG_TICKET=50; // v119 移除继承阈值：过关剩余弹珠 100% 继承
 const rgActive=()=>adventureView&&save.rogue&&save.rogue.active===true?save.rogue:null;
 // v116 通关门槛整体上调（1 珠 = 1 分口径）：首关 14→20 分，1~9 关 20→307（×1.32 前 5 关、×1.50 后 4 关），10~30 关 338→1928（×1.08 / ×1.10）
 // 30 关目标分：20,26,35,46,61,91,137,205,307,338,365,394,426,460,497,536,579,626,676,743,818,899,989,1088,1197,1317,1448,1593,1752,1928
-// 弹射次数 11→6；第 10 关起每关挂 1~2 个单关 debuff（通关即消失）；继承 65%（木箱 95%）/ 上限 150（木箱 220）
-// 按 15 万局/策略蒙特卡洛（按需加注）：过 2 关≈73%、到 5 关≈45%、过 5 关≈36%、过 10 关≈13%、全通关≈4.0%；固定只投 5 珠 过 2≈68%/到 5≈38%/全通≈0%；熟练全通≈5.1%
+// 弹射次数 11→6；第 10 关起每关挂 1~2 个单关 debuff（通关即消失）；v119 起过关剩余弹珠 100% 继承到下一关（无阈值、无上限），原继承加成遗物改为进入下一关额外补给弹珠
+// 注：v119（100% 继承 + 遗物补给）10 万局蒙特卡洛：按需加注 过1 86.9%/过2 72.5%/过5 38.5%/过10 16.0%/全通 4.57%，熟练 过1 86.9%/过2 73.1%/过5 41.8%/过10 18.4%/全通 5.87%（v116 旧 65% 继承：按需加注全通 3.96%、熟练 5.14%）
 function rgGoalBase(stage){
   const s=clamp(stage,1,RG_STAGE_MAX);
   return s<=9?Math.round(20*Math.pow(1.32,Math.min(s-1,4))*Math.pow(1.5,Math.max(0,s-5)))
@@ -3041,11 +3094,10 @@ function rgClear(){
   const rg=save.rogue,eff=rgEffects();
   rg.cleared++;rg.active=false;
   achEvent('rogueClears',1);
-  const thresh=RG_INHERIT-eff.inheritCut;
-  const carry=rg.marbles>thresh?Math.min(eff.inheritCap,25+Math.floor((rg.marbles-thresh)*eff.inheritRate)):25;
-  rg.marbles=Math.round((carry+eff.clearBonus)*(1+eff.clearAdd));
+  const carry=rg.marbles, bonus=eff.stageBonus||0; // v119 剩余弹珠 100% 继承（不扣阈值、不设上限），再叠加遗物进入下一关的额外补给
+  rg.marbles=carry+bonus;
   rg.score=0;rg.streak=0;rg.misses=0;rg.freeLeft=eff.free;
-  rgLog('✅ 第 '+rg.cleared+' 关通过！继承 '+rg.marbles+' 珠（阈值 '+thresh+'，比例 '+Math.round(eff.inheritRate*100)+'%）');
+  rgLog('✅ 第 '+rg.cleared+' 关通过！100% 继承 '+carry+' 珠'+(bonus?' + 遗物补给 '+bonus+' 珠 → '+rg.marbles+' 珠':''));
   save.rogueBest=Math.max(save.rogueBest,rg.cleared);
   if(rg.cleared>=RG_STAGE_MAX){rgFinish();return;}
   rg.stage++;
@@ -3100,7 +3152,7 @@ function rgFinish(reason){
   const rg=save.rogue;if(!rg)return;
   abortAdventureRound(false); // v116 结算/结束时立即停止正在发射或飞行的弹珠
   const cleared=rg.cleared,eff=rgEffects();
-  // v115 奖励曲线：每关 3 珠 + 5/10/20/30 关里程碑 10/25/50/100，王冠 +80。v116 门槛上调后 15 万局/策略期望结算：固定投 5 珠≈12.8、随意≈16.2、按需加注≈30.4、熟练≈33.7 珠
+  // v115 奖励曲线：每关 3 珠 + 5/10/20/30 关里程碑 10/25/50/100，王冠 +80。v119（100% 继承 + 遗物补给，10 万局/策略）期望结算：固定投 5 珠≈10.9、随意≈20.4、按需加注≈33.7、熟练≈38.6 珠（v116 旧 65% 继承为 12.8/16.2/30.4/33.7）
   let reward=cleared*3+(cleared>=5?10:0)+(cleared>=10?25:0)+(cleared>=20?50:0)+(cleared>=30?100:0);
   let cards=Math.floor(cleared/3)+(cleared>=15?2:0)+(cleared>=30?3:0);
   if(cleared>=RG_STAGE_MAX&&eff.crown){reward+=80;cards+=3;}
@@ -3116,11 +3168,11 @@ function rgFinish(reason){
 function renderRogue(){
   const box=$('hubRogue'),rg=save.rogue;box.innerHTML='';
   const top=document.createElement('div');top.className='rg-banner';
-  top.innerHTML='<h3>⚔ Rogue-like · 30 关弹珠机冒险</h3><p>入场扣 50 弹珠，Run 起始 '+RG_START+' 弹珠；<em>直接用主游戏弹珠机拉杆发射</em>，每次发射最少 5 颗，<b>每关限定弹射次数</b>，须在次数内达到目标分才过关。冒险倍率与外面一致：2×/4×/6×/8×/10× = 40%/25%/15%/10%/10%，亮灯点位每局随机且<b>每局每盘至少 1 个亮灯槽</b>（debuff 与减灯遗物也不会归零）。难度逐关递增：第 1→30 关目标分 20→1928（首关 20 分；1~9 关 ×1.32/×1.50，10~30 关 ×1.08/×1.10）、弹射上限 11→6 次；<b>第 10 关起每关附加 1~2 个单关 debuff，通关即消失</b>。机台命中得珠回到冒险弹珠池，关卡得分 = 命中得珠（1 珠 1 分，受遗物百分比加成）；<b>弹珠不足 5 颗或弹射次数用尽未达标即结束并结算</b>。结算按通关数发奖：每关 3 珠 + 5/10/20/30 关里程碑 10/25/50/100 珠（期望约 30 珠，另按通关数发小卡）。每关后弹珠超 30 颗的部分按 65% 继承（基础 25，上限 150，遗物可提升至 95% / 上限 220），<b>必须先三选一遗物（40 件，以百分比加成为主），或点「50弹珠」，完成后才可继续发射</b>。历史最好：<b>'+save.rogueBest+' / '+RG_STAGE_MAX+' 关</b>。</p>';
+  top.innerHTML='<h3>⚔ Rogue-like · 30 关弹珠机冒险</h3><p>入场扣 50 弹珠，Run 起始 '+RG_START+' 弹珠；<em>直接用主游戏弹珠机拉杆发射</em>，每次发射最少 5 颗，<b>每关限定弹射次数</b>，须在次数内达到目标分才过关。冒险倍率与外面一致：2×/4×/6×/8×/10× = 40%/25%/15%/10%/10%，亮灯点位每局随机且<b>每局每盘至少 1 个亮灯槽</b>（debuff 与减灯遗物也不会归零）。难度逐关递增：第 1→30 关目标分 20→1928（首关 20 分；1~9 关 ×1.32/×1.50，10~30 关 ×1.08/×1.10）、弹射上限 11→6 次；<b>第 10 关起每关附加 1~2 个单关 debuff，通关即消失</b>。机台命中得珠回到冒险弹珠池，关卡得分 = 命中得珠（1 珠 1 分，受遗物百分比加成）；<b>弹珠不足 5 颗或弹射次数用尽未达标即结束并结算</b>。结算按通关数发奖：每关 3 珠 + 5/10/20/30 关里程碑 10/25/50/100 珠（期望约 30–40 珠，另按通关数发小卡）。每关通过后剩余弹珠 100% 继承到下一关（无阈值、无上限），原继承加成遗物改为进入下一关时额外补给弹珠（可叠加），<b>必须先三选一遗物（40 件，以百分比加成为主），或点「50弹珠」，完成后才可继续发射</b>。历史最好：<b>'+save.rogueBest+' / '+RG_STAGE_MAX+' 关</b>。</p>';
   box.appendChild(top);
   if(!rg){
     const s=document.createElement('div');s.className='rg-stats';
-    s.innerHTML='<div class="rg-stat"><span>门票</span><b>50 珠</b></div><div class="rg-stat"><span>起始弹珠</span><b>'+RG_START+' 颗</b></div><div class="rg-stat"><span>首关弹射</span><b>11 次</b></div><div class="rg-stat"><span>继承阈值</span><b>30 颗</b></div><div class="rg-stat"><span>遗物品库</span><b>40 件</b></div>';
+    s.innerHTML='<div class="rg-stat"><span>门票</span><b>50 珠</b></div><div class="rg-stat"><span>起始弹珠</span><b>'+RG_START+' 颗</b></div><div class="rg-stat"><span>首关弹射</span><b>11 次</b></div><div class="rg-stat"><span>关卡继承</span><b>100%</b></div><div class="rg-stat"><span>遗物品库</span><b>40 件</b></div>';
     box.appendChild(s);
     const a=document.createElement('div');a.className='rg-actions';
     a.innerHTML='<button class="cta gold" id="rgStartBtn">⚔ 花费 50 弹珠开始冒险</button>';
@@ -3180,6 +3232,7 @@ function renderRogue(){
 /* ---- v45 冒险独立界面：复用同一台弹珠机，切换紫金背景与右侧专属操作栏 ---- */
 function setAdventureView(on){
   const was=adventureView;on=!!on;
+  clearPayout(); // v120 切换主界面/冒险界面前清掉上一池的吐珠动画显示，避免跨池写入
   let aborted=null;
   if(was&&!on)aborted=abortAdventureRound(true); // v116 离开冒险界面：立即停止弹珠发射/飞行/结算动画
   adventureView=on;
@@ -3267,7 +3320,7 @@ function renderAdvSide(){
     s.innerHTML='<div class="rg-stat"><span>门票</span><b>50 珠</b></div><div class="rg-stat"><span>起始弹珠</span><b>'+RG_START+' 颗</b></div><div class="rg-stat"><span>单次最少</span><b>5 颗</b></div><div class="rg-stat"><span>历史最好</span><b>'+save.rogueBest+' 关</b></div>';
     box.appendChild(s);
     const p=document.createElement('p');p.className='adv-tip';
-    p.textContent='用同一台弹珠机拉杆发射，倍率与外面一致（2×/4×/6×/8×/10× = 40%/25%/15%/10%/10%），每局每盘至少 1 个亮灯槽；关卡得分 = 命中得珠（1 珠 1 分，40 件遗物以百分比加成为主），每关后弹珠超 30 颗部分按 65% 继承（上限 150），并须三选一遗物或点「50弹珠」后才可继续发射。弹珠不足 5 颗或弹射次数用尽未达标即结算，按通关数发奖（每关 3 珠 + 里程碑 10/25/50/100，期望约 30 珠）。难度随关卡递增：第 1→30 关目标 20→1928 分（首关 20 分）、弹射次数 11→6 次；第 10 关起每关附加单关负面效果，通关后清除。';
+    p.textContent='用同一台弹珠机拉杆发射，倍率与外面一致（2×/4×/6×/8×/10× = 40%/25%/15%/10%/10%），每局每盘至少 1 个亮灯槽；关卡得分 = 命中得珠（1 珠 1 分，40 件遗物以百分比加成为主），每关通过后剩余弹珠 100% 继承到下一关（无阈值、无上限，部分遗物额外补给弹珠），并须三选一遗物或点「50弹珠」后才可继续发射。弹珠不足 5 颗或弹射次数用尽未达标即结算，按通关数发奖（每关 3 珠 + 里程碑 10/25/50/100，期望约 30–40 珠）。难度随关卡递增：第 1→30 关目标 20→1928 分（首关 20 分）、弹射次数 11→6 次；第 10 关起每关附加单关负面效果，通关后清除。';
     box.appendChild(p);
     const a=document.createElement('div');a.className='rg-actions';
     a.innerHTML='<button class="cta gold" id="advStartBtn">⚔ 花费 50 弹珠进入冒险</button><button class="icon-btn" id="advBackBtn">← 返回主界面</button>';
@@ -3283,7 +3336,7 @@ function renderAdvSide(){
     '<div class="ach-bar" style="margin:4px 0 8px"><i style="width:'+Math.min(100,Math.round(rg.score/rg.goal*100))+'%"></i></div>'+
     '<div class="adv-cond-row"><span>弹射上限</span><b>'+rg.stageLimit+' 次（已用 '+rg.stageShots+'，剩余 '+leftShots+'）</b></div>'+
     '<div class="ach-bar"><i style="width:'+Math.min(100,Math.round(rg.stageShots/rg.stageLimit*100))+'%;background:#c084fc"></i></div>'+
-    '<div class="adv-cond-note">每次发射最少 5 颗；倍率与外面一致（2×/4×/6×/8×/10× = 40%/25%/15%/10%/10%），每局每盘至少 1 个亮灯槽；命中得珠按 1 珠 1 分计入积分（40 件遗物以百分比加成为主）。冒险中不可从主账本转入弹珠，达标即过关，弹珠不足 5 颗或次数用尽仍未达标则结束冒险并按已通关数结算。难度递增：第 1→30 关目标 20→1928 分（首关 20 分）、次数 11→6 次；第 10 关起每关附加单关负面效果，通关后清除。过关继承 65%（上限 150，遗物可提升）。</div>';
+    '<div class="adv-cond-note">每次发射最少 5 颗；倍率与外面一致（2×/4×/6×/8×/10× = 40%/25%/15%/10%/10%），每局每盘至少 1 个亮灯槽；命中得珠按 1 珠 1 分计入积分（40 件遗物以百分比加成为主）。冒险中不可从主账本转入弹珠，达标即过关，弹珠不足 5 颗或次数用尽仍未达标则结束冒险并按已通关数结算。难度递增：第 1→30 关目标 20→1928 分（首关 20 分）、次数 11→6 次；第 10 关起每关附加单关负面效果，通关后清除。过关剩余弹珠 100% 继承到下一关（无上限，原继承加成遗物改为进入下一关额外补给弹珠）。</div>';
   box.appendChild(cd);
   if(rg.view==='relic'){
     const h=document.createElement('h3');h.style.cssText='margin:12px 0 2px;font-size:15px;color:var(--gold)';
