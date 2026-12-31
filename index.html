@@ -1419,8 +1419,12 @@ function stepBall(b,dt,sound=true){
   const m=clamp((b.y-(pegY0-50))/100,0,1),mix=m*m*(3-2*m);
   b.vy+=(3800+(5200-400*sg-3800)*mix)*dt;
   const damp=Math.exp(-(0.60+(0.48-0.02*sg-0.60)*mix)*dt);b.vx*=damp;b.vy*=damp;
-  // 空气阻力（二次）：a = -k|v|v，k=8e-5（v=600 时约 29px/s²）
-  const sp0=Math.hypot(b.vx,b.vy);if(sp0>1){const kd=Math.exp(-8e-5*sp0*dt);b.vx*=kd;b.vy*=kd;}
+  // 空气阻力（二次）：a = -k|v|v，k=8e-5（v=600 时约 29px/s²）；v113 叠加滑动摩擦恒定减速度 SLIDE_FRIC，沿速度反方向模拟小球在玻璃背板与空气中的轻微滚动阻力
+  const sp0=Math.hypot(b.vx,b.vy);
+  if(sp0>1){
+    const kd=Math.exp(-8e-5*sp0*dt);b.vx*=kd;b.vy*=kd;
+    const k2=Math.max(0,1-SLIDE_FRIC*dt/sp0);b.vx*=k2;b.vy*=k2;
+  }
   b.x+=b.vx*dt; b.y+=b.vy*dt;
   // 弹珠区顶部左右圆角碰撞：球撞圆角反弹，左/右内壁向下接直墙
   if(b.y<CORNER_CY){
@@ -1432,7 +1436,7 @@ function stepBall(b,dt,sound=true){
         const nx=-dx/d,ny=-dy/d;
         b.x=cx-nx*maxD;b.y=CORNER_CY-ny*maxD;
         const vn=b.vx*nx+b.vy*ny;
-        if(vn<0){b.vx-=0.92*vn*nx;b.vy-=0.92*vn*ny;} // v96 纯反射耗散，反弹不增能
+        if(vn<0){b.vx-=CR_E*vn*nx;b.vy-=CR_E*vn*ny;} // v96 纯反射耗散，v112 圆角反射 0.90 轻微减速
       }
     };
     corner(WALL_L+CR_WALL,b.x<WALL_L+CR_WALL);
@@ -1440,7 +1444,7 @@ function stepBall(b,dt,sound=true){
   }
   if(b.y<PLAY_TOP+b.r){b.y=PLAY_TOP+b.r;b.vy=Math.abs(b.vy)*0.15;}
   // v94 侧壁内导：贴壁低速下行时按竖直速度给向内分量，避免沿墙一溜儿直落
-  if(b.x<WALL_L+b.r){b.x=WALL_L+b.r;const we=WALL_E;b.vx=Math.max(Math.abs(b.vx)*we,0.20*Math.max(0,b.vy));} // v105 全墙面弹性反弹（WALL_E=0.95），100% 力度撞左壁明显弹回，保留 0.20 侧壁内导避免贴壁零撞
+  if(b.x<WALL_L+b.r){b.x=WALL_L+b.r;const we=WALL_E;b.vx=Math.max(Math.abs(b.vx)*we,0.20*Math.max(0,b.vy));} // v105 全墙面弹性反弹（v112 WALL_E=0.93，撞墙法向减速 7%），100% 力度撞左壁明显弹回，保留 0.20 侧壁内导避免贴壁零撞
   if(b.arc&&(b.y>=pegY0||b.vx>0))b.arc=false; // v99 反向回弹即恢复右隔条，避免右侧钉与内壁间往返卡球
   const rightLimit=(b.y>=RAIL_BALL_JOIN_Y&&!b.arc)?RAIL_LEFT-b.r:WALL_R-b.r; // v99 出膛抛物线越过右隔条，落到首排钉后恢复隔条
   if(b.x>rightLimit){b.x=rightLimit;b.vx=-Math.max(Math.abs(b.vx)*WALL_E,0.20*Math.max(0,b.vy));}
@@ -1468,6 +1472,7 @@ function stepBall(b,dt,sound=true){
         // 能量约束：碰撞后速率不得超过碰撞前；加速只来自下滑重力，上滑重力与阻尼使其减速
         const postSp=Math.hypot(b.vx,b.vy);
         if(postSp>preSp&&postSp>0){const k=preSp/postSp;b.vx*=k;b.vy*=k;}
+        b.vx*=PEG_DAMP;b.vy*=PEG_DAMP; // v112 碰钉轻微减速：每次速率保留 99.2%（动能约 1.6% 损失），模拟真实钢珠碰金属钉
         b.hits++;
         if(sound)pegSound(-vn/600);
         b.flash=1;p.glow=1;
@@ -1506,8 +1511,8 @@ function makeBall(power){
     vx:t.tx*V,vy:t.ty*V,r:ballR,flash:0,trail:[],age:0,hits:0,stall:0,
     glide:false,gStop:0,bounces:0,hitLeft:false,power,arc:true};
 }
-/* 12 槽落点概率参考表：v109 球半径 15.1 / 钉柱半径 6.44（9/8 交错横向 58、纵向 55、顶行 y=352.5、末行 737.5、中心 x=294）/ 全墙面弹性反弹 WALL_E=0.95、弹射区 3800·0.60、钉阵区上行 5600·0.50 / 下行 4800·0.46 / 14 档出膛速度 400→2700 + 14 档力度 × 12000 球共 16.8 万球全量弹射模拟标定（亮灯点位为每局随机，不受此表约束） */
-const slotProb=[0.09854,0.07720,0.07291,0.07394,0.07415,0.08015,0.08834,0.07678,0.07728,0.07394,0.08432,0.12245];
+/* 12 槽落点概率参考表：v113 球半径 15.1 / 钉柱半径 6.44（9/8 交错横向 58、纵向 55、顶行 y=352.5、末行 737.5、中心 x=294）/ 全墙面弹性反弹 WALL_E=0.93、圆角反射 CR_E=0.90、碰钉速率保留 PEG_DAMP=0.992、滑动摩擦 SLIDE_FRIC=30、弹射区 3800·0.60、钉阵区上行 5600·0.50 / 下行 4800·0.46 / 14 档出膛速度 300→2600 + 14 档力度 × 12000 球共 16.8 万球全量弹射模拟标定（亮灯点位为每局随机，不受此表约束） */
+const slotProb=[0.09618,0.07361,0.07130,0.07387,0.07589,0.08118,0.09125,0.07786,0.08060,0.07399,0.08404,0.12023];
 for(const p of PEGS)p.glow=0;
 const MULTIPLIERS=[2,4,6,8,10];
 const MULT_W=[.40,.25,.15,.10,.10];
@@ -1585,11 +1590,13 @@ const railAt=s=>{
 // v87 滑行势能 D(p)=360·((p-35%)/45%)^1.0+20 线性渐进：35%~80% 平均洞位从约 12 号单调左移至 1~2 号，单坑峰值 ≤35%
 // 左壁弹性 0.35 起、88% 以上升至 0.95：85%+ 撞壁强回弹在导轨往返后分散落右侧
 // 导轨速度耗尽且贴近左壁时由末端导向给向右初速 RELEASE_KICK_L，避免贴壁直落第 1 槽
-// v109 HUD 紧凑三行（距下张卡浅蓝进度条、200 珠/张）与机台顶边沿用 v106 位置不动（PLAY_TOP 202/CORNER_CY 274）；钉阵横向 58、纵向 55、顶行 352.5、末行 737.5；槽 798~884 与控制台 892 留 8px 缝隙；发射槽底 884，消除槽底与出珠区空白；8 行左右对称 9/8 交错正圆钉柱（半径 6.44、间距 58/52.5、中心 x=294、两端 x=62/526），打开两端通道；按行力度 200%→75%，法向弹性 min(0.50*rowK,0.96)；碰撞仅改方向并耗散，圆角反射 0.92、侧壁内导 0.10、左上缓冲 0.20；发射槽 RAIL_G=3400/RAIL_F=480（上行减速 3880、回落 3400），14 档出膛速度 375→2650（速度零突变）；弹射区（y<pegY0-50）重力 2200/阻尼 0.55 长滞空慢速远抛，钉阵区上行 5600/0.50、下行 4800/0.46，区域边界与顶点均平滑过渡，内壁反弹 WALL_E=0.95
+// v109 HUD 紧凑三行（距下张卡浅蓝进度条、200 珠/张）与机台顶边沿用 v106 位置不动（PLAY_TOP 202/CORNER_CY 274）；钉阵横向 58、纵向 55、顶行 352.5、末行 737.5；槽 798~884 与控制台 892 留 8px 缝隙；发射槽底 884，消除槽底与出珠区空白；8 行左右对称 9/8 交错正圆钉柱（半径 6.44、间距 58/52.5、中心 x=294、两端 x=62/526），打开两端通道；按行力度 200%→75%，法向弹性 min(0.50*rowK,0.96)；碰撞仅改方向并耗散，v112 碰撞轻微减速：圆角反射 CR_E=0.90、墙面 WALL_E=0.93、碰钉速率保留 PEG_DAMP=0.992、侧壁内导 0.20；v113 滑动摩擦：飞行/滚动沿速度反向恒定减速度 SLIDE_FRIC=30px/s²；发射槽 RAIL_G=3400/RAIL_F=480（上行减速 3880、回落 3400），14 档出膛速度 300→2600（速度零突变）；弹射区（y<pegY0-50）重力 3800/阻尼 0.60 长滞空慢速远抛，钉阵区上行 5600/0.50、下行 4800/0.46，区域边界与顶点均平滑过渡，内壁反弹 WALL_E=0.93
 const RAIL_G=3400,RAIL_F=480,GLIDE_A=1200,GLIDE_ALPHA=0.06,GLIDE_D0=0,GLIDE_D1=400,GLIDE_JIT=140; // v104 上行减速 3300→3880、回落加速 2900→3400
 const GLIDE_DMIN=20,GLIDE_PMAX=0.80,GLIDE_GAMMA=1.0,GLIDE_DMAX=360,GLIDE_LEFT=WALL_L+ballR;
 const GLIDE_E_LO=0.35,GLIDE_E_HI=0.95,GLIDE_E_JIT=0.12,GLIDE_RIGHT_E=0.55,GLIDE_RIGHT_E_JIT=0.16;
-const GLIDE_MIN_KICK=40,GLIDE_MAX_BOUNCE=8,GLIDE_FX_V=560,WALL_E=0.95,RELEASE_KICK_L=550;
+const GLIDE_MIN_KICK=40,GLIDE_MAX_BOUNCE=8,GLIDE_FX_V=560,RELEASE_KICK_L=550;
+const WALL_E=0.93,CR_E=0.90,PEG_DAMP=0.992; // v112 碰墙/圆角/碰钉轻微减速（真实材质恢复系数，不过度耗能）
+const SLIDE_FRIC=30; // v113 滑动摩擦：飞行/滚动中沿速度反向的恒定减速度 30px/s²（v=600 时约 5%/秒，一点点减速，不过度）
 const RELEASE_ARC_V=260; // v97 脱离顶部导轨时保留水平初速，使球以抛物线飞入钉阵
 const releaseArc=(b,dir)=>{const v=RELEASE_ARC_V*(0.85+Math.random()*0.30);if(Math.abs(b.vx)<v)b.vx=dir*v;};
 const PEG_BIAS=6,PEG_JIT=440,PEG_JIT_SLOPE=-900; // v90 横向弹开力度 ×2（v89 为 3/220/-450）
@@ -1599,7 +1606,7 @@ const RAIL_E=2*(RAIL_G*(LAUNCH.y0-railAt(RAIL.len).y)+RAIL_F*RAIL.len);
 const exitU=p=>clamp((p-LAUNCH_MIN)/(1-LAUNCH_MIN),0,1);
 const glideDist=p=>GLIDE_DMAX*Math.pow(clamp((p-LAUNCH_MIN)/(GLIDE_PMAX-LAUNCH_MIN),0,2),GLIDE_GAMMA)+GLIDE_DMIN;
 const glideV0=u=>Math.sqrt(2*GLIDE_A*glideDist(LAUNCH_MIN+u*(1-LAUNCH_MIN))+(GLIDE_A*GLIDE_ALPHA)**2);
-const EXIT_V=[900,700,600,400,1300,1400,1500,500,1900,2400,2600,2200,2500,2700]; // v109 80%-100% 随墙面反弹落点逐步向右飘（均值 4.29→7.82，每档撞壁水平速度 1913~2185）
+const EXIT_V=[300,350,400,600,2050,950,1900,1800,1200,750,1500,1850,2300,2600]; // v113 配合滑动摩擦 30px/s² 重标定，落点渐进与右飘全部保持 // v109 80%-100% 随墙面反弹落点逐步向右飘（均值 4.29→7.82，每档撞壁水平速度 1913~2185）
 const railExitV=p=>{const u=clamp((p-LAUNCH_MIN)/(1-LAUNCH_MIN),0,1),k=u*13,i=Math.min(12,Math.floor(k));return EXIT_V[i]+(EXIT_V[i+1]-EXIT_V[i])*(k-i);};
 const railV0Sq=p=>p<LAUNCH_MIN?RAIL_E*(p/LAUNCH_MIN)*(p/LAUNCH_MIN):RAIL_E+railExitV(p)**2;
 const railH=s=>LAUNCH.y0-railAt(s).y;
