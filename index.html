@@ -102,9 +102,10 @@ button,.tab,.chip,.icon-btn,.relic-card{touch-action:manipulation;-webkit-tap-hi
 .bb-step:hover{border-color:var(--cyan);color:#fff}
 .bb-step:active{background:#2b3f59;transform:scale(.94)}
 .bb-step:disabled{opacity:.4;cursor:not-allowed}
-.bb-step{position:relative}
+.bb-step{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .bb-step::before{content:'';position:absolute;inset:-6px;border-radius:50%}
 .bb-step:disabled::before{display:none}
+@media(pointer:coarse){.bb-step::before{inset:-9px}} /* v141 触屏热区约 40px，更好按 */
 .board-btn{position:absolute;z-index:6;transform:translate(-50%,-50%);touch-action:none;user-select:none;cursor:pointer;
   transition:transform .1s,filter .1s;font-family:inherit}
 .board-btn:active{filter:brightness(1.08)}
@@ -916,7 +917,7 @@ body.adventure .stage{grid-template-columns:minmax(0,1.1fr) minmax(310px,.9fr)}
     </div>
     <div class="btn-row" style="margin-top:16px"><button class="cta" data-close="settingsModal">返回机台</button>
       <button class="icon-btn" id="btnReset2">重置存档</button></div>
-    <div class="set-note" id="appVer" style="margin-top:12px;text-align:center;letter-spacing:.4px">星珠乐园弹珠机 · 版本 v140</div>
+    <div class="set-note" id="appVer" style="margin-top:12px;text-align:center;letter-spacing:.4px">星珠乐园弹珠机 · 版本 v141</div>
   </div>
 </div>
 
@@ -1360,7 +1361,7 @@ const defaultSave=()=>({v:1,marbles:200,bet:5,cards:{},shards:{N:0,R:0,SR:0,SSR:
 const safeNum=(v,def=0,max=1e9)=>{const n=Number(v);return Number.isFinite(n)?clamp(n,0,max):def;};
 const BET_MIN=5,BET_MAX=999; // v130 投珠上限 99→999（点「开始」后、发射前仍可用 − 减注并退回多扣的弹珠）
 const upInt=v=>Math.ceil(Math.round((Number(v)||0)*1e6)/1e6); // v130 弹珠数量必须是整数：带小数的结果向上取整（182.1→183）
-const APP_VERSION='v140'; // v140 版本号（设置弹窗底部展示，每版递增；更新日志只写在 GitHub 仓库「更新日志」文件）
+const APP_VERSION='v141'; // v141 版本号（设置弹窗底部展示，每版递增；更新日志只写在 GitHub 仓库「更新日志」文件）
 function sanitizeSave(o){
   if(!o||o.v!==1||typeof o!=='object')return defaultSave();
   const d=defaultSave(),out=Object.assign({},d);
@@ -3323,45 +3324,63 @@ document.querySelector('.brand').addEventListener('click',()=>{
   }
   else if(brandTaps>=3)toast('再点 '+(5-brandTaps)+' 次补珠…');
 });
-let holdTimer=null,holdAdded=0;
-function clearHold(){if(holdTimer){clearInterval(holdTimer);holdTimer=null;}holdAdded=0;}
+/* v141 加减投珠长按改为「单例长按对象」：同一时刻最多只有一个定时器，到边界自动收手，松手/取消/失焦/切后台在 window 捕获阶段兜底收尾，
+   修复手机端双指同按 ＋/− 或长按到按钮变灰(disabled)后旧定时器泄漏、松手仍无限连发把投珠顶到上限/下限「卡住」的问题 */
+let betHold=null; // {timer,btn,sign,t0,last,added,pid}
+function betHoldLive(){return !!betHold;}
+function clearHold(){
+  const h=betHold;betHold=null;
+  if(h){if(h.timer){clearInterval(h.timer);h.timer=null;}if(h.added>0)persist();}
+}
+function endBetHold(){
+  const h=betHold;if(!h)return;
+  const changed=h.added;clearHold();
+  if(changed>0)toast('本局投入 '+bet+' 珠');
+}
 // 机内无字「－ / ＋」：点按 ±1；长按 0.7s 后每次 ±5、1.5s 后每次 ±25（上限 999）。
 // v130：只要弹珠还没发射（idle/done/spinning/ready 均可）就能减注；已扣珠的 spinning/ready 减注立即退珠，加注立即补扣。
 function bindBetStep(btn,sign){
   btn.addEventListener('pointerdown',e=>{
     e.preventDefault();
+    if(e.pointerType==='mouse'&&e.button!==0)return; // 只响应左键 / 触摸 / 触控笔
+    if(e.isPrimary===false)return; // 多指同时按：只认第一根手指，第二根手指不再另起定时器覆盖前一个
     if(['launching','flying','settling','cards'].includes(phase))return;
-    holdAdded=0;
+    clearHold(); // 兜底：上一段长按若残留先清理，绝不并发两个定时器
+    const h={timer:null,btn,sign,t0:nowMs(),last:0,added:0,pid:e.pointerId};
+    betHold=h;
     try{btn.setPointerCapture(e.pointerId);}catch(err){}
-    const t0=nowMs();let last=t0;
     const step=()=>{
+      if(betHold!==h)return false;
       const rg=rgActive(),pool=rg?rg.marbles:save.marbles;
       const maxCap=rg?rgEffects().betCap:BET_MAX;
-      const elapsed=nowMs()-t0;
+      const elapsed=nowMs()-h.t0;
       const inc=elapsed>=1500?25:(elapsed>=700?5:1);
       let next;
       const freeBet=!!rg&&!!roundItem.free; // v138 冒险免单券本局不占用弹珠
-      if(sign>0){if(bet>=maxCap||(pool<=0&&!freeBet))return;next=Math.min(Math.min(maxCap,freeBet?BET_MAX:bet+pool),bet+inc);}
-      else{if(bet<=BET_MIN)return;next=Math.max(BET_MIN,bet-inc);}
-      if(next===bet)return;
+      if(sign>0){if(bet>=maxCap||(pool<=0&&!freeBet))return false;next=Math.min(Math.min(maxCap,freeBet?BET_MAX:bet+pool),bet+inc);}
+      else{if(bet<=BET_MIN)return false;next=Math.max(BET_MIN,bet-inc);}
+      if(next===bet)return false;
       const diff=next-bet;
       if(!freeBet&&(phase==='ready'||phase==='spinning')){if(rg)rg.marbles-=diff;else save.marbles-=diff;}
-      holdAdded+=Math.abs(diff);bet=next;save.bet=bet;syncUI();
+      h.added+=Math.abs(diff);bet=next;save.bet=bet;syncUI();
+      return true;
     };
-    step();
-    holdTimer=setInterval(()=>{
-      const t=nowMs(),elapsed=t-t0;
-      const gap=elapsed>=1500?25:(elapsed>=700?50:140);
-      if(t-last>=gap){step();last=t;}
+    if(!step()){endBetHold();return;} // 已在边界（弹珠 5 / 上限 / 弹珠用尽）→ 不开定时器
+    h.timer=setInterval(()=>{
+      if(betHold!==h){if(h.timer){clearInterval(h.timer);h.timer=null;}return;} // 已被替换 / 结束的旧定时器自杀
+      const t=nowMs(),gap=t-h.t0>=1500?25:(t-h.t0>=700?50:140);
+      if(t-h.last>=gap){h.last=t;if(!step())endBetHold();} // 走到边界自动收手（不再等可能收不到的 pointerup）
     },25);
   });
-  const end=()=>{if(holdTimer){const changed=holdAdded;clearHold();persist();if(changed>0)toast('本局投入 '+bet+' 珠');}};
-  btn.addEventListener('pointerup',end);
-  btn.addEventListener('pointercancel',end);
-  btn.addEventListener('lostpointercapture',end);
+  btn.addEventListener('lostpointercapture',()=>{if(betHold&&betHold.btn===btn)endBetHold();});
+  btn.addEventListener('contextmenu',e=>e.preventDefault()); // 手机长按不弹系统菜单
 }
 bindBetStep($('mbtnSub'),-1);
 bindBetStep($('mbtnAdd'),1);
+/* v141 全局松手兜底：window 捕获阶段收 pointerup / pointercancel，以及切后台 / 页面隐藏时结束长按 */
+['pointerup','pointercancel'].forEach(ev=>window.addEventListener(ev,()=>{if(betHold)endBetHold();},true));
+window.addEventListener('pagehide',()=>{if(betHold)endBetHold();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&betHold)endBetHold();});
 $('autoFlip').onchange=e=>{save.autoFlip=e.target.checked;persist();toast(save.autoFlip?'已开启自动翻卡':'已关闭自动翻卡');};
 $('btnRank').onclick=()=>{
   $('settingsModal').classList.remove('show');
