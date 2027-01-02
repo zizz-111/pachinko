@@ -879,7 +879,7 @@ body.adventure .stage{grid-template-columns:minmax(0,1.1fr) minmax(310px,.9fr)}
     </div>
     <div class="btn-row" style="margin-top:16px"><button class="cta" data-close="settingsModal">返回机台</button>
       <button class="icon-btn" id="btnReset2">重置存档</button></div>
-    <div class="set-note" id="appVer" style="margin-top:12px;text-align:center;letter-spacing:.4px">星珠乐园弹珠机 · 版本 v138</div>
+    <div class="set-note" id="appVer" style="margin-top:12px;text-align:center;letter-spacing:.4px">星珠乐园弹珠机 · 版本 v139</div>
   </div>
 </div>
 
@@ -1318,7 +1318,7 @@ const defaultSave=()=>({v:1,marbles:200,bet:5,cards:{},shards:{N:0,R:0,SR:0,SSR:
 const safeNum=(v,def=0,max=1e9)=>{const n=Number(v);return Number.isFinite(n)?clamp(n,0,max):def;};
 const BET_MIN=5,BET_MAX=999; // v130 投珠上限 99→999（点「开始」后、发射前仍可用 − 减注并退回多扣的弹珠）
 const upInt=v=>Math.ceil(Math.round((Number(v)||0)*1e6)/1e6); // v130 弹珠数量必须是整数：带小数的结果向上取整（182.1→183）
-const APP_VERSION='v138'; // v138 版本号（设置弹窗底部展示，每版递增；更新日志只写在 GitHub 仓库「更新日志」文件）
+const APP_VERSION='v139'; // v139 版本号（设置弹窗底部展示，每版递增；更新日志只写在 GitHub 仓库「更新日志」文件）
 function sanitizeSave(o){
   if(!o||o.v!==1||typeof o!=='object')return defaultSave();
   const d=defaultSave(),out=Object.assign({},d);
@@ -1834,6 +1834,15 @@ function pickMult(){
   const r=Math.random();let acc=0;
   for(let i=0;i<MULTIPLIERS.length;i++){acc+=MULT_W[i];if(r<acc)return MULTIPLIERS[i];}
   return MULTIPLIERS[MULTIPLIERS.length-1];
+}
+/* v139 倍率轮动动画（主玩法 / 冒险共用）：按 2→4→6→8→10 顺序循环并逐格减速，最后停在 pickMult() 抽中的 target 上；
+   结果只由 pickMult() 决定（40%/25%/15%/10%/10%），动画不再随机跳帧，看到停在哪个就是抽中哪个 */
+function spinSeq(target,quick){
+  const N=MULTIPLIERS.length,ti=Math.max(0,MULTIPLIERS.indexOf(target));
+  const len=quick?12:16,list=[];
+  for(let s=0;s<len;s++)list.push(MULTIPLIERS[(((ti-(len-1-s))%N)+N)%N]);
+  const base=quick?30:42,tail=quick?[70,115,170]:[75,125,195];
+  return {len,list,delay:next=>{const back=len-1-next;return back<tail.length?tail[tail.length-1-back]:base;}};
 }
 const LIT_COUNT={2:4,4:3,6:2,8:1,10:1};
 // 奖励关：累计中奖 BONUS_NEED 次才触发一次，与开局数无关，未中奖不计入
@@ -2435,12 +2444,12 @@ function startRound(){
   tone(440,.06,'square',.04);persist();syncUI();
   let ticks=0;
   const quick=pendingQuickCharge!=null;
-  const maxTicks=quick?6:11;
+  const seq=spinSeq(target,quick); // v139 顺序轮转 + 末段减速，最终帧必为 pickMult() 抽中的 target
   const spin=()=>{
-    spinMult=pickMult();
+    spinMult=seq.list[Math.min(ticks,seq.len-1)];
     renderHud(spinMult,true);tone(500+ticks*35,.04,'triangle',.025);
     ticks++;
-    if(ticks<maxTicks){spinTimer=setTimeout(spin,quick?35+ticks*8:55+ticks*11);}
+    if(ticks<seq.len){spinTimer=setTimeout(spin,seq.delay(ticks));}
     else{
       const rgNow=rgActive(),rgEff=rgNow?rgEffects():null;
       let rgExtra=rgEff?rgEff.litAdd+(rgEff.pity&&rgNow.misses>=rgEff.pity?2:0):0;
@@ -2450,7 +2459,7 @@ function startRound(){
       if(softLit&&chainLit){rgExtra+=1;rgLog('✦ 灯芯联动：流星灯芯 × 连锁灯塔同时触发，亮灯槽再 +1');} // v136 组合加成
       // v125 BOSS 战：熄灯 / 黑潮 / 熔核阶段扣减亮灯槽；弱点槽从本局亮灯槽中随机抽取（必定落在亮灯槽内）
       const bNow=rgNow&&rgNow.boss?rgNow.boss:null,bMods=bNow?rgBossMods(bNow.id,bNow.phase):null;
-      // 冒险倍率与外面统一走 pickMult()（40/25/15/10/10）；comboOf 下限 1 保证冒险每局每盘至少 1 个亮灯槽
+      // 冒险倍率与主界面统一走 pickMult()（40/25/15/10/10）且共用同一段 spinSeq 轮动动画；comboOf 下限 1 保证冒险每局每盘至少 1 个亮灯槽
       mult=target;lit=comboOf(mult,roundBonus.extra+roundItem.lit+rgExtra-(bMods?bMods.litCut:0)); // v138 彩灯扳手（冒险道具）：本局亮灯槽额外 +1
       const litIdx=lit.map((v,i)=>v?i:-1).filter(i=>i>=0);
       if(rgEff){jpSlot=!rgEff.jpNo&&(roundItem.jp||(rgEff.jpLuck&&Math.random()<rgEff.jpLuck)||Math.random()<rgEff.jpRate)&&litIdx.length?litIdx[Math.floor(Math.random()*litIdx.length)]:-1;} // v138 绿灯引信（冒险必出 JP）+ v136 引火灯绒
@@ -4037,7 +4046,7 @@ function advCondNoteHTML(rg){
   if(!rg)return '';
   const bossDef=rg.boss?rgBossById(rg.boss.id):null;
   if(bossDef)return '把 BOSS 血量打空即过关（血量 = 同关目标分 ×2）；BOSS 战不限制弹射次数，可以一直打到击破或弹珠耗尽。BOSS 战会切换专属快节奏 BGM 与专属音效（命中去血、弱点会心、未中、进阶段、击破、开场各不相同）。每次发射最少 5 颗，命中亮灯槽才造成伤害（红圈准星为弱点槽，伤害 ×2；非弱点吃护甲）；命中、未中、进入新阶段时 BOSS 都会开口说话。血量越低 BOSS 会进入更强阶段；弹珠耗尽可向场外借 100 珠一次（结算还 120 珠），已借过仍耗尽则结束冒险。';
-  return '每次发射最少 5 颗；倍率与外面一致（2×/4×/6×/8×/10× = 40%/25%/15%/10%/10%），每局每盘至少 1 个亮灯槽；命中得珠按 1 珠 1 分计入积分（40 件遗物以百分比加成为主，v125 已整体上调）。第 10 / 20 / 30 关为 BOSS 战：血量 = 同关目标分 ×2 且不限制弹射次数（只看弹珠够不够打完），命中亮灯槽才造成伤害，红圈弱点槽 ×2、非弱点吃护甲，低血量进入更强阶段（击破 +15 珠 +1 张小卡）。冒险中不可从主账本自由转入弹珠，达标即过关；弹珠耗尽时每局可向场外借 100 珠一次（结算还 120 珠），借过或次数用尽仍未达标则结束冒险并按已通关数结算（BOSS 关不限次数，仅弹珠耗尽才结束）；过关命中约 1 秒后弹出选遗物窗口。难度递增：第 1→30 关目标 20→1928 分（首关 20 分）、普通关次数 11→6 次；第 10 关起每关附加单关负面效果，通关后清除。过关剩余弹珠 100% 继承到下一关（无上限，原继承加成遗物改为进入下一关额外补给弹珠）。';
+  return '每次发射最少 5 颗；倍率与主界面完全一致（与主界面同一套抽取：2×/4×/6×/8×/10× = 40%/25%/15%/10%/10%，轮动停在哪个就是抽中哪个），每局每盘至少 1 个亮灯槽；命中得珠按 1 珠 1 分计入积分（40 件遗物以百分比加成为主，v125 已整体上调）。第 10 / 20 / 30 关为 BOSS 战：血量 = 同关目标分 ×2 且不限制弹射次数（只看弹珠够不够打完），命中亮灯槽才造成伤害，红圈弱点槽 ×2、非弱点吃护甲，低血量进入更强阶段（击破 +15 珠 +1 张小卡）。冒险中不可从主账本自由转入弹珠，达标即过关；弹珠耗尽时每局可向场外借 100 珠一次（结算还 120 珠），借过或次数用尽仍未达标则结束冒险并按已通关数结算（BOSS 关不限次数，仅弹珠耗尽才结束）；过关命中约 1 秒后弹出选遗物窗口。难度递增：第 1→30 关目标 20→1928 分（首关 20 分）、普通关次数 11→6 次；第 10 关起每关附加单关负面效果，通关后清除。过关剩余弹珠 100% 继承到下一关（无上限，原继承加成遗物改为进入下一关额外补给弹珠）。';
 }
 function openAdvHelp(){
   const rg=save.rogue;if(!rg)return;
