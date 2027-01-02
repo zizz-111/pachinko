@@ -502,12 +502,87 @@ body.adventure .adv-only{display:block}
 .adv-cond-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#c6b6e6}
 .adv-cond-row b{color:#f4e8ff;font-weight:800}
 .adv-cond-note{font-size:11px;color:#a898c8;line-height:1.6;margin-top:8px}
+/* ---- v127 冒险侧栏「?」规则说明按钮 / 弹窗 ---- */
+.adv-side .adv-head h3{display:flex;align-items:center;gap:6px}
+.adv-help-btn{flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:1px solid #f5c451;background:#2a1f45;color:#ffd76a;font-size:13px;font-weight:900;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;margin-left:2px;box-shadow:0 0 8px rgba(245,196,81,.28);transition:.15s}
+.adv-help-btn:hover{background:#3a2a5e;transform:scale(1.08);box-shadow:0 0 12px rgba(245,196,81,.5)}
+.adv-help-btn:active{transform:scale(.96)}
+.adv-help-box{background:#0d1524;border:1px solid #2b3f59;border-radius:12px;padding:12px 14px}
+.adv-help-box .adv-cond-note{margin:0;font-size:13px;line-height:1.85;color:#ded4f5}
+.adv-help-tip{margin-top:10px;font-size:12px;color:#9fb0c9;line-height:1.6}
 .adv-debuff{background:linear-gradient(135deg,#2a0f16,#1a0c14);border:1px solid #e0556b;border-radius:11px;padding:10px 12px;margin:10px 0;box-shadow:0 0 14px rgba(224,85,107,.18)}
 .adv-debuff h4{margin:0 0 6px;font-size:13px;color:#ff8fa0;letter-spacing:.3px}
 .adv-debuff-item{display:flex;align-items:baseline;gap:8px;font-size:12px;color:#ffd7dd;margin:3px 0}
 .adv-debuff-item b{color:#ff6b81;font-weight:800;white-space:nowrap}
 .adv-debuff-item span{color:#f3cdd4}
 .adv-debuff-note{font-size:11px;color:#d9a2ad;line-height:1.5;margin-top:6px}
+/* ---- v125 BOSS 战：侧栏 BOSS 卡 + SVG 模型（相位配色 / 裂纹 / 呼吸 / 狂暴脉动） ---- */
+.boss-card{position:relative;overflow:hidden;border:1px solid #8a3a4c;border-radius:12px;padding:10px 12px 9px;margin:0 0 10px;
+  background:radial-gradient(120% 90% at 20% 0%,#3a1626 0%,#1a0f22 55%,#100a18 100%);box-shadow:inset 0 1px 0 rgba(255,210,140,.14),0 0 18px rgba(224,85,107,.14)}
+.boss-card.ph2{border-color:#c0503a;box-shadow:inset 0 1px 0 rgba(255,210,140,.18),0 0 20px rgba(239,83,80,.26)}
+.boss-card.ph3{border-color:#f5c451;box-shadow:inset 0 1px 0 rgba(255,235,170,.25),0 0 26px rgba(245,196,81,.34);animation:bossRage 1.1s ease-in-out infinite}
+@keyframes bossRage{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
+.boss-stage{display:flex;align-items:center;gap:12px}
+.boss-model{flex:0 0 136px;width:136px;height:98px;position:relative}
+.boss-model svg{width:100%;height:100%;display:block;overflow:visible;animation:bossFloat 3.4s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+@keyframes bossFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.boss-model .boss-aura{animation:bossAura 2.4s ease-in-out infinite;transform-origin:110px 62px}
+@keyframes bossAura{0%,100%{opacity:.62}50%{opacity:.95}}
+.boss-model .boss-flame{animation:bossFlame 1.1s ease-in-out infinite;transform-origin:110px 48px}
+@keyframes bossFlame{0%,100%{transform:scale(1) translateY(0)}50%{transform:scale(1.08,.94) translateY(1px)}}
+.boss-model .boss-core{animation:bossCore 1.6s ease-in-out infinite;transform-origin:110px 96px}
+@keyframes bossCore{0%,100%{opacity:.75;transform:scale(.94)}50%{opacity:1;transform:scale(1.06)}}
+.boss-model .boss-wave{animation:bossWave 2.8s ease-in-out infinite}
+@keyframes bossWave{0%,100%{transform:translateX(0)}50%{transform:translateX(-10px)}}
+.boss-model .boss-crack{opacity:0;transition:opacity .3s}
+.boss-card.ph2 .boss-crack,.boss-card.ph3 .boss-crack{opacity:.95}
+.boss-card.ph2 .boss-model svg,.boss-card.ph3 .boss-model svg{animation:bossFloat 3.4s ease-in-out infinite,bossGlow 1.8s ease-in-out infinite}
+@keyframes bossGlow{0%,100%{filter:drop-shadow(0 6px 10px rgba(0,0,0,.5)) drop-shadow(0 0 0 rgba(255,90,60,0))}50%{filter:drop-shadow(0 6px 10px rgba(0,0,0,.5)) drop-shadow(0 0 9px rgba(255,110,70,.8))}}
+.boss-info{flex:1;min-width:0}
+.boss-tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:1px;padding:2px 7px;border-radius:99px;background:#5a1a2a;color:#ffd0c0;border:1px solid #a84450}
+.boss-name{margin:4px 0 2px;font-size:15px;font-weight:800;color:#ffe9d6;letter-spacing:.4px}
+.boss-sub{font-size:11px;color:#c9a6b0}
+.boss-pips{display:flex;gap:5px;margin:6px 0 5px;align-items:center}
+.boss-pips i{width:20px;height:5px;border-radius:99px;background:#3a2433;border:1px solid #5a3446}
+.boss-pips i.on{background:linear-gradient(90deg,#ef5350,#f5c451);border-color:#f5c451}
+.boss-hp-row{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;color:#d8b8c0}
+.boss-hp-row b{font-size:12.5px;color:#fff0e0;font-variant-numeric:tabular-nums}
+.boss-hp{height:9px;border-radius:99px;background:#2a1622;border:1px solid #5a3446;overflow:hidden;margin:3px 0 6px}
+.boss-hp i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#b71c1c,#ef5350 55%,#f5c451);transition:width .3s}
+.boss-mod{font-size:11px;color:#ffd7a8;line-height:1.55}
+.boss-rule{font-size:11px;color:#c9a6b0;line-height:1.6;margin-top:6px;padding-top:6px;border-top:1px dashed rgba(245,196,81,.25)}
+.boss-weak{display:inline-block;min-width:18px;text-align:center;padding:0 4px;margin:0 2px;border-radius:5px;background:#4a1a1a;color:#ffd0c0;font-weight:800;border:1px solid #a84450}
+.boss-say{display:flex;align-items:baseline;gap:6px;margin-top:7px;padding:6px 9px;border-radius:9px;background:rgba(8,5,14,.78);border:1px solid rgba(255,190,140,.26);font-size:12px;line-height:1.5;color:#ffe9d6;animation:bossSayIn .26s ease-out both}
+@keyframes bossSayIn{0%{opacity:0;transform:translateY(4px)}100%{opacity:1;transform:translateY(0)}}
+.boss-say-who{flex:0 0 auto;font-size:10px;font-weight:800;letter-spacing:.5px;padding:1px 6px;border-radius:99px;background:#4a1a2a;color:#ffd0c0;border:1px solid #a84450;white-space:nowrap}
+.boss-say p{margin:0;min-width:0}
+.boss-say.k-intro{border-color:rgba(255,190,140,.3);color:#f7dfc9}
+.boss-say.k-hit{border-color:rgba(245,196,81,.55);color:#fff3c8}
+.boss-say.k-hit .boss-say-who{background:#5a3a10;border-color:#f5c451;color:#ffe9a8}
+.boss-say.k-weak{border-color:#ff6b81;color:#ffd6dc;box-shadow:0 0 12px rgba(255,90,110,.28)}
+.boss-say.k-weak .boss-say-who{background:#6a1220;border-color:#ff6b81;color:#ffe0e4}
+.boss-say.k-miss{border-color:#4a6b8c;color:#cfe2f4}
+.boss-say.k-miss .boss-say-who{background:#1c3048;border-color:#4a6b8c;color:#d7e9fb}
+.boss-say.k-phase{border-color:#ff8a5c;color:#ffe0cc;box-shadow:0 0 12px rgba(255,120,70,.25)}
+.boss-say.k-break{border-color:#f5c451;color:#fff3c8;box-shadow:0 0 14px rgba(245,196,81,.3)}
+.led-cell b.sm{font-size:clamp(10px,1.45vw,15px);letter-spacing:-.5px}
+@media(max-width:360px){.boss-model{flex-basis:112px;width:112px;height:82px}}
+/* ---- v126 选遗物弹窗（命中后约 1 秒弹出）/ 场外借珠弹窗 ---- */
+#relicModal,#loanModal{z-index:60}
+.modal.relic-modal{position:relative;animation:relicPopIn .32s cubic-bezier(.2,.9,.3,1.15) both;border-color:#8a6a3c;box-shadow:0 24px 80px rgba(0,0,0,.65),0 0 44px rgba(255,200,90,.16)}
+@keyframes relicPopIn{0%{opacity:0;transform:translateY(20px) scale(.93)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.relic-modal h2{color:#ffe9a8}
+.relic-grid-modal{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.relic-grid-modal .relic-card{background:linear-gradient(160deg,#1d1638,#121024);border-color:#8060c0;animation:relicCardIn .36s cubic-bezier(.2,.9,.3,1.2) both}
+.relic-grid-modal .relic-card:hover{border-color:var(--gold);box-shadow:0 0 18px rgba(255,200,80,.28)}
+@keyframes relicCardIn{0%{opacity:0;transform:translateY(16px) scale(.92)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.loan-modal h2{color:#9fe6ff}
+.loan-note{font-size:13px;line-height:1.8;color:#d9d2f0;background:#0e1626;border:1px solid #2b3f59;border-radius:12px;padding:12px 14px}
+.loan-note b{color:#ffd76a}
+.loan-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.loan-actions button{flex:1;min-width:150px}
+.adv-wait{border:1px dashed #7b5bb8;border-radius:12px;padding:12px;text-align:center;color:#ffe08a;font-size:13px;line-height:1.6;margin-top:10px;background:rgba(60,40,110,.25);animation:waitPulse 1.1s ease-in-out infinite}
+@keyframes waitPulse{0%,100%{opacity:.72}50%{opacity:1}}
 body.adventure .adv-side .adv-cond{margin:0 0 10px}
 @media(max-width:860px){body.adventure .adv-side{grid-column:1/-1}}
 /* v70 移动端弹窗与遗物四宫格：置于样式末尾以覆盖前面的 auto-fit 规则 */
@@ -805,10 +880,36 @@ body.adventure .stage{grid-template-columns:minmax(0,1.1fr) minmax(310px,.9fr)}
 <!-- Rogue-like 冒险 -->
 <div class="overlay" id="rogueModal">
   <div class="modal" style="max-width:820px">
-    <div class="row-between"><div><h2>⚔ Rogue-like 冒险</h2><p class="sub">30 关冒险 · 每关先选加成或跳过领 50 珠 · 第10关起单关 debuff · 按通关数发奖（每关 3 珠 + 里程碑 10/25/50/100，期望约 30–40 珠）</p></div>
+    <div class="row-between"><div><h2>⚔ Rogue-like 冒险</h2><p class="sub">30 关冒险 · 起始 200 弹珠 · 过关约 1 秒后弹出遗物三选一（或跳过领 50 珠）· 第10关起单关 debuff · 第 10/20/30 关 BOSS 战（血量上调、不限弹射次数）· 弹珠耗尽可场外借 100 珠一次（结算还 120 珠）· 按通关数发奖（每关 3 珠 + 里程碑 10/25/50/100，期望约 40–55 珠）</p></div>
       <button class="icon-btn" data-close="rogueModal">关闭</button></div>
     <div id="hubRogue"></div>
     <div class="btn-row"><button class="cta" data-close="rogueModal">返回机台</button></div>
+  </div>
+</div>
+
+<!-- v126 选遗物弹窗：命中后约 1 秒弹出（三选一 + 50 珠跳过） -->
+<div class="overlay" id="relicModal">
+  <div class="modal relic-modal" style="max-width:720px">
+    <div class="row-between"><div><h2 id="relicTitle">✨ 通关奖励 · 三选一遗物</h2><p class="sub" id="relicSub"></p></div></div>
+    <div id="relicPickBody"></div>
+  </div>
+</div>
+
+<!-- v126 场外借珠弹窗：弹珠耗尽时每局可借 100 珠一次，结算须还 120 珠 -->
+<div class="overlay" id="loanModal">
+  <div class="modal loan-modal" style="max-width:520px">
+    <div class="row-between"><div><h2>💸 弹珠耗尽 · 场外借珠</h2><p class="sub" id="loanSub"></p></div></div>
+    <div id="loanBody"></div>
+  </div>
+</div>
+
+<!-- v127 冒险规则说明弹窗：由冒险侧栏标题旁「?」打开（原通关条件卡里的长说明） -->
+<div class="overlay" id="advHelpModal">
+  <div class="modal adv-help-modal" style="max-width:560px">
+    <div class="row-between"><div><h2 id="advHelpTitle">❓ 冒险规则说明</h2><p class="sub" id="advHelpSub"></p></div>
+      <button class="icon-btn" data-close="advHelpModal">关闭</button></div>
+    <div id="advHelpBody"></div>
+    <div class="btn-row"><button class="cta" data-close="advHelpModal">知道了</button></div>
   </div>
 </div>
 
@@ -1075,12 +1176,101 @@ const RG_DEBUFF_TABLE=[
   [],[],[],[],[],[],[],[],[],
   ['d_lamp1'],['d_tax1'],['d_quota'],['d_short1'],['d_out'],
   ['d_nojp'],['d_cap'],['d_refund'],['d_lamp2'],['d_tax2'],
-  ['d_short2'],['d_out2'],['d_lamp1','d_tax1'],['d_quota','d_short1'],
+  ['d_out'],['d_out2'],['d_lamp1','d_tax1'],['d_quota','d_short1'], // v128 第 20 关为 BOSS 战（不限弹射）：原 d_short2 换为 d_out 漏珠硬币
   ['d_out','d_nojp'],['d_cap','d_refund'],['d_lamp2','d_tax1'],
   ['d_tax2','d_short1'],['d_out2','d_nojp'],['d_lamp2','d_short1'],
-  ['d_tax2','d_short2']
+  ['d_tax2','d_out'] // v128 第 30 关为 BOSS 战（不限弹射）：原 d_short2 换为 d_out 漏珠硬币
 ];
 const rgDebuffsOf=stage=>(RG_DEBUFF_TABLE[clamp(stage,1,RG_STAGE_MAX)-1]||[]).map(id=>RG_DEBUFFS[id]);
+/* v125 BOSS 战（方案 A）：第 10 / 20 / 30 关替换为 BOSS 关。血条复用「目标分 = rg.goal、伤害 = rg.score」，血量 = 同关目标分 ×RG_BOSS_K；
+   弱点槽从本局亮灯槽中随机抽取（命中 ×crit 伤害），非弱点命中吃护甲 armor；阶段随剩余血量自动切换（ph2 / ph3 阈值为剩余血量比例）
+   v128：血量系数 .85 → 2（基础血量 676 / 1486 / 3856）；BOSS 战不限弹射次数（stageLimit=0 视为不限）；
+         每只 BOSS 增加台词 lines（登场 intro / 命中 hit / 弱点 weak / 未中 miss / 进阶段 phase2·phase3 / 击破 break） */
+const RG_BOSS_K=2;
+const RG_BOSSES={
+  b_lamp:{id:'b_lamp',stage:10,name:'守灯人 · 铜灯像',title:'熄灯的古铜灯像',ph2:.5,ph3:null,
+    base:{litCut:0,armor:.45,crit:2,weakN:2,drain:0,taken:1},p2:{armor:.4,litCut:1},p3:null,
+    phDesc:{2:'熄灯：亮灯槽 −1，护甲 ×0.4'},
+    rule:'命中亮灯槽造成伤害；命中红圈弱点槽伤害 ×2，未命中弱点只造成 ×0.45 伤害。血量 ≤50% 进入二阶段「熄灯」：亮灯槽 −1（护甲 ×0.4）。BOSS 战不限制弹射次数，只看你的弹珠够不够撑到击破。击破奖励：+15 弹珠 · +1 张小卡。',
+    lines:{
+      intro:['……谁又点亮了这盏灯？铜锈之下，我还记得火的味道。','守着这盏灯，已经数不清多少个寒夜了。你，也是来熄灯的吗？','灯影摇曳……持珠者，走近些，让我看看你的火。'],
+      hit:['灯芯晃了一下……无妨，我还有许多盏。','你的珠子，撞不碎这层铜锈。','只熄灭一盏灯而已，继续。','灯油还够，再陪你打几回合。'],
+      weak:['不——别碰那处灯芯！','弱点……被你一眼看穿了吗……','油从裂缝里渗出来了……住手！','灯火一颤，铜身都在发冷……'],
+      miss:['槽口空空，灯焰都懒得理你。','偏了。灯影里，你什么也打不中。','熄灯吧，省些力气。','这一掷，连我的影子都没碰到。'],
+      phase2:['灯……灭了。那么，就用黑暗来招待你。'],
+      break:['灯……终于……可以熄了……谢谢你，替我把火吹灭……']
+    }},
+  b_tide:{id:'b_tide',stage:20,name:'吞珠兽 · 黑潮',title:'吞噬弹珠的深渊巨口',ph2:.5,ph3:null,
+    base:{litCut:0,armor:.4,crit:2,weakN:2,drain:3,taken:1},p2:{armor:.35,litCut:1},p3:null,
+    phDesc:{2:'黑潮：亮灯槽 −1，护甲 ×0.35'},
+    rule:'命中红圈弱点槽伤害 ×2，未命中弱点只造成 ×0.4 伤害；每回合结束吞噬 3 颗冒险弹珠。血量 ≤50% 进入二阶段「黑潮」：亮灯槽 −1（护甲 ×0.35）。BOSS 战不限制弹射次数，但每回合都会吞珠——拖得越久越危险。击破奖励：+15 弹珠 · +1 张小卡。',
+    lines:{
+      intro:['咕噜……好多……亮晶晶的……弹珠……','深渊饿了。潮水，该涨了。','把珠子……喂给我……快……'],
+      hit:['咯嘣——不够，还不够！','嗝……这点儿，塞牙缝都不够。','珠子……进了我的肚子……','咕噜噜……嚼得动，咽得下。'],
+      weak:['烫！……那处……别打那里！','核心被戳到了……咕噜噜……','痛……痛！珠子卡在喉咙里了……','你竟敢……往我嘴里扔滚烫的星珠！'],
+      miss:['掉在地上的，也是我的。','咕噜……潮水替你收下了。','没中？那我可要吞了哦。','嘴张开了，你却没喂进来。'],
+      phase2:['黑潮……漫上来了……把全部弹珠，都交出来！'],
+      break:['咕……吃饱了……终于……吃饱了……']
+    }},
+  b_colossus:{id:'b_colossus',stage:30,name:'星珠巨像',title:'星珠铸成的终局巨像',ph2:.66,ph3:.33,
+    base:{litCut:0,armor:.5,crit:2,weakN:2,drain:0,taken:1},p2:{armor:.5,litCut:1},p3:{armor:.85,crit:2.5,weakN:3,taken:1.5},
+    phDesc:{2:'熔核：亮灯槽 −1',3:'狂暴：弱点 3 个且 ×2.5、护甲破碎、受伤 ×1.5'},
+    rule:'命中红圈弱点槽伤害 ×2，未命中弱点只造成 ×0.5 伤害。血量 ≤66% 进入二阶段「熔核」：亮灯槽 −1；血量 ≤33% 进入三阶段「狂暴」：弱点槽 3 个且 ×2.5、护甲破碎（无减伤）、受到伤害 ×1.5。BOSS 战不限制弹射次数，只看你的弹珠够不够撑到击破。击破奖励：+15 弹珠 · +1 张小卡。',
+    lines:{
+      intro:['三十关的尽头，星珠铸我。你，是来还珠的吗？','检测到持珠者……终局协议启动。','我由千万颗未归的星珠铸成——你手里的，也是。'],
+      hit:['裂纹？无意义。','星砂簌簌落下，我不痛。','一枚弹珠的重量，压不弯终局。','挠痒而已。再来。'],
+      weak:['核心……震动……不可能！','你竟找到了星核的缝隙……','裂了……星纹在裂……！','「弱点」这个词，不该从你口中说出……'],
+      miss:['轨迹偏差 0.7 弧度。再来。','星图早已写定，你打不中。','空击。终局仍在。','你的珠子，连我的星轨都没碰上。'],
+      phase2:['熔核——苏醒。'],
+      phase3:['星核过载——以巨像之躯，碾碎一切！'],
+      break:['星珠……归位……终局……改写……']
+    }}
+};
+const RG_BOSS_BY_STAGE={10:RG_BOSSES.b_lamp,20:RG_BOSSES.b_tide,30:RG_BOSSES.b_colossus};
+const rgBossOf=stage=>RG_BOSS_BY_STAGE[stage]||null;
+const rgBossById=id=>RG_BOSSES[id]||null;
+const rgBossK=stage=>rgBossOf(stage)?RG_BOSS_K:1;
+const rgBossMake=stage=>{const b=rgBossOf(stage);return b?{id:b.id,phase:1,weak:[],turn:0,say:(b.lines&&b.lines.intro&&b.lines.intro[0])||'',sayKind:'intro'}:null;};
+// v128 BOSS 台词：按 kind 从 lines 中随机抽一句（尽量不与上一句重复），写入 rg.boss.say / sayKind 供 BOSS 卡气泡展示
+function rgBossSay(rg,kind){
+  const b=rg&&rg.boss;if(!b)return '';
+  const bd=rgBossById(b.id);if(!bd)return '';
+  const arr=(bd.lines&&bd.lines[kind])||[];
+  b.sayKind=(kind==='phase2'||kind==='phase3')?'phase':kind;
+  if(!arr.length){b.say='';return '';}
+  let t=arr[Math.floor(Math.random()*arr.length)];
+  if(arr.length>1&&t===b.say)t=arr[(arr.indexOf(t)+1)%arr.length];
+  b.say=t;return t;
+}
+function rgBossMods(id,ph){
+  const b=RG_BOSSES[id];if(!b)return {litCut:0,armor:1,crit:1,weakN:0,shotCut:0,drain:0,taken:1};
+  const m=Object.assign({},b.base);
+  if(ph>=2&&b.p2)Object.assign(m,b.p2);
+  if(ph>=3&&b.p3)Object.assign(m,b.p3);
+  return m;
+}
+function rgBossPhaseAt(id,score,goal){
+  const b=RG_BOSSES[id];if(!b)return 1;
+  const rem=goal>0?Math.max(0,1-score/goal):0;
+  if(b.ph3!=null&&rem<=b.ph3)return 3;
+  if(b.ph2!=null&&rem<=b.ph2)return 2;
+  return 1;
+}
+function rgBossSync(rg){
+  if(!rg)return;
+  if(rgBossOf(rg.stage)){if(!rg.boss||rg.boss.id!==rgBossOf(rg.stage).id)rg.boss=rgBossMake(rg.stage);}
+  else rg.boss=null;
+}
+// 阶段切换：写日志 / 横幅 / toast / 震动 / BOSS 阶段台词（v128：BOSS 战不限弹射次数，不再扣弹射上限）
+function rgBossEnterPhase(rg,np){
+  const b=rg.boss;if(!b)return;const bd=rgBossById(b.id);if(!bd)return;
+  b.phase=np;const nm=['','一阶段','二阶段','三阶段'][np];
+  rgBossSay(rg,'phase'+np);
+  rgLog('👹 '+bd.name+' 进入'+nm+'：'+bd.phDesc[np]+(b.say?'「'+b.say+'」':''));
+  banner={text:'👹 '+nm+' · '+bd.name,t:2.0};
+  toast('👹 '+bd.name+' 进入'+nm+'：'+bd.phDesc[np]+(b.say?'「'+b.say+'」':''),true);
+  shake=Math.max(shake,12);tone(180,.25,'sawtooth',.08);
+}
 const defaultSave=()=>({v:1,marbles:200,bet:5,cards:{},shards:{N:0,R:0,SR:0,SSR:0},slot:0,pity:0,cardDry:0,claimed:[],claimedSeries:[],streak:0,lastSlot:-1,stats:{rounds:0,wins:0,earned:0},best:0,totalMarbles:200,score:0,bestMult:0,maxStreak:0,sound:true,bgm:true,bgmVol:1,sfxVol:1,quickStart:false,autoFlip:false,savedAt:'',bonusWins:0,ach:{},achCount:{},rogue:null,rogueBest:0,shop:shopDefault(),mini:{day:'',dailyPlays:0,precisionPlays:0,catchPlays:0,precisionBest:0,catchBest:0,spinBest:0,totalEarned:0}});
 const safeNum=(v,def=0,max=1e9)=>{const n=Number(v);return Number.isFinite(n)?clamp(n,0,max):def;};
 function sanitizeSave(o){
@@ -1150,23 +1340,38 @@ function sanitizeSave(o){
     const db=rgDebuffsOf(stage);
     const dsum=k=>db.reduce((a,d)=>a+(d[k]||0),0);
     const dmul=k=>db.reduce((a,d)=>a*(d[k]!=null?d[k]:1),1);
-    const limit=Math.max(3,RG_SHOTS[stage-1]-dsum('shotCut'));
-    const goalMul=(relics.includes('r_rail')?.9:1)*(relics.includes('r_cap')?1.15:1)*dmul('goalMul');
+    /* v125 BOSS 关：boss 字段白名单（id 固定为本关 BOSS；阶段不可逆，取存档阶段与按剩余血量的较大值） */
+    const bossDef=rgBossOf(stage);
+    let boss=null;
+    if(bossDef){
+      const ob=(r.boss&&typeof r.boss==='object')?r.boss:{};
+      const weak=Array.isArray(ob.weak)?[...new Set(ob.weak.filter(x=>Number.isInteger(x)&&x>=0&&x<SLOT_N))].slice(0,3):[];
+      const say=typeof ob.say==='string'?ob.say.replace(/[<>]/g,'').slice(0,60):'';
+      const sayKind=['intro','hit','weak','miss','phase','break'].indexOf(ob.sayKind)>=0?ob.sayKind:'';
+      boss={id:bossDef.id,phase:clamp(Math.floor(safeNum(ob.phase,1,3)),1,3),weak,turn:Math.floor(clamp(safeNum(ob.turn,0,999),0,999)),say,sayKind};
+    }
+    const goalAdd=(relics.includes('r_rail')?-.14:0)+(relics.includes('r_cap')?.15:0)+(relics.includes('r_flux')?-.12:0)+(relics.includes('r_anchor')?-.25:0)+(relics.includes('r_wide')?-.06:0)+(relics.includes('r_reserve')?-.05:0);
+    const limit=boss?0:Math.max(3,RG_SHOTS[stage-1]-dsum('shotCut')-(relics.includes('r_anchor')?1:0)+(relics.includes('r_reserve')?1:0)); // v128 BOSS 关不限弹射次数（0=不限）
+    const goalMul=Math.max(.35,1+goalAdd)*dmul('goalMul');
     const goalBase=rgGoalBase(stage);
     const logShots=Array.isArray(r.log)?r.log.filter(x=>String(x).startsWith('第 '+stage+' 关 · 落入')).length:0;
-    out.rogue={stage,marbles:Math.floor(safeNum(r.marbles,100,9999)),
-      score:Math.floor(safeNum(r.score,0,1e7)),goal:Math.round(goalBase*goalMul),
+    out.rogue={stage,marbles:Math.floor(safeNum(r.marbles,RG_START,9999)),
+      score:Math.floor(safeNum(r.score,0,1e7)),goal:Math.round(goalBase*goalMul*rgBossK(stage)),boss,
       relics,cleared:Math.floor(safeNum(r.cleared,0,RG_STAGE_MAX)),
       shots:Math.floor(safeNum(r.shots,0,99999)),
-      stageShots:Math.floor(clamp(safeNum(r.stageShots,logShots,99),0,99)),
+      stageShots:Math.floor(clamp(safeNum(r.stageShots,logShots,9999),0,9999)),
       stageLimit:limit,
       misses:Math.floor(safeNum(r.misses,0,9999)),
       streak:Math.floor(safeNum(r.streak,0,999)),freeLeft:Math.floor(safeNum(r.freeLeft,0,20)),
       picks:Array.isArray(r.picks)?r.picks.filter(x=>typeof x==='string'&&/^[a-zA-Z0-9_]{1,32}$/.test(x)).slice(0,3):[],
-      view:r.view==='relic'?'relic':'main',active:r.active===true,
+      loanUsed:(r.loanUsed===true||r.loanUsed===1),
+      loanOwed:(r.loanUsed===true||r.loanUsed===1)?clamp(Math.floor(safeNum(r.loanOwed,0,RG_LOAN_PAY)),0,RG_LOAN_PAY):0,
+      relicAt:r.view==='wait'?clamp(Math.floor(safeNum(r.relicAt,0,Date.now()+60000)),0,Date.now()+60000):0,
+      view:(r.view==='relic'||r.view==='wait'||(r.view==='loan'&&!(r.loanUsed===true||r.loanUsed===1)))?r.view:'main',active:r.active===true,
       log:Array.isArray(r.log)?r.log.map(x=>String(x).slice(0,120)).slice(-8):[]};
     if(r.scoreBase!==1)out.rogue.score=Math.round(out.rogue.score/2);
     out.rogue.scoreBase=1;
+    if(out.rogue.boss)out.rogue.boss.phase=Math.max(out.rogue.boss.phase,rgBossPhaseAt(out.rogue.boss.id,out.rogue.score,out.rogue.goal));
   }
   const dm=defaultSave().mini;
   out.mini=Object.assign({},dm);
@@ -1563,6 +1768,7 @@ function comboOf(mult,extra=0){
 
 /* ---------- 游戏状态 ---------- */
 let phase='idle',bet=5,mult=2,lit=[],ball=null,jpSlot=-1,roundBonus=bonusInfo();
+let bossWeak=[]; // v125 BOSS 战：本局弱点槽索引（从亮灯槽中抽取，绘制红圈准星用；存档镜像在 rg.boss.weak）
 let charging=false,chargeStart=0,power=0,lastTs=0,settleT=0,result=null,autoTimer=null,pendingQuickCharge=null;
 let leverStartY=null,leverCurY=null,leverScale=1,dragPower=0,leverVel=0;
 let particles=[],shake=0,banner=null,machineT=0,leverPull=0,lastResult=null,hitSlot=-1,hitT=0;
@@ -1624,7 +1830,7 @@ const railExitV=p=>{const u=clamp((p-LAUNCH_MIN)/(1-LAUNCH_MIN),0,1),k=u*13,i=Ma
 const railV0Sq=p=>p<LAUNCH_MIN?RAIL_E*(p/LAUNCH_MIN)*(p/LAUNCH_MIN):RAIL_E+railExitV(p)**2;
 const railH=s=>LAUNCH.y0-railAt(s).y;
 let launching=null,launchBall=null,rgShotPower=0,reboundFx=0,physAcc=0;
-const payoutOwner=()=>adventureView&&save.rogue&&(save.rogue.active===true||save.rogue.view==='relic')?'rg':'main';
+const payoutOwner=()=>adventureView&&save.rogue&&(save.rogue.active===true||save.rogue.view!=='main')?'rg':'main';
 function startPayout(win,from){
   const vc=Math.min(win,42),base=from==null?save.marbles-win:from; // v120 默认从「中奖前余额」起算：win 已入账，不再重复计入显示值
   payout={active:win>0,balls:[],emitted:0,vc,step:win/vc,timer:.12,from:base,to:base+win,owner:payoutOwner()};
@@ -1957,7 +2163,7 @@ function exitShop(){setShopView(false);toast('已返回主界面 · 装扮已生
 /* ---------- UI 更新 ---------- */
 let adventureView=false;
 function syncUI(){
-  const rgRelic=adventureView&&save.rogue&&save.rogue.view==='relic'?save.rogue:null;
+  const rgRelic=adventureView&&save.rogue&&save.rogue.view!=='main'?save.rogue:null;
   const rg=rgActive()||rgRelic,pool=rg?rg.marbles:save.marbles;
   // v120 吐珠动画中显示值按动画进度取值（恒 ≤ 真实余额），且仅当动画归属当前弹珠池，避免显示虚高后再掉回
   const shown=(payout.active&&payout.owner===(rg?'rg':'main'))?Math.min(payout.to,Math.round(payout.from+payout.emitted*payout.step)):pool;
@@ -1981,15 +2187,15 @@ function syncUI(){
   if(rg&&adventureView){
     // 冒险独立界面：机台顶部只显示冒险数据，不再显示主游戏弹珠/积分
     $('ledBestLabel').textContent='当前关卡';$('ledBest').textContent=rg.stage+' / '+RG_STAGE_MAX;
-    $('ledTotalLabel').textContent='剩余弹射';$('ledTotal').textContent=Math.max(0,rg.stageLimit-rg.stageShots)+' / '+rg.stageLimit;
+    $('ledTotalLabel').textContent=rg.stageLimit>0?'剩余弹射':'弹射次数';$('ledTotal').textContent=rg.stageLimit>0?(Math.max(0,rg.stageLimit-rg.stageShots)+' / '+rg.stageLimit):('∞·'+rg.stageShots);
     $('ledMarblesLabel').textContent='冒险弹珠';$('ledMarbles').textContent=shown;
-    $('ledScoreLabel').textContent='本关积分';$('ledScore').textContent=rg.score+' / '+rg.goal;
+    $('ledScoreLabel').textContent=rg.boss?'BOSS 伤害':'本关积分';$('ledScore').textContent=rg.score+' / '+rg.goal;$('ledScore').classList.toggle('sm',(rg.score+' / '+rg.goal).length>=10); // v128 四位数血量时自动缩小 LED 字号
     $('brandSub').textContent='⚔ 第 '+rg.stage+'/'+RG_STAGE_MAX+' 关 · 已通关 '+rg.cleared+' 关 · 遗物 '+rg.relics.length+' 件';
   }else{
     $('ledBestLabel').textContent='最高分';$('ledBest').textContent=save.best;
     $('ledTotalLabel').textContent='总弹子';$('ledTotal').textContent=save.totalMarbles;
     $('ledMarblesLabel').textContent='我的弹子';$('ledMarbles').textContent=shown;
-    $('ledScoreLabel').textContent='我的积分';$('ledScore').textContent=save.score;
+    $('ledScoreLabel').textContent='我的积分';$('ledScore').textContent=save.score;$('ledScore').classList.toggle('sm',String(save.score).length>=10);
     if(!adventureView){
       const tt=curEquip('title');
       $('brandSub').textContent=tt?(SHOP_TITLES[tt]||('✦ '+tt)):'拉杆蓄力 · 亮灯中奖 · 收集限定小卡';
@@ -2009,7 +2215,7 @@ function syncUI(){
   const nextHint=rg?'':(roundBonus.active?'':(save.bonusWins>=BONUS_NEED
     ?'（下一局 奖励关 · 亮灯 +'+BONUS_EXTRA+'）'
     :'（中奖 '+save.bonusWins+'/'+BONUS_NEED+' 触发奖励关）'));
-  const rgTag=rg&&adventureView?'【冒险 第'+rg.stage+'/'+RG_STAGE_MAX+'关 · '+rg.score+'/'+rg.goal+'分 · 弹射剩余 '+Math.max(0,rg.stageLimit-rg.stageShots)+'/'+rg.stageLimit+' 次 · 冒险弹珠 '+rg.marbles+' 颗】':'';
+  const rgTag=rg&&adventureView?'【冒险 第'+rg.stage+'/'+RG_STAGE_MAX+'关 · '+rg.score+'/'+rg.goal+'分 · '+(rg.stageLimit>0?('弹射剩余 '+Math.max(0,rg.stageLimit-rg.stageShots)+'/'+rg.stageLimit+' 次'):('弹射不限（已用 '+rg.stageShots+' 次）'))+' · 冒险弹珠 '+rg.marbles+' 颗】':'';
   const endHint=adventureView?'':(rg?'（点「⚔ 进入冒险」可结束结算）':nextHint);
   if(adventureView)renderAdvSide();
 }
@@ -2043,8 +2249,8 @@ function startRound(){
   if(phase==='launching'||phase==='flying'||phase==='settling'||phase==='ready'||phase==='spinning'||phase==='cards'||charging)return;
   clearTimeout(spinTimer);
   const rg=rgActive(),pool=rg?rg.marbles:save.marbles;
-  if(rg&&rg.stageShots>=rg.stageLimit){pendingQuickCharge=null;rgFail('弹射次数用尽');return;}
-  if(rg&&rg.marbles<5){pendingQuickCharge=null;rgFail('弹珠耗尽');return;}
+  if(rg&&rg.stageLimit>0&&rg.stageShots>=rg.stageLimit){pendingQuickCharge=null;rgFail('弹射次数用尽');return;} // v128 BOSS 关 stageLimit=0：不限次数
+  if(rg&&rg.marbles<5){pendingQuickCharge=null;rgNoMarbles();return;}
   if(pool<5){pendingQuickCharge=null;toast(rg?'冒险弹珠不足 5 颗，冒险结束':'弹珠不足，点「开始」自动补珠');syncUI();return;}
   // v77：沿用上一次设置的投珠数，新存档/重置时初始仍为 5 颗；弹珠不足时仅本局按可用数收敛，不覆盖偏好
   const betCap=rg?rgEffects().betCap:99;
@@ -2073,10 +2279,19 @@ function startRound(){
     else{
       const rgNow=rgActive(),rgEff=rgNow?rgEffects():null;
       const rgExtra=rgEff?rgEff.litAdd+(rgEff.pity&&rgNow.misses>=rgEff.pity?2:0):0;
+      // v125 BOSS 战：熄灯 / 黑潮 / 熔核阶段扣减亮灯槽；弱点槽从本局亮灯槽中随机抽取（必定落在亮灯槽内）
+      const bNow=rgNow&&rgNow.boss?rgNow.boss:null,bMods=bNow?rgBossMods(bNow.id,bNow.phase):null;
       // 冒险倍率与外面统一走 pickMult()（40/25/15/10/10）；comboOf 下限 1 保证冒险每局每盘至少 1 个亮灯槽
-      mult=target;lit=comboOf(mult,roundBonus.extra+rgExtra);
+      mult=target;lit=comboOf(mult,roundBonus.extra+rgExtra-(bMods?bMods.litCut:0));
       const litIdx=lit.map((v,i)=>v?i:-1).filter(i=>i>=0);
       jpSlot=!rgEff||!rgEff.jpNo?Math.random()<(rgEff?rgEff.jpRate:.08)&&litIdx.length?litIdx[Math.floor(Math.random()*litIdx.length)]:-1:-1;
+      bossWeak=[];
+      if(bNow){
+        const pool=litIdx.slice();
+        for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=pool[i];pool[i]=pool[j];pool[j]=t;}
+        for(let i=0;i<Math.min(bMods.weakN,pool.length);i++)bossWeak.push(pool[i]);
+        bossWeak.sort((a,b)=>a-b);bNow.weak=bossWeak.slice();
+      }
       phase='ready';banner={text:roundBonus.active?'奖励关 · 点位+2':mult+'×',t:roundBonus.active?1.5:1.1};
       if(roundBonus.active)toast('✨ 奖励关：本局亮灯点位 +'+roundBonus.extra,true);
       renderHud(mult,false);syncUI();tone(760,.12,'triangle',.07);
@@ -2126,42 +2341,65 @@ function rgSettle(slot,rg){
   if(hit&&eff.winStar&&Math.random()<eff.winStar){win*=2;rgLog('幸运标定：得珠 ×2');}
   const px=SLOT_X0+slot*SLOT_W+SLOT_W/2,py=SLOT_TOP+55;
   spawnParticles(px,py,hit?(jp?'#3ee89a':'#ffd447'):'#7fd8ff',hit?28:8);
-  let pts=0;
+  const bs=rg.boss||null,bd=bs?rgBossById(bs.id):null,bm=bs?rgBossMods(bs.id,bs.phase):null;
+  let pts=0,bossWeakHit=false,bossUp=0;
   if(hit){
     rg.marbles+=win;rg.misses=0;rg.streak++;
     pts=win*eff.scoreMul;
     if(eff.scoreAdd)pts*=1+eff.scoreAdd;
     if(eff.star&&Math.random()<eff.star)pts*=2;
     if(eff.spot&&Math.random()<eff.spot)pts*=2;
-    if(eff.gear&&rg.streak>=2)pts*=1+Math.min(1,(rg.streak-1)*eff.gearStep);
-    if(eff.gold&&rgShotPower>=.999)pts*=2;
-    if(eff.soft&&rgShotPower<=.351)pts*=1.3;
-    if(eff.soft2&&rgShotPower<=.451)pts*=1.5;
-    if(eff.surge&&rg.streak>=3)pts*=1.5;
+    if(eff.gear&&rg.streak>=2)pts*=1+Math.min(eff.gearCap||1,(rg.streak-1)*eff.gearStep);
+    if(eff.gold&&rgShotPower>=.999)pts*=2.5;
+    if(eff.soft&&rgShotPower<=.351)pts*=1.5;
+    if(eff.soft2&&rgShotPower<=.451)pts*=1.8;
+    if(eff.surge&&rg.streak>=3)pts*=1.8;
     if(eff.multAdd)pts*=1+eff.multAdd*.25;
     if(eff.edge&&(slot===0||slot===SLOT_N-1))pts*=eff.edgeMul;
-    pts=Math.round(pts);rg.score+=pts;
+    pts=Math.round(pts);
+    // v125 BOSS 战：弱点槽会心 ×crit；非弱点吃护甲 armor；三阶段「狂暴」受伤 ×taken
+    if(bs){
+      bossWeakHit=(bs.weak||[]).indexOf(slot)>=0;
+      if(bossWeakHit)pts=Math.round(pts*bm.crit);
+      else if(bm.armor!==1)pts=Math.round(pts*bm.armor);
+      if(bm.taken!==1)pts=Math.round(pts*bm.taken);
+      pts=Math.max(1,pts);
+      bossUp=rgBossPhaseAt(bs.id,rg.score+pts,rg.goal);
+    }
+    rg.score+=pts;rg.hitAt=Date.now(); // v126 记录命中时刻：选遗物弹窗在命中后约 1 秒弹出
     if(eff.bounce&&Math.random()<eff.bounce){const back=Math.max(1,Math.round(bet*eff.refundPct));rg.marbles+=back;rgLog('滚珠轴承返还 '+back+' 珠');}
     if(freeBonus>0)rgLog('玻璃珠囊 +'+Math.round(bet*mult*freeBonus)+' 珠');
     achEvent('wins',1);achEvent('earned',win);achEvent('slot'+slot,1);
     if(jp)achEvent('jp',1);
     if(mult===10)achEvent('mult10',1);
     winSound(mult);shake=mult>=10?14:mult>=8?10:5;
-    banner={text:(jp?'JP ×'+eff.jpMult+' ':'')+'+'+win+' 珠 / +'+pts+' 分',t:jp?2.2:1.8};
-    rgLog('第 '+rg.stage+' 关 · 机台命中第 '+(slot+1)+' 槽 '+mult+'×，+'+win+' 珠 / +'+pts+' 分');
+    if(bs){
+      banner={text:(bossWeakHit?'弱点会心 · ':'')+'造成 '+pts+' 伤害',t:jp?2.2:1.8};
+      if(rg.goal-rg.score<=0){rgBossSay(rg,'break');banner={text:'💥 击破 '+bd.name+'！',t:2.4};}
+      else rgBossSay(rg,bossWeakHit?'weak':'hit');
+      rgLog('第 '+rg.stage+' 关 · BOSS「'+bd.name+'」：命中第 '+(slot+1)+' 槽'+(bossWeakHit?'（弱点槽 ×'+bm.crit+'）':'')+'，造成 '+pts+' 伤害（余 '+Math.max(0,rg.goal-rg.score)+'）');
+    }else{
+      banner={text:(jp?'JP ×'+eff.jpMult+' ':'')+'+'+win+' 珠 / +'+pts+' 分',t:jp?2.2:1.8};
+      rgLog('第 '+rg.stage+' 关 · 机台命中第 '+(slot+1)+' 槽 '+mult+'×，+'+win+' 珠 / +'+pts+' 分');
+    }
     log('[冒险] '+mult+'× 命中第'+(slot+1)+'槽，+'+win+' 珠 / +'+pts+' 分',true);
+    if(bs&&bossUp>bs.phase)rgBossEnterPhase(rg,bossUp);
   }else{
     rg.misses++;rg.streak=0;
     if(eff.recycle&&Math.random()<eff.recycle){const back=Math.max(1,Math.round(bet*eff.missRefundPct));rg.marbles+=back;rgLog('回收磁铁返还 '+back+' 珠');}
     if(eff.outPenalty){rg.marbles=Math.max(0,rg.marbles-eff.outPenalty);rgLog('本关负面效果：额外扣 '+eff.outPenalty+' 弹珠');}
+    if(bs)rgBossSay(rg,'miss');
     loseSound();banner={text:'未中奖',t:1.0};
-    rgLog('第 '+rg.stage+' 关 · 机台落入第 '+(slot+1)+' 槽，未中');
+    rgLog('第 '+rg.stage+' 关 · 机台落入第 '+(slot+1)+' 槽，未中'+(bs?'（'+bd.name+'：「'+(bs.say||'')+'」）':''));
     log('[冒险] '+mult+'× 落入第'+(slot+1)+'槽，未中',false);
   }
   result={hit,win,slot,mult};lastResult=result;
   if(hit){hitSlot=slot;hitT=1.6;}
   gainedCards=[];
-  toast(hit?('⚔ 冒险：'+mult+'× 命中！+'+win+' 珠 / +'+pts+' 分'):'⚔ 冒险：未中奖 · 再来一局',hit);
+  if(hit){
+    if(bs)toast(rg.goal-rg.score<=0?('💥 击破 '+bd.name+'！「'+(bs.say||'')+'」'):('👹 对 '+bd.name+' 造成 '+pts+' 伤害'+(bossWeakHit?'（弱点会心）':'')),true);
+    else toast('⚔ 冒险：'+mult+'× 命中！+'+win+' 珠 / +'+pts+' 分',true);
+  }else toast(bs?('👹 '+bd.name+'：「'+(bs.say||'')+'」未中奖'):'⚔ 冒险：未中奖 · 再来一局',false);
   persist();
   if(hit){startPayout(win,rg.marbles-win);syncUI();$('resMarbles').textContent=payout.from;$('ledMarbles').textContent=payout.from;}
   else syncUI();
@@ -2226,10 +2464,18 @@ function autoNext(){
 function afterSettle(){
   if(phase!=='settling')return;
   const rg=rgActive();
-  if(rg){phase='done';syncUI();
-    if(rg.score>=rg.goal)rgClear();
-    else if(rg.stageShots>=rg.stageLimit)rgFail('弹射次数用尽');
-    else if(rg.marbles<5)rgFail('弹珠耗尽');
+  if(rg){phase='done';
+    if(rg.score>=rg.goal){syncUI();rgClear();return;}
+    // v125 BOSS 回合结算：回合数 +1；吞珠兽每回合结束吞珠（可把弹珠吞到 <5 触发「弹珠耗尽」）
+    const b=rg.boss;
+    if(b){
+      b.turn=(b.turn||0)+1;
+      const bm=rgBossMods(b.id,b.phase);
+      if(bm.drain){const d=Math.min(bm.drain,rg.marbles);if(d>0){rg.marbles-=d;rgLog('👹 '+rgBossById(b.id).name+' 吞下 '+d+' 颗弹珠（余 '+rg.marbles+'）');banner={text:'黑潮吞珠 −'+d,t:1.2};}}
+    }
+    syncUI();
+    if(rg.stageLimit>0&&rg.stageShots>=rg.stageLimit)rgFail('弹射次数用尽'); // v128 BOSS 关不限弹射次数，只判弹珠
+    else if(rg.marbles<5)rgNoMarbles();
     return;}
   if(gainedCards.length){phase='cards';syncUI();shopFx();showReveal();return;}
   phase='done';syncUI();
@@ -2375,6 +2621,19 @@ function getGlowSprite(kind){
   else{g.addColorStop(0,'rgba(52,211,153,.6)');g.addColorStop(.55,'rgba(52,211,153,.3)');g.addColorStop(1,'rgba(52,211,153,0)');}
   x.fillStyle=g;x.fillRect(0,0,sz,sz);
   return glowCache[kind]=c;
+}
+let weakSprite=null;
+function getWeakSprite(){ // v125 BOSS 弱点槽准星：红色照准环 + 四向刻度，预渲染 128px 贴图（draw() 内仅 drawImage）
+  if(weakSprite)return weakSprite;
+  const sz=128,c=document.createElement('canvas');c.width=c.height=sz;const x=c.getContext('2d');const c0=sz/2;
+  const ring=(r,st,lw)=>{x.strokeStyle=st;x.lineWidth=lw;x.beginPath();x.arc(c0,c0,r,0,Math.PI*2);x.stroke();};
+  ring(52,'rgba(10,14,26,.85)',8);ring(52,'#ffe9a8',3.2);
+  ring(30,'rgba(10,14,26,.8)',6);ring(30,'#f5c451',2.2);
+  for(let k=0;k<4;k++){const a=k*Math.PI/2,ca=Math.cos(a),sa=Math.sin(a);
+    x.strokeStyle='rgba(10,14,26,.85)';x.lineWidth=8;x.lineCap='round';x.beginPath();x.moveTo(c0+ca*44,c0+sa*44);x.lineTo(c0+ca*60,c0+sa*60);x.stroke();
+    x.strokeStyle='#fff6cf';x.lineWidth=3.2;x.beginPath();x.moveTo(c0+ca*44,c0+sa*44);x.lineTo(c0+ca*60,c0+sa*60);x.stroke();}
+  x.fillStyle='#fff6cf';x.beginPath();x.arc(c0,c0,5,0,Math.PI*2);x.fill();
+  return weakSprite=c;
 }
 const LAMP_R=14,LAMP_HALF=20,lampCache={}; // 灯具贴图覆盖 40 逻辑像素见方（灯半径 14＋外描边留白）
 function getLampSprite(kind){
@@ -2653,6 +2912,9 @@ function draw(now){
     }
     if(on&&perfLvl<1){ctx.save();ctx.globalAlpha=.9;ctx.drawImage(getGlowSprite(jp?'slotJp':'slotRed'),cx-27,SLOT_TOP+12-27,54,54);ctx.restore();}
     ctx.drawImage(getLampSprite(on?(jp?'jp':'on'):'off'),cx-LAMP_HALF,SLOT_TOP+12-LAMP_HALF,LAMP_HALF*2,LAMP_HALF*2);
+    if(on&&bossWeak.length&&bossWeak.indexOf(i)>=0){ // v125 BOSS 弱点槽：红圈准星（预渲染贴图 + 呼吸缩放；降级档仍绘制，保证可玩信息不丢）
+      const wr=18+2.2*Math.sin(machineT*7);ctx.save();ctx.globalAlpha=.78+.22*Math.sin(machineT*7);ctx.drawImage(getWeakSprite(),cx-wr,SLOT_TOP+12-wr,wr*2,wr*2);ctx.restore();
+    }
     if(hitT>0&&i===hitSlot){const a=clamp(hitT/1.6,0,1),sp=(1-a)*16;
       ctx.save();ctx.globalAlpha=a*.9;ctx.drawImage(getGlowSprite(jp?'slotJp':'slotRed'),cx-(22+sp),SLOT_TOP+12-(22+sp),(22+sp)*2,(22+sp)*2);ctx.restore();
       ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=jp?'#34d399':'#e6eef8';ctx.lineWidth=2.4;
@@ -2965,46 +3227,46 @@ function renderAch(){
 }
 /* 40 件 Rogue-like 遗物：以百分比加成为主，效果在 rgEffects() 中汇总 */
 const RELICS=[
-  {id:'r_bag',name:'备用弹袋',r:'N',desc:'进入下一关额外 +8 弹珠'},
-  {id:'r_magnet',name:'磁吸灯座',r:'R',desc:'每关亮灯槽 +1'},
-  {id:'r_prism',name:'双倍棱镜',r:'SR',desc:'命中得分 ×1.5'},
-  {id:'r_copper',name:'铜钉回弹',r:'N',desc:'命中得珠 +10%'},
-  {id:'r_rail',name:'顺滑导轨',r:'N',desc:'关卡目标分 −10%'},
-  {id:'r_stardust',name:'幸运星屑',r:'N',desc:'命中时 15% 概率得分 ×2'},
-  {id:'r_gear',name:'连击齿轮',r:'R',desc:'连续命中每层 +20% 得分（上限 +100%）'},
-  {id:'r_pouch',name:'玻璃珠囊',r:'R',desc:'每关前 3 次发射命中得珠 +25%'},
-  {id:'r_crate',name:'补给木箱',r:'R',desc:'进入下一关额外 +25 弹珠'},
-  {id:'r_spring',name:'保底弹簧',r:'SR',desc:'连续 3 次未中，下一发亮灯槽 +2'},
-  {id:'r_gold',name:'黄金拉杆',r:'SR',desc:'100% 力度发射得分 ×2'},
-  {id:'r_soft',name:'轻推手柄',r:'N',desc:'35% 力度发射得分 ×1.3'},
-  {id:'r_wide',name:'宽阔钉板',r:'R',desc:'每关亮灯槽 +1'},
-  {id:'r_bearing',name:'滚珠轴承',r:'N',desc:'命中时 20% 概率返还本次投入的 50%'},
-  {id:'r_beacon',name:'灯塔核心',r:'SSR',desc:'每关亮灯槽 +2'},
-  {id:'r_neon',name:'霓虹倍率',r:'SR',desc:'命中得分 ×1.5'},
-  {id:'r_piggy',name:'储蓄罐',r:'R',desc:'进入下一关额外 +12 弹珠'},
-  {id:'r_edge',name:'精准校准',r:'N',desc:'命中第 1 或第 12 槽得分 ×1.25'},
-  {id:'r_spot',name:'聚光灯',r:'N',desc:'命中时 12% 概率再 ×2 得分'},
-  {id:'r_magnet2',name:'回收磁铁',r:'R',desc:'未中时 35% 概率返还本次投入的 50%'},
-  {id:'r_cap',name:'过载电容',r:'SR',desc:'得分 ×1.8，但关卡目标分 +15%'},
-  {id:'r_horn',name:'丰饶之角',r:'SSR',desc:'命中得珠 +25%'},
-  {id:'r_charm',name:'星尘护符',r:'R',desc:'进入下一关额外 +10 弹珠'},
-  {id:'r_crown',name:'终局王冠',r:'SSR',desc:'通关第 30 关额外 +3 张小卡与 +80 弹珠'},
-  {id:'r_reserve',name:'备用弹匣',r:'N',desc:'每关弹射次数 +1'},
-  {id:'r_turbo',name:'涡轮增压',r:'R',desc:'命中得分 +20%'},
-  {id:'r_lucky',name:'幸运标定',r:'N',desc:'命中时 12% 概率得珠 ×2'},
-  {id:'r_focus',name:'聚焦透镜',r:'R',desc:'亮灯槽 −1，但命中得分 ×1.4'},
-  {id:'r_overflow',name:'溢流阀',r:'SR',desc:'绿灯 JP 出现率 8%→16%'},
-  {id:'r_flow',name:'顺流导轨',r:'N',desc:'命中得珠 +12%'},
-  {id:'r_rebound',name:'反弹护圈',r:'R',desc:'未中时 25% 概率返还本次投入的 30%'},
-  {id:'r_surge',name:'浪涌电容',r:'SR',desc:'连续命中 3 次起，得分 ×1.5'},
-  {id:'r_precision',name:'精密刻度',r:'R',desc:'≤45% 力度发射得分 ×1.5'},
-  {id:'r_hoard',name:'蓄珠池',r:'R',desc:'进入下一关额外 +15 弹珠（可叠加）'},
-  {id:'r_echo',name:'回声灯阵',r:'SR',desc:'每关首次命中得珠 ×2'},
-  {id:'r_flux',name:'磁通线圈',r:'N',desc:'关卡目标分 −8%'},
-  {id:'r_combo2',name:'多重齿轮',r:'R',desc:'连击每层加成 +10%（20%→30%）'},
-  {id:'r_siphon',name:'虹吸管',r:'SR',desc:'命中得珠 +18%，得分 +10%'},
-  {id:'r_anchor',name:'定海神针',r:'SSR',desc:'关卡目标分 −20%，弹射次数 −1'},
-  {id:'r_jackpot',name:'星辰宝藏',r:'SSR',desc:'绿灯 JP 收益 ×3（原 ×2）'}
+  {id:'r_bag',name:'备用弹袋',r:'N',desc:'进入下一关额外 +15 弹珠'},
+  {id:'r_magnet',name:'磁吸灯座',r:'R',desc:'每关亮灯槽 +1，命中得珠 +8%'},
+  {id:'r_prism',name:'双倍棱镜',r:'SR',desc:'命中得分 ×1.8'},
+  {id:'r_copper',name:'铜钉回弹',r:'N',desc:'命中得珠 +18%'},
+  {id:'r_rail',name:'顺滑导轨',r:'N',desc:'关卡目标分 −14%'},
+  {id:'r_stardust',name:'幸运星屑',r:'N',desc:'命中时 20% 概率得分 ×2'},
+  {id:'r_gear',name:'连击齿轮',r:'R',desc:'连续命中每层 +25% 得分（上限 +125%）'},
+  {id:'r_pouch',name:'玻璃珠囊',r:'R',desc:'每关前 4 次发射命中得珠 +40%'},
+  {id:'r_crate',name:'补给木箱',r:'R',desc:'进入下一关额外 +40 弹珠'},
+  {id:'r_spring',name:'保底弹簧',r:'SR',desc:'连续 2 次未中，下一发亮灯槽 +2'},
+  {id:'r_gold',name:'黄金拉杆',r:'SR',desc:'100% 力度发射得分 ×2.5'},
+  {id:'r_soft',name:'轻推手柄',r:'N',desc:'35% 力度发射得分 ×1.5'},
+  {id:'r_wide',name:'宽阔钉板',r:'R',desc:'每关亮灯槽 +1，关卡目标分 −6%'},
+  {id:'r_bearing',name:'滚珠轴承',r:'N',desc:'命中时 25% 概率返还本次投入的 50%'},
+  {id:'r_beacon',name:'灯塔核心',r:'SSR',desc:'每关亮灯槽 +2，命中得分 +10%'},
+  {id:'r_neon',name:'霓虹倍率',r:'SR',desc:'命中得分 ×1.8'},
+  {id:'r_piggy',name:'储蓄罐',r:'R',desc:'进入下一关额外 +20 弹珠'},
+  {id:'r_edge',name:'精准校准',r:'N',desc:'命中第 1 或第 12 槽得分 ×1.5'},
+  {id:'r_spot',name:'聚光灯',r:'N',desc:'命中时 15% 概率再 ×2 得分'},
+  {id:'r_magnet2',name:'回收磁铁',r:'R',desc:'未中时 45% 概率返还本次投入的 50%'},
+  {id:'r_cap',name:'过载电容',r:'SR',desc:'得分 ×2.2，但关卡目标分 +15%'},
+  {id:'r_horn',name:'丰饶之角',r:'SSR',desc:'命中得珠 +35%'},
+  {id:'r_charm',name:'星尘护符',r:'R',desc:'进入下一关额外 +16 弹珠'},
+  {id:'r_crown',name:'终局王冠',r:'SSR',desc:'通关第 30 关额外 +5 张小卡与 +150 弹珠'},
+  {id:'r_reserve',name:'备用弹匣',r:'N',desc:'每关弹射次数 +1，关卡目标分 −5%'},
+  {id:'r_turbo',name:'涡轮增压',r:'R',desc:'命中得分 +30%'},
+  {id:'r_lucky',name:'幸运标定',r:'N',desc:'命中时 15% 概率得珠 ×2'},
+  {id:'r_focus',name:'聚焦透镜',r:'R',desc:'亮灯槽 −1，但命中得分 ×1.7'},
+  {id:'r_overflow',name:'溢流阀',r:'SR',desc:'绿灯 JP 出现率 8%→20%'},
+  {id:'r_flow',name:'顺流导轨',r:'N',desc:'命中得珠 +18%'},
+  {id:'r_rebound',name:'反弹护圈',r:'R',desc:'未中时 30% 概率返还本次投入的 50%'},
+  {id:'r_surge',name:'浪涌电容',r:'SR',desc:'连续命中 3 次起，得分 ×1.8'},
+  {id:'r_precision',name:'精密刻度',r:'R',desc:'≤45% 力度发射得分 ×1.8'},
+  {id:'r_hoard',name:'蓄珠池',r:'R',desc:'进入下一关额外 +22 弹珠（可叠加）'},
+  {id:'r_echo',name:'回声灯阵',r:'SR',desc:'每关首次命中得珠 ×2.5'},
+  {id:'r_flux',name:'磁通线圈',r:'N',desc:'关卡目标分 −12%'},
+  {id:'r_combo2',name:'多重齿轮',r:'R',desc:'连击每层加成 +15%（25%→40%）'},
+  {id:'r_siphon',name:'虹吸管',r:'SR',desc:'命中得珠 +25%，得分 +15%'},
+  {id:'r_anchor',name:'定海神针',r:'SSR',desc:'关卡目标分 −25%，弹射次数 −1'},
+  {id:'r_jackpot',name:'星辰宝藏',r:'SSR',desc:'绿灯 JP 收益 ×4（原 ×2）'}
 ];
 const RELIC_MAP=Object.fromEntries(RELICS.map(r=>[r.id,r]));
 function relicDetailHTML(rg){
@@ -3030,29 +3292,32 @@ function rgEffects(stage){
   const dflag=k=>db.some(d=>!!d[k]);
   const dmin=k=>db.reduce((a,d)=>Math.min(a,d[k]!=null?d[k]:99),99);
   const half=db.some(d=>d.refundHalf)?.5:1;
-  const scoreAdd=(has('r_turbo')?.20:0)+(has('r_siphon')?.10:0);
-  const ballAdd=(has('r_copper')?.10:0)+(has('r_horn')?.25:0)+(has('r_flow')?.12:0)+(has('r_siphon')?.18:0);
-  const goalAdd=(has('r_rail')?-.10:0)+(has('r_cap')?.15:0)+(has('r_flux')?-.08:0)+(has('r_anchor')?-.20:0);
-  const stageBonus=(has('r_bag')?8:0)+(has('r_piggy')?12:0)+(has('r_charm')?10:0)+(has('r_hoard')?15:0)+(has('r_crate')?25:0); // v119 原继承加成遗物改为进入下一关时额外补给弹珠（可叠加）
+  // v125 遗物加成整体上调（与 v125_mc.js 的 KV.new 一一对应）
+  const scoreAdd=(has('r_turbo')?.30:0)+(has('r_siphon')?.15:0)+(has('r_beacon')?.10:0);
+  const ballAdd=(has('r_copper')?.18:0)+(has('r_horn')?.35:0)+(has('r_flow')?.18:0)+(has('r_siphon')?.25:0)+(has('r_magnet')?.08:0);
+  const goalAdd=(has('r_rail')?-.14:0)+(has('r_cap')?.15:0)+(has('r_flux')?-.12:0)+(has('r_anchor')?-.25:0)+(has('r_wide')?-.06:0)+(has('r_reserve')?-.05:0);
+  const stageBonus=(has('r_bag')?15:0)+(has('r_piggy')?20:0)+(has('r_charm')?16:0)+(has('r_hoard')?22:0)+(has('r_crate')?40:0); // 原继承加成遗物：进入下一关时额外补给弹珠（可叠加）
   return {
     litAdd:(has('r_magnet')?1:0)+(has('r_wide')?1:0)+(has('r_beacon')?2:0)-(has('r_focus')?1:0)+dsum('litAdd'),
-    scoreMul:(has('r_prism')?1.5:1)*(has('r_cap')?1.8:1)*(has('r_neon')?1.5:1)*(has('r_focus')?1.4:1)*dmul('scoreMul'),
+    scoreMul:(has('r_prism')?1.8:1)*(has('r_cap')?2.2:1)*(has('r_neon')?1.8:1)*(has('r_focus')?1.7:1)*dmul('scoreMul'),
     scoreAdd, ballAdd,
     goalMul:Math.max(.35,1+goalAdd)*dmul('goalMul'),
-    star:has('r_stardust')?.15:0, spot:has('r_spot')?.12:0, winStar:has('r_lucky')?.12:0,
-    gear:has('r_gear'), gearStep:.2+(has('r_combo2')?.1:0),
-    free:has('r_pouch')?3:0, freePct:has('r_pouch')?.25*half:0,
-    pity:has('r_spring')?3:0, gold:has('r_gold'), soft:has('r_soft'), soft2:has('r_precision'), surge:has('r_surge'),
-    bounce:has('r_bearing')?.20*half:0, recycle:Math.max(has('r_magnet2')?.35*half:0,has('r_rebound')?.25*half:0),
-    refundPct:.5, missRefundPct:has('r_rebound')?.30*half:.5*half,
-    stageBonus, // v119 冒险继承固定 100%：原比例/上限/阈值/加成字段已全部移除
-    multAdd:has('r_neon')?2:0, edge:has('r_edge'), edgeMul:1.25, crown:has('r_crown'),
-    firstHitMul:has('r_echo')?2:1, jpRate:has('r_overflow')?.16:.08, jpMult:has('r_jackpot')?3:2,
+    star:has('r_stardust')?.20:0, spot:has('r_spot')?.15:0, winStar:has('r_lucky')?.15:0,
+    gear:has('r_gear'), gearStep:.25+(has('r_combo2')?.15:0), gearCap:1.25,
+    free:has('r_pouch')?4:0, freePct:has('r_pouch')?.40*half:0,
+    pity:has('r_spring')?2:0, gold:has('r_gold'), soft:has('r_soft'), soft2:has('r_precision'), surge:has('r_surge'),
+    bounce:has('r_bearing')?.25*half:0, recycle:Math.max(has('r_magnet2')?.45*half:0,has('r_rebound')?.30*half:0),
+    refundPct:.5, missRefundPct:has('r_rebound')?.50*half:.5*half,
+    stageBonus,
+    multAdd:has('r_neon')?3:0, edge:has('r_edge'), edgeMul:1.5, crown:has('r_crown'),
+    firstHitMul:has('r_echo')?2.5:1, jpRate:has('r_overflow')?.20:.08, jpMult:has('r_jackpot')?4:2,
     shotAdd:has('r_reserve')?1:0, shotCut:dsum('shotCut')+(has('r_anchor')?1:0), outPenalty:dsum('outPenalty'),
     betCap:dmin('betCap'), jpNo:dflag('jpNo'), debuffs:db
   };
 }
-const RG_START=100,RG_TICKET=50; // v119 移除继承阈值：过关剩余弹珠 100% 继承
+const RG_START=200,RG_TICKET=50; // v126 起始弹珠 100→200；v119 移除继承阈值：过关剩余弹珠 100% 继承
+const RG_RELIC_DELAY=1000,RG_LOAN_GET=100,RG_LOAN_PAY=120; // v126 命中后约 1 秒弹出遗物窗；弹珠耗尽可场外借 100 珠一次、结算须还 120 珠
+let rgRelicTimer=null;
 const rgActive=()=>adventureView&&save.rogue&&save.rogue.active===true?save.rogue:null;
 // v116 通关门槛整体上调（1 珠 = 1 分口径）：首关 14→20 分，1~9 关 20→307（×1.32 前 5 关、×1.50 后 4 关），10~30 关 338→1928（×1.08 / ×1.10）
 // 30 关目标分：20,26,35,46,61,91,137,205,307,338,365,394,426,460,497,536,579,626,676,743,818,899,989,1088,1197,1317,1448,1593,1752,1928
@@ -3063,8 +3328,8 @@ function rgGoalBase(stage){
   return s<=9?Math.round(20*Math.pow(1.32,Math.min(s-1,4))*Math.pow(1.5,Math.max(0,s-5)))
              :Math.round(338*Math.pow(1.08,Math.min(s-10,9))*Math.pow(1.1,Math.max(0,s-19)));
 }
-function rgGoal(stage,eff){return Math.round(rgGoalBase(stage)*(eff||rgEffects(stage)).goalMul);}
-function rgShotLimit(stage,eff){const e=eff||rgEffects(stage);return Math.max(3,RG_SHOTS[clamp(stage,1,RG_STAGE_MAX)-1]-e.shotCut+e.shotAdd);}
+function rgGoal(stage,eff){return Math.round(rgGoalBase(stage)*rgBossK(stage)*(eff||rgEffects(stage)).goalMul);} // v125 BOSS 关目标分（=血量）×RG_BOSS_K（v128：.85 → 2）
+function rgShotLimit(stage,eff){const st=clamp(stage,1,RG_STAGE_MAX);if(rgBossOf(st))return 0;const e=eff||rgEffects(st);return Math.max(3,RG_SHOTS[st-1]-e.shotCut+e.shotAdd);} // v128 BOSS 关不限弹射次数（0=不限）
 function rgPickOptions(){
   const owned=new Set(save.rogue?save.rogue.relics:[]);
   const pool=RELICS.filter(r=>!owned.has(r.id));
@@ -3082,93 +3347,316 @@ function rgStart(){
   if(save.rogue){toast('已有进行中的冒险，请先结算');return;}
   if(save.marbles<RG_TICKET){toast('入场需要 '+RG_TICKET+' 弹珠，当前不足，可回机台连点左上角「星珠乐园」5 次补珠');return;}
   save.marbles-=RG_TICKET;
+  clearTimeout(rgRelicTimer);rgRelicTimer=null;
   const g1=rgGoal(1,rgEffects()),lim1=rgShotLimit(1);
   save.rogue={stage:1,marbles:RG_START,score:0,goal:g1,stageShots:0,stageLimit:lim1,
     relics:[],cleared:0,shots:0,misses:0,scoreBase:1,
-    streak:0,freeLeft:0,picks:[],view:'main',active:true,
-    log:['第 1 关开始：起始 '+RG_START+' 弹珠，通关条件 '+g1+' 分 / 限 '+lim1+' 次弹射（每次至少 5 颗）']};
+    streak:0,freeLeft:0,picks:[],view:'main',active:true,boss:null,hitAt:0,relicAt:0,loanUsed:false,loanOwed:0,
+    log:['第 1 关开始：起始 '+RG_START+' 弹珠，通关条件 '+g1+' 分 / 限 '+lim1+' 次弹射（每次至少 5 颗）· 第 10/20/30 关为 BOSS 战（血量 ×2 · 不限弹射次数）']};
   persist();syncUI();closePanels();
-  tone(660,.12,'triangle',.07);toast('⚔ 冒险开始：限 '+lim1+' 次弹射内拿到 '+g1+' 分',true);
+  tone(660,.12,'triangle',.07);toast('⚔ 冒险开始：限 '+lim1+' 次弹射内拿到 '+g1+' 分（第 10 关起 BOSS 战不限次数）',true);
 }
 function rgClear(){
   const rg=save.rogue,eff=rgEffects();
+  const wasBoss=rg.boss?rgBossById(rg.boss.id):null;
+  clearTimeout(rgRelicTimer);rgRelicTimer=null;
   rg.cleared++;rg.active=false;
   achEvent('rogueClears',1);
   const carry=rg.marbles, bonus=eff.stageBonus||0; // v119 剩余弹珠 100% 继承（不扣阈值、不设上限），再叠加遗物进入下一关的额外补给
   rg.marbles=carry+bonus;
+  if(wasBoss){rg.marbles+=15;const bc=drawCard();const bsay=(rg.boss&&rg.boss.sayKind==='break'&&rg.boss.say)?('「'+rg.boss.say+'」'):'';rgLog('👑 击破 BOSS「'+wasBoss.name+'」！'+bsay+'战利品 +15 弹珠 · +1 张小卡（'+bc.c.n+'）');}
   rg.score=0;rg.streak=0;rg.misses=0;rg.freeLeft=eff.free;
-  rgLog('✅ 第 '+rg.cleared+' 关通过！100% 继承 '+carry+' 珠'+(bonus?' + 遗物补给 '+bonus+' 珠 → '+rg.marbles+' 珠':''));
+  rgLog('✅ 第 '+rg.cleared+' 关通过！100% 继承 '+carry+' 珠'+(bonus?' + 遗物补给 '+bonus+' 珠':'')+(wasBoss?' + BOSS 战利品 15 珠':'')+' → '+rg.marbles+' 珠');
   save.rogueBest=Math.max(save.rogueBest,rg.cleared);
   if(rg.cleared>=RG_STAGE_MAX){rgFinish();return;}
   rg.stage++;
+  rgBossSync(rg);
   const nextEff=rgEffects(rg.stage);
   rg.goal=rgGoal(rg.stage,nextEff);
   rg.stageShots=0;rg.stageLimit=rgShotLimit(rg.stage,nextEff);
   rg.freeLeft=nextEff.free;
   if(nextEff.debuffs.length)rgLog('⚠ 第 '+rg.stage+' 关负面效果：'+nextEff.debuffs.map(d=>d.name).join('、')+'（仅本关生效，通关后消失）');
+  if(rg.boss)rgLog('👹 第 '+rg.stage+' 关 BOSS 战：'+rgBossById(rg.boss.id).name+' 来袭！血量 '+rg.goal+'（同关目标分 ×2 · 不限弹射次数）'+(rg.boss.say?'「'+rg.boss.say+'」':''));
   rg.picks=rgPickOptions().map(r=>r.id);
-  rg.view='relic';
+  // v126 选遗物改为「命中后约 1 秒」弹窗：扣除命中→结算已消耗的时间，差多少补多少
+  const wait=Math.max(0,RG_RELIC_DELAY-(Date.now()-(rg.hitAt||0)));
+  rg.view='wait';rg.relicAt=Date.now()+wait;rg.hitAt=0;
   persist();syncUI();
-  if(adventureView)renderAdvSide();else openPanel('rogue');
-  toast('⚔ 第 '+rg.cleared+' 关通过！旧 debuff 已清除，请先三选一遗物或跳过拿 50 弹珠',true);
-  [659,784,1046].forEach((f,i)=>tone(f,.14,'triangle',.06,i*.08));
+  if(wait<=0)rgRevealRelic();else rgArmRelicTimer();
 }
-const rgRelicPending=()=>!!(save&&save.rogue&&save.rogue.view==='relic');
+const rgRelicPending=()=>!!(save&&save.rogue&&(save.rogue.view==='relic'||save.rogue.view==='wait'||save.rogue.view==='loan'));
+function rgArmRelicTimer(){
+  const rg=save.rogue;if(!rg||rg.view!=='wait')return;
+  clearTimeout(rgRelicTimer);rgRelicTimer=null;
+  const wait=Math.max(0,Math.min(5000,(rg.relicAt||0)-Date.now()));
+  rgRelicTimer=setTimeout(rgRevealRelic,wait);
+}
+function rgRevealRelic(){
+  const rg=save.rogue;if(!rg||rg.view!=='wait')return;
+  clearTimeout(rgRelicTimer);rgRelicTimer=null;
+  rg.view='relic';rg.relicAt=0;persist();
+  syncUI();rgShowRelic();
+  [659,784,1046].forEach((f,i)=>tone(f,.14,'triangle',.06,i*.08));
+  toast(rg.boss?('⚔ 第 '+rg.cleared+' 关通过！下一关是 BOSS 战，请先三选一遗物或跳过拿 50 弹珠'):('⚔ 第 '+rg.cleared+' 关通过！旧 debuff 已清除，请先三选一遗物或跳过拿 50 弹珠'),true);
+}
+function renderRelicModal(){
+  const rg=save.rogue;if(!rg)return;
+  const bossDef=rg.boss?rgBossById(rg.boss.id):null;
+  $('relicTitle').textContent='✨ 第 '+rg.cleared+' 关通过！三选一遗物'+(bossDef?' · 下一关 BOSS':'');
+  $('relicSub').textContent='下一关 第 '+rg.stage+' / '+RG_STAGE_MAX+' 关'+(bossDef?' · BOSS '+bossDef.name+'（血量 '+rg.goal+'）':' · 目标 '+rg.goal+' 分')+(rg.stageLimit>0?(' · 弹射上限 '+rg.stageLimit+' 次'):' · BOSS 战不限弹射次数')+' · 选完才可继续发射';
+  const b=$('relicPickBody');b.innerHTML='';
+  const g=document.createElement('div');g.className='relic-grid relic-grid-modal';
+  rg.picks.filter(id=>RELIC_MAP[id]).forEach((id,idx)=>{
+    const r=RELIC_MAP[id],d=document.createElement('button');d.className='relic-card';d.style.animationDelay=(idx*50)+'ms';
+    d.innerHTML='<h4>'+r.name+'<span class="relic-rare '+r.r+'">'+r.r+'</span></h4><p>'+r.desc+'</p>';
+    d.onclick=()=>rgPickRelic(id);g.appendChild(d);
+  });
+  const sk=document.createElement('button');sk.className='relic-card';sk.id='relicModalSkipBtn';sk.style.animationDelay='150ms';
+  sk.innerHTML='<h4>50弹珠<span class="relic-rare skip">跳过</span></h4><p>不选加成，直接获得 50 颗弹珠</p>';
+  sk.onclick=rgSkipRelic;g.appendChild(sk);
+  b.appendChild(g);
+}
+function rgShowRelic(){
+  const rg=save.rogue;if(!rg||rg.view!=='relic')return;
+  renderRelicModal();
+  if(!adventureView&&!$('rogueModal').classList.contains('show')){renderRogue();$('rogueModal').classList.add('show');}
+  $('loanModal').classList.remove('show');
+  $('relicModal').classList.add('show');
+}
+function renderLoanModal(){
+  const rg=save.rogue;if(!rg)return;
+  $('loanSub').textContent='第 '+rg.stage+' 关 · '+(rg.stageLimit>0?('剩余弹射 '+Math.max(0,rg.stageLimit-rg.stageShots)+' / '+rg.stageLimit+' 次'):('BOSS 战不限弹射次数（已用 '+rg.stageShots+' 次）'))+' · 当前冒险弹珠 '+rg.marbles+' 颗';
+  $('loanBody').innerHTML='<div class="loan-note">你的冒险弹珠已不足 5 颗。可向场外提款机借 <b>'+RG_LOAN_GET+' 颗弹珠</b>继续本局；结算时须归还 <b>'+RG_LOAN_PAY+' 颗</b>：<b>先从结算奖励中扣，不足部分从主账本弹珠扣</b>（主账本最低扣到 0）。<br>每局冒险<b>只能借一次</b>；借来的弹珠与原有弹珠一样，过关剩余 100% 继承到下一关。</div>'+
+    '<div class="loan-actions"><button class="cta gold" id="loanBorrowBtn">💸 借 '+RG_LOAN_GET+' 弹珠（结算还 '+RG_LOAN_PAY+'）</button><button class="icon-btn" id="loanDeclineBtn">不借，结束冒险并结算</button></div>';
+  $('loanBorrowBtn').onclick=rgBorrow;
+  $('loanDeclineBtn').onclick=rgDeclineLoan;
+}
+function rgShowLoan(){
+  const rg=save.rogue;if(!rg||rg.view!=='loan')return;
+  renderLoanModal();
+  if(!adventureView&&!$('rogueModal').classList.contains('show')){renderRogue();$('rogueModal').classList.add('show');}
+  $('relicModal').classList.remove('show');
+  $('loanModal').classList.add('show');
+}
+function rgResumePrompt(){
+  const rg=save.rogue;if(!rg)return false;
+  if(rg.view==='wait'){rgArmRelicTimer();return true;}
+  if(rg.view==='relic'){rgShowRelic();return true;}
+  if(rg.view==='loan'){rgShowLoan();return true;}
+  return false;
+}
 function rgRelicGate(){
   if(!rgRelicPending())return false;
-  toast('请先选择一项遗物加成，或点「50弹珠」后再继续发射',true);
-  if(adventureView)renderAdvSide();else openPanel('rogue');
+  const rg=save.rogue,v=rg.view;
+  if(v==='wait'){rgArmRelicTimer();return true;}
+  if(v==='relic'){toast('请先选择一项遗物加成，或点「50弹珠」后再继续发射',true);rgShowRelic();return true;}
+  toast('弹珠耗尽：请选择「向场外借 '+RG_LOAN_GET+' 珠」或「结束冒险」',true);rgShowLoan();
   return true;
+}
+function rgNoMarbles(){
+  const rg=save.rogue;if(!rg||rg.view==='loan')return;
+  if(!rg.loanUsed&&(rg.stageLimit<=0||rg.stageShots<rg.stageLimit)&&rg.marbles<5){ // v128 BOSS 关不限弹射次数：弹珠 <5 且未借过即可借
+    rg.view='loan';rg.active=true;persist();syncUI();
+    banner={text:'💸 弹珠耗尽 · 可场外借珠',t:1.6};
+    toast('💸 弹珠耗尽！可向场外借 '+RG_LOAN_GET+' 珠继续（结算还 '+RG_LOAN_PAY+' 珠，每局仅一次）',true);
+    rgShowLoan();
+    return;
+  }
+  rgFail('弹珠耗尽');
+}
+function rgBorrow(){
+  const rg=save.rogue;if(!rg||rg.view!=='loan'||rg.loanUsed)return;
+  rg.loanUsed=true;rg.loanOwed=RG_LOAN_PAY;
+  rg.marbles+=RG_LOAN_GET;rg.view='main';rg.active=true;
+  rgLog('💸 弹珠耗尽：向场外借入 '+RG_LOAN_GET+' 颗弹珠（结算时须归还 '+RG_LOAN_PAY+' 颗，每局仅一次）');
+  persist();syncUI();closePanels();
+  tone(520,.12,'triangle',.07);
+  toast('💸 已借入 '+RG_LOAN_GET+' 颗弹珠 · 结算时须归还 '+RG_LOAN_PAY+' 颗',true);
+}
+function rgDeclineLoan(){
+  const rg=save.rogue;if(!rg||rg.view!=='loan')return;
+  rgLog('放弃场外借珠，冒险结束');
+  rgFinish('弹珠耗尽');
 }
 function rgPickRelic(id){
   const rg=save.rogue;if(!rg||rg.view!=='relic'||!rg.picks.includes(id))return;
+  clearTimeout(rgRelicTimer);rgRelicTimer=null;
   rg.relics.push(id);rg.picks=[];
   achEvent('rogueRelics',1);
   const eff=rgEffects();rg.goal=rgGoal(rg.stage,eff);rg.freeLeft=eff.free;rg.view='main';rg.active=true;
   rg.stageShots=0;rg.stageLimit=rgShotLimit(rg.stage);
-  rgLog('获得遗物「'+RELIC_MAP[id].name+'」 · 第 '+rg.stage+' 关：'+rg.goal+' 分 / 限 '+rg.stageLimit+' 次');
+  rgBossSync(rg);
+  rgLog('获得遗物「'+RELIC_MAP[id].name+'」 · 第 '+rg.stage+' 关：'+rg.goal+' 分 / '+(rg.stageLimit>0?('限 '+rg.stageLimit+' 次'):'BOSS 战不限弹射次数'));
   persist();syncUI();closePanels();
   const nd=rgDebuffsOf(rg.stage);
-  toast('✦ 已获得遗物：'+RELIC_MAP[id].name+'，限 '+rg.stageLimit+' 次弹射内拿 '+rg.goal+' 分'+(nd.length?' · 本关负面：'+nd.map(d=>d.name).join('、'):''),true);
+  toast('✦ 已获得遗物：'+RELIC_MAP[id].name+'，'+(rg.stageLimit>0?('限 '+rg.stageLimit+' 次弹射内拿 '+rg.goal+' 分'):('BOSS 战不限弹射次数，目标 '+rg.goal+' 分'))+(nd.length?' · 本关负面：'+nd.map(d=>d.name).join('、'):''),true);
 }
 function rgSkipRelic(){
   const rg=save.rogue;if(!rg||rg.view!=='relic')return;
+  clearTimeout(rgRelicTimer);rgRelicTimer=null;
   rg.picks=[];
   rg.marbles+=50;
   const eff=rgEffects();rg.goal=rgGoal(rg.stage,eff);rg.freeLeft=eff.free;rg.view='main';rg.active=true;
   rg.stageShots=0;rg.stageLimit=rgShotLimit(rg.stage);
-  rgLog('跳过遗物加成，改领 50 颗冒险弹珠 · 第 '+rg.stage+' 关：'+rg.goal+' 分 / 限 '+rg.stageLimit+' 次');
+  rgBossSync(rg);
+  rgLog('跳过遗物加成，改领 50 颗冒险弹珠 · 第 '+rg.stage+' 关：'+rg.goal+' 分 / '+(rg.stageLimit>0?('限 '+rg.stageLimit+' 次'):'BOSS 战不限弹射次数'));
   persist();syncUI();closePanels();
   const nd=rgDebuffsOf(rg.stage);
-  toast('＋50 颗冒险弹珠（未选遗物） · 第 '+rg.stage+' 关限 '+rg.stageLimit+' 次弹射内拿 '+rg.goal+' 分'+(nd.length?' · 本关负面：'+nd.map(d=>d.name).join('、'):''),true);
+  toast('＋50 颗冒险弹珠（未选遗物） · 第 '+rg.stage+' 关'+(rg.stageLimit>0?('限 '+rg.stageLimit+' 次弹射内拿 '+rg.goal+' 分'):('BOSS 战不限弹射次数，目标 '+rg.goal+' 分'))+(nd.length?' · 本关负面：'+nd.map(d=>d.name).join('、'):''),true);
 }
 function rgFail(reason){
   const rg=save.rogue;if(!rg)return;
-  const why=reason||'弹射次数用尽';
-  rgLog('❌ 第 '+rg.stage+' 关'+why+'（弹射 '+rg.stageShots+'/'+rg.stageLimit+'，余珠 '+rg.marbles+'，积分 '+rg.score+'/'+rg.goal+'），冒险结束');
+  const why=reason||'弹珠耗尽';
+  rgLog('❌ 第 '+rg.stage+' 关'+why+'（已弹射 '+rg.stageShots+' 次'+(rg.stageLimit>0?('/'+rg.stageLimit):'·不限次数')+'，余珠 '+rg.marbles+'，'+(rg.boss?'BOSS 余血 ':'积分 ')+Math.max(0,rg.goal-rg.score)+'/'+rg.goal+'），冒险结束');
   rgFinish(why);
 }
 function rgFinish(reason){
   const rg=save.rogue;if(!rg)return;
+  clearTimeout(rgRelicTimer);rgRelicTimer=null;
   abortAdventureRound(false); // v116 结算/结束时立即停止正在发射或飞行的弹珠
   const cleared=rg.cleared,eff=rgEffects();
-  // v115 奖励曲线：每关 3 珠 + 5/10/20/30 关里程碑 10/25/50/100，王冠 +80。v119（100% 继承 + 遗物补给，10 万局/策略）期望结算：固定投 5 珠≈10.9、随意≈20.4、按需加注≈33.7、熟练≈38.6 珠（v116 旧 65% 继承为 12.8/16.2/30.4/33.7）
+  // v115 奖励曲线：每关 3 珠 + 5/10/20/30 关里程碑 10/25/50/100，王冠 +150 +5 卡。
   let reward=cleared*3+(cleared>=5?10:0)+(cleared>=10?25:0)+(cleared>=20?50:0)+(cleared>=30?100:0);
   let cards=Math.floor(cleared/3)+(cleared>=15?2:0)+(cleared>=30?3:0);
-  if(cleared>=RG_STAGE_MAX&&eff.crown){reward+=80;cards+=3;}
+  if(cleared>=RG_STAGE_MAX&&eff.crown){reward+=150;cards+=5;} // v125 终局王冠上调：+150 珠 +5 卡
+  // v126 场外借珠还款：先扣结算奖励，不足部分扣主账本（最低扣到 0）
+  const gross=reward,debt=Math.max(0,rg.loanOwed||0);
+  let paidReward=0,paidMain=0,waived=0;
+  if(debt>0){
+    paidReward=Math.min(debt,reward);reward-=paidReward;
+    let left=debt-paidReward;
+    if(left>0){paidMain=Math.min(left,Math.max(0,Math.floor(safeNum(save.marbles,0))));save.marbles-=paidMain;left-=paidMain;}
+    waived=left;
+  }
   save.marbles+=reward;
   for(let i=0;i<cards;i++)drawCard();
   save.rogueBest=Math.max(save.rogueBest,cleared);
   save.rogue=null;
   checkMilestones();achSyncCards();persist();syncUI();
-  toast('⚔ 冒险'+(reason?reason+' · ':'')+'结算：通关 '+cleared+' 关 → +'+reward+' 弹珠'+(cards?'、+'+cards+' 张小卡':''),true);
+  const loanTxt=debt?(' · 场外还珠 '+debt+'（奖励扣 '+paidReward+(paidMain?'、主账本扣 '+paidMain:'')+(waived?'、余额不足减免 '+waived:'')+'）→ 实得 +'+reward+' 珠'):(' → +'+reward+' 弹珠');
+  toast('⚔ 冒险'+(reason?reason+' · ':'')+'结算：通关 '+cleared+' 关 · 奖励 +'+gross+' 珠'+loanTxt+(cards?'、+'+cards+' 张小卡':''),true);
   if(adventureView)setAdventureView(false);
   else if($('rogueModal').classList.contains('show'))renderRogue();
+}
+/* ---------- v125 BOSS 模型（SVG 矢量模型：3 只 BOSS 各自独立造型，相位驱动裂纹/发光/呼吸）与 BOSS 卡 ---------- */
+function bossModelSVG(id){
+  if(id==='b_lamp')return `<svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="守灯人 铜灯像">
+<defs>
+<radialGradient id="b1g" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff6c2"/><stop offset=".45" stop-color="#ffb347" stop-opacity=".85"/><stop offset="1" stop-color="#ff6a00" stop-opacity="0"/></radialGradient>
+<linearGradient id="b1b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2a952"/><stop offset=".5" stop-color="#9a5a22"/><stop offset="1" stop-color="#44260c"/></linearGradient>
+<linearGradient id="b1c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9973f"/><stop offset="1" stop-color="#5a3412"/></linearGradient>
+</defs>
+<ellipse cx="110" cy="143" rx="56" ry="5.5" fill="#000" opacity=".45"/>
+<path d="M64 143 h92 l-9 -15 h-74 z" fill="#3a2410" stroke="#6b4420" stroke-width="1.2"/>
+<rect x="76" y="120" width="68" height="9" rx="3" fill="#5a3716"/>
+<path d="M80 120 C72 96 78 78 94 70 L126 70 C142 78 148 96 140 120 Z" fill="url(#b1b)" stroke="#241306" stroke-width="1.6"/>
+<path d="M96 70 L110 80 L124 70" fill="none" stroke="#f0b45c" stroke-width="1.6" opacity=".7"/>
+<circle cx="110" cy="97" r="9.5" fill="#1a0d04" stroke="#e0a45a" stroke-width="1.8"/><circle cx="110" cy="97" r="4.6" fill="#ffb347"/>
+<path d="M62 82 q-12 -5 -17 8 q9 7 19 3 z" fill="url(#b1c)" stroke="#241306" stroke-width="1.2"/>
+<path d="M158 82 q12 -5 17 8 q-9 7 -19 3 z" fill="url(#b1c)" stroke="#241306" stroke-width="1.2"/>
+<path d="M66 82 q-11 18 -3 34 l11 -2 q-4 -14 2 -26 z" fill="url(#b1c)" stroke="#241306" stroke-width="1"/>
+<path d="M154 82 q11 18 3 34 l-11 -2 q4 -14 -2 -26 z" fill="url(#b1c)" stroke="#241306" stroke-width="1"/>
+<circle cx="62" cy="118" r="6" fill="#7a4a1e"/><circle cx="158" cy="118" r="6" fill="#7a4a1e"/>
+<circle cx="110" cy="42" r="42" fill="url(#b1g)" class="boss-aura"/>
+<rect x="100" y="8" width="20" height="6" rx="3" fill="#7a4a1e"/>
+<path d="M102 8 q8 -9 16 0" fill="none" stroke="#d9973f" stroke-width="2.6"/>
+<path d="M84 28 q-5 -8 5 -10 h42 q10 2 5 10 l-5 34 q-2 6 -8 6 h-26 q-6 0 -8 -6 z" fill="#20110a" stroke="#d9973f" stroke-width="2.2"/>
+<path d="M97 20 v46 M110 18 v50 M123 20 v46" stroke="#d9973f" stroke-width="1.5" opacity=".75"/>
+<circle cx="110" cy="48" r="13" fill="url(#b1g)"/>
+<path class="boss-flame" d="M110 35 q7 8 3.5 15 q4 -2 4.5 -7 q4.5 9 -8 16 q-12.5 -7 -8 -16 q.5 5 4.5 7 q-3.5 -7 3.5 -15 z" fill="#ffe08a"/>
+<rect x="92" y="68" width="36" height="6" rx="2.5" fill="#5a3716"/>
+<path class="boss-crack" d="M84 88 l10 6 l-4 10 M134 90 l-8 5 l5 9 M100 76 l4 8 l-3 6" fill="none" stroke="#ffe08a" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>`;
+  if(id==='b_tide')return `<svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="吞珠兽 黑潮">
+<defs>
+<radialGradient id="b2m" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#0f3a52"/><stop offset=".7" stop-color="#08202f"/><stop offset="1" stop-color="#04101a"/></radialGradient>
+<radialGradient id="b2g" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#7ef0ff" stop-opacity=".55"/><stop offset="1" stop-color="#2a9fc0" stop-opacity="0"/></radialGradient>
+<linearGradient id="b2b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c4a66"/><stop offset=".6" stop-color="#0c2537"/><stop offset="1" stop-color="#061320"/></linearGradient>
+<linearGradient id="b2w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14607a"/><stop offset="1" stop-color="#06141e"/></linearGradient>
+</defs>
+<ellipse cx="110" cy="143" rx="74" ry="5.5" fill="#000" opacity=".45"/>
+<path d="M50 106 q-28 -6 -34 -32 q-2 -12 8 -12 q9 0 8 11 q4 20 24 22 z" fill="#0e3247" stroke="#08202f"/>
+<path d="M170 106 q28 -6 34 -32 q2 -12 -8 -12 q-9 0 -8 11 q-4 20 -24 22 z" fill="#0e3247" stroke="#08202f"/>
+<path d="M48 98 q0 -60 62 -60 q62 0 62 60 q0 30 -62 34 q-62 -4 -62 -34 z" fill="url(#b2b)" stroke="#051019" stroke-width="2"/>
+<path d="M84 46 l8 -15 l8 12 M110 41 l8 -17 l8 15 M132 47 l8 -12 l7 12" fill="#1e5170" stroke="#0a1b28" stroke-width="1.2"/>
+<circle cx="110" cy="93" r="40" fill="url(#b2m)" stroke="#2f7896" stroke-width="2.6"/>
+<circle cx="110" cy="93" r="40" fill="url(#b2g)" class="boss-aura"/>
+<circle cx="110" cy="93" r="25" fill="#030b12"/>
+<g fill="#d5eef8" stroke="#06131c" stroke-width=".8">
+<path d="M110 56 l7 14 h-14 z"/>
+<path d="M110 56 l7 14 h-14 z" transform="rotate(45 110 93)"/>
+<path d="M110 56 l7 14 h-14 z" transform="rotate(90 110 93)"/>
+<path d="M110 56 l7 14 h-14 z" transform="rotate(135 110 93)"/>
+<path d="M110 56 l7 14 h-14 z" transform="rotate(180 110 93)"/>
+<path d="M110 56 l7 14 h-14 z" transform="rotate(225 110 93)"/>
+<path d="M110 56 l7 14 h-14 z" transform="rotate(270 110 93)"/>
+<path d="M110 56 l7 14 h-14 z" transform="rotate(315 110 93)"/>
+</g>
+<circle cx="103" cy="96" r="4.6" fill="#cfe4f8" opacity=".85"/><circle cx="117" cy="89" r="3.6" fill="#cfe4f8" opacity=".65"/><circle cx="113" cy="102" r="3" fill="#cfe4f8" opacity=".5"/>
+<ellipse cx="85" cy="62" rx="6.5" ry="3.6" fill="#7ef0ff" transform="rotate(-20 85 62)"/><ellipse cx="135" cy="62" rx="6.5" ry="3.6" fill="#7ef0ff" transform="rotate(20 135 62)"/>
+<path class="boss-wave" d="M16 130 q24 -12 47 0 t47 0 t47 0 t47 0 v14 h-188 z" fill="url(#b2w)" opacity=".92"/>
+<path class="boss-crack" d="M74 58 l12 12 l-4 12 M146 62 l-10 10 l5 9" fill="none" stroke="#ff8f7a" stroke-width="1.6" stroke-linejoin="round"/>
+</svg>`;
+  return `<svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="星珠巨像">
+<defs>
+<linearGradient id="b3s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef3fa"/><stop offset=".45" stop-color="#9fb0c6"/><stop offset="1" stop-color="#3c4c64"/></linearGradient>
+<radialGradient id="b3c" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#7ef0ff"/><stop offset="1" stop-color="#1a6ea8"/></radialGradient>
+<linearGradient id="b3g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#a86a12"/></linearGradient>
+<radialGradient id="b3a" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#7ef0ff" stop-opacity=".35"/><stop offset="1" stop-color="#7ef0ff" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="110" cy="143" rx="66" ry="5.5" fill="#000" opacity=".45"/>
+<circle cx="110" cy="86" r="62" fill="url(#b3a)" class="boss-aura"/>
+<path d="M74 140 h72 l-10 -16 h-52 z" fill="#34415a" stroke="#141c2a" stroke-width="1.6"/>
+<circle cx="64" cy="76" r="18" fill="url(#b3s)" stroke="#18212f" stroke-width="2"/>
+<circle cx="156" cy="76" r="18" fill="url(#b3s)" stroke="#18212f" stroke-width="2"/>
+<circle cx="52" cy="104" r="12.5" fill="url(#b3s)" stroke="#18212f" stroke-width="1.6"/>
+<circle cx="48" cy="124" r="10.5" fill="url(#b3s)" stroke="#18212f" stroke-width="1.6"/>
+<circle cx="168" cy="104" r="12.5" fill="url(#b3s)" stroke="#18212f" stroke-width="1.6"/>
+<circle cx="172" cy="124" r="10.5" fill="url(#b3s)" stroke="#18212f" stroke-width="1.6"/>
+<circle cx="110" cy="94" r="43" fill="url(#b3s)" stroke="#141c2a" stroke-width="2.2"/>
+<path d="M70 112 q40 16 80 0" fill="none" stroke="#18212f" stroke-width="1.4" opacity=".5"/>
+<path d="M74 82 q36 -14 72 0" fill="none" stroke="#18212f" stroke-width="1.2" opacity=".35"/>
+<circle cx="110" cy="97" r="18" fill="#081522" stroke="url(#b3g)" stroke-width="2.8"/>
+<circle cx="110" cy="97" r="12.5" fill="url(#b3c)" class="boss-core"/>
+<circle cx="105" cy="92" r="3.2" fill="#fff" opacity=".9"/>
+<circle cx="110" cy="44" r="21" fill="url(#b3s)" stroke="#141c2a" stroke-width="2.2"/>
+<rect x="96" y="40" width="11" height="5.5" rx="2.5" fill="#7ef0ff"/><rect x="113" y="40" width="11" height="5.5" rx="2.5" fill="#7ef0ff"/>
+<path d="M88 30 l6 -18 l8 10 l8 -18 l8 18 l8 -10 l6 18 z" fill="url(#b3g)" stroke="#6b4408" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="110" cy="17" r="2.8" fill="#fff6cf"/>
+<ellipse cx="110" cy="94" rx="60" ry="14" fill="none" stroke="#7ef0ff" stroke-width="1.2" opacity=".35" transform="rotate(-14 110 94)"/>
+<path class="boss-crack" d="M82 66 l12 12 l-6 11 M138 68 l-9 11 l6 9 M78 100 l10 5 l-3 9" fill="none" stroke="#ffd76a" stroke-width="1.8" stroke-linejoin="round"/>
+</svg>`;
+}
+function bossModText(b){
+  const m=rgBossMods(b.id,b.phase),out=[];
+  if(m.weakN)out.push('弱点槽 '+m.weakN+' 个（伤害 ×'+m.crit+'）');
+  if(m.armor<1)out.push('非弱点护甲 ×'+m.armor);
+  if(m.litCut)out.push('亮灯槽 −'+m.litCut);
+  if(m.drain)out.push('每回合吞 '+m.drain+' 珠');
+  if(m.taken>1)out.push('受到伤害 ×'+m.taken);
+  return out.join(' · ')||'无额外修正';
+}
+function bossCardHTML(rg){
+  const b=rg.boss,bd=b?rgBossById(b.id):null;if(!bd)return '';
+  const pips=Array.from({length:bd.ph3!=null?3:2},(_,i)=>'<i class="'+(i<b.phase?'on':'')+'"></i>').join('');
+  const hp=Math.max(0,rg.goal-rg.score),pct=Math.min(100,Math.max(0,Math.round(rg.score/rg.goal*100)));
+  const sayTxt=b.say||((bd.lines&&bd.lines.intro&&bd.lines.intro[0])||''),sayKind=(b.sayKind||'intro');
+  const sayWho=bd.name.indexOf(' · ')>=0?bd.name.split(' · ').pop():bd.name;
+  const sayHtml=sayTxt?('<div class="boss-say k-'+sayKind+'" data-say="'+sayKind+'"><span class="boss-say-who">'+sayWho+'</span><p>「'+sayTxt+'」</p></div>'):'';
+  return '<div class="boss-stage"><div class="boss-model">'+bossModelSVG(b.id)+'</div>'+
+    '<div class="boss-info"><span class="boss-tag">BOSS · 第 '+rg.stage+' 关</span>'+
+    '<div class="boss-name">'+bd.name+'</div><div class="boss-sub">'+bd.title+'</div>'+
+    '<div class="boss-pips">'+pips+'<span style="font-size:10px;color:#d8b8c0;margin-left:4px">'+['','一阶段','二阶段','三阶段'][b.phase]+'</span></div>'+
+    '<div class="boss-hp-row"><span>BOSS 血量</span><b>'+hp+' / '+rg.goal+'</b></div>'+
+    '<div class="boss-hp"><i style="width:'+pct+'%"></i></div>'+
+    '<div class="boss-mod">'+bossModText(b)+'</div></div></div>'+
+    sayHtml+
+    '<div class="boss-rule">'+bd.rule+'<br>当前弱点槽：'+(b.weak&&b.weak.length?b.weak.map(i=>'<span class="boss-weak">'+(i+1)+'</span>').join(''):'每局发射时从亮灯槽中随机抽取')+'</div>';
 }
 function renderRogue(){
   const box=$('hubRogue'),rg=save.rogue;box.innerHTML='';
   const top=document.createElement('div');top.className='rg-banner';
-  top.innerHTML='<h3>⚔ Rogue-like · 30 关弹珠机冒险</h3><p>入场扣 50 弹珠，Run 起始 '+RG_START+' 弹珠；<em>直接用主游戏弹珠机拉杆发射</em>，每次发射最少 5 颗，<b>每关限定弹射次数</b>，须在次数内达到目标分才过关。冒险倍率与外面一致：2×/4×/6×/8×/10× = 40%/25%/15%/10%/10%，亮灯点位每局随机且<b>每局每盘至少 1 个亮灯槽</b>（debuff 与减灯遗物也不会归零）。难度逐关递增：第 1→30 关目标分 20→1928（首关 20 分；1~9 关 ×1.32/×1.50，10~30 关 ×1.08/×1.10）、弹射上限 11→6 次；<b>第 10 关起每关附加 1~2 个单关 debuff，通关即消失</b>。机台命中得珠回到冒险弹珠池，关卡得分 = 命中得珠（1 珠 1 分，受遗物百分比加成）；<b>弹珠不足 5 颗或弹射次数用尽未达标即结束并结算</b>。结算按通关数发奖：每关 3 珠 + 5/10/20/30 关里程碑 10/25/50/100 珠（期望约 30–40 珠，另按通关数发小卡）。每关通过后剩余弹珠 100% 继承到下一关（无阈值、无上限），原继承加成遗物改为进入下一关时额外补给弹珠（可叠加），<b>必须先三选一遗物（40 件，以百分比加成为主），或点「50弹珠」，完成后才可继续发射</b>。历史最好：<b>'+save.rogueBest+' / '+RG_STAGE_MAX+' 关</b>。</p>';
+  top.innerHTML='<h3>⚔ Rogue-like · 30 关弹珠机冒险</h3><p>入场扣 50 弹珠，Run 起始 '+RG_START+' 弹珠；<em>直接用主游戏弹珠机拉杆发射</em>，每次发射最少 5 颗，<b>每关限定弹射次数</b>，须在次数内达到目标分才过关。冒险倍率与外面一致：2×/4×/6×/8×/10× = 40%/25%/15%/10%/10%，亮灯点位每局随机且<b>每局每盘至少 1 个亮灯槽</b>（debuff 与减灯遗物也不会归零）。难度逐关递增：第 1→30 关目标分 20→1928（首关 20 分；1~9 关 ×1.32/×1.50，10~30 关 ×1.08/×1.10）、普通关弹射上限 11→6 次（BOSS 关血量 = 同关目标分 ×2，且不限制弹射次数）；<b>第 10 关起每关附加 1~2 个单关 debuff，通关即消失</b>；<b>第 10 / 20 / 30 关为 BOSS 战（守灯人·铜灯像 / 吞珠兽·黑潮 / 星珠巨像）</b>：BOSS 血量 = 同关目标分 ×2，命中亮灯槽才造成伤害，红圈弱点槽伤害 ×2、非弱点吃护甲，血量降低会进入更强阶段（熄灯 / 黑潮 / 熔核 / 狂暴），击破额外 +15 珠 +1 张小卡。机台命中得珠回到冒险弹珠池，关卡得分 = 命中得珠（1 珠 1 分，受遗物百分比加成）；<b>弹珠不足 5 颗且本关弹射次数未用尽（BOSS 关不限次数）时，每局可向场外借 100 珠一次（结算时须还 120 珠）；借过、弹射次数用尽或仍未达标即结束并结算（BOSS 关只看弹珠够不够打完）</b>。结算按通关数发奖：每关 3 珠 + 5/10/20/30 关里程碑 10/25/50/100 珠（期望约 40–55 珠，另按通关数发小卡）。每关通过后剩余弹珠 100% 继承到下一关（无阈值、无上限），原继承加成遗物改为进入下一关时额外补给弹珠（可叠加），<b>过关命中约 1 秒后弹出三选一遗物窗口（40 件，以百分比加成为主），或点「50弹珠」，选完才可继续发射</b>。历史最好：<b>'+save.rogueBest+' / '+RG_STAGE_MAX+' 关</b>。</p>';
   box.appendChild(top);
   if(!rg){
     const s=document.createElement('div');s.className='rg-stats';
@@ -3181,21 +3669,32 @@ function renderRogue(){
     return;
   }
   const eff=rgEffects();
+  const bossDef=rg.boss?rgBossById(rg.boss.id):null;
   const s=document.createElement('div');s.className='rg-stats';
-  s.innerHTML='<div class="rg-stat"><span>当前关卡</span><b>'+rg.stage+' / '+RG_STAGE_MAX+'</b></div>'+
+  s.innerHTML='<div class="rg-stat"><span>当前关卡</span><b>'+rg.stage+' / '+RG_STAGE_MAX+(rg.boss?' · BOSS':'')+'</b></div>'+
     '<div class="rg-stat"><span>冒险弹珠</span><b>'+rg.marbles+'</b></div>'+
-    '<div class="rg-stat"><span>本关积分</span><b>'+rg.score+' / '+rg.goal+'</b></div>'+
-    '<div class="rg-stat"><span>剩余弹射</span><b>'+Math.max(0,rg.stageLimit-rg.stageShots)+' / '+rg.stageLimit+' 次</b></div>'+
+    '<div class="rg-stat"><span>'+(rg.boss?'BOSS 血量':'本关积分')+'</span><b>'+(rg.boss?Math.max(0,rg.goal-rg.score)+' / '+rg.goal:rg.score+' / '+rg.goal)+'</b></div>'+
+    '<div class="rg-stat"><span>剩余弹射</span><b>'+(rg.stageLimit>0?(Math.max(0,rg.stageLimit-rg.stageShots)+' / '+rg.stageLimit+' 次'):('不限（已用 '+rg.stageShots+' 次）'))+'</b></div>'+
     '<div class="rg-stat"><span>已通关数</span><b>'+rg.cleared+'</b></div>'+
     '<div class="rg-stat"><span>持有遗物</span><b>'+rg.relics.length+'</b></div>';
   box.appendChild(s);
+  if(bossDef){const bc=document.createElement('div');bc.className='boss-card ph'+rg.boss.phase;bc.innerHTML=bossCardHTML(rg);box.appendChild(bc);}
   const cd0=document.createElement('div');cd0.className='adv-cond';
-  cd0.innerHTML='<h4>🎯 第 '+rg.stage+' 关通关条件</h4>'+
-    '<div class="adv-cond-row"><span>目标积分</span><b>≥ '+rg.goal+' 分（当前 '+rg.score+'）</b></div>'+
-    '<div class="adv-cond-row"><span>弹射上限</span><b>'+rg.stageLimit+' 次（已用 '+rg.stageShots+'，剩余 '+Math.max(0,rg.stageLimit-rg.stageShots)+' 次）</b></div>'+
-    '<div class="adv-cond-note">每次发射最少 5 颗；达到目标分即过关，次数用尽仍未达标则结束冒险。</div>';
+  cd0.innerHTML=bossDef
+    ?('<h4>👹 BOSS 战 · 第 '+rg.stage+' 关</h4>'+
+      '<div class="adv-cond-row"><span>弹射次数</span><b>不限（已用 '+rg.stageShots+' 次）</b></div>'+
+      '<div class="adv-cond-row"><span>BOSS 血量</span><b>'+Math.max(0,rg.goal-rg.score)+' / '+rg.goal+'</b></div>'+
+      '<div class="adv-cond-note">把 BOSS 血量打空即过关；BOSS 战不限制弹射次数，每次发射最少 5 颗，命中亮灯槽才造成伤害（红圈准星为弱点槽）。弹珠耗尽可向场外借 100 珠一次（结算还 120 珠）；借过仍耗尽则结束冒险。</div>')
+    :('<h4>🎯 第 '+rg.stage+' 关通关条件</h4>'+
+      '<div class="adv-cond-row"><span>目标积分</span><b>≥ '+rg.goal+' 分（当前 '+rg.score+'）</b></div>'+
+      '<div class="adv-cond-row"><span>弹射上限</span><b>'+rg.stageLimit+' 次（已用 '+rg.stageShots+'，剩余 '+Math.max(0,rg.stageLimit-rg.stageShots)+' 次）</b></div>'+
+      '<div class="adv-cond-note">每次发射最少 5 颗；达到目标分即过关，次数用尽仍未达标则结束冒险。</div>');
   box.appendChild(cd0);
-  if(rg.view==='relic'){
+  if(rg.view==='wait'||rg.view==='loan'){
+    const w=document.createElement('div');w.className='adv-wait';
+    w.textContent=rg.view==='wait'?('✨ 第 '+rg.cleared+' 关已通过！选遗物窗口 1 秒后弹出…'):('💸 弹珠耗尽！请选择向场外借 '+RG_LOAN_GET+' 珠（结算还 '+RG_LOAN_PAY+' 珠）或结束冒险');
+    box.appendChild(w);
+  }else if(rg.view==='relic'){
     const h=document.createElement('h3');h.style.cssText='margin:10px 0 4px;font-size:15px;color:var(--gold)';
     h.textContent='✨ 三选一遗物（第 '+rg.stage+' 关前 · 选完才可继续发射）';box.appendChild(h);
     const g=document.createElement('div');g.className='relic-grid';
@@ -3241,6 +3740,7 @@ function setAdventureView(on){
   if(adventureView)closePanels();
   if(!adventureView)bet=clamp(save.bet,5,99); // 回主界面恢复主玩法上次投珠数
   syncUI();
+  if(adventureView&&rgRelicPending())rgResumePrompt();
   return aborted;
 }
 let roundOwner='main'; // v116 当前局归属：'main' 主玩法 / 'rg' 冒险
@@ -3250,7 +3750,7 @@ function clearRoundState(){
   phase='idle';charging=false;chargeSource=null;power=0;pendingQuickCharge=null;
   leverStartY=null;leverCurY=null;leverPull=0;leverVel=0;dragPower=.06;
   ball=null;launching=null;launchBall=null;physAcc=0;settleT=0;lit=[];jpSlot=-1;hitSlot=-1;hitT=0;
-  banner=null;result=null;reboundFx=0;particles=[];clearPayout();clearHold();
+  banner=null;result=null;reboundFx=0;particles=[];bossWeak=[];clearPayout();clearHold();
   roundOwner='main';
 }
 // v116 离开冒险界面时停止一切弹珠活动：未结算退回本局弹珠与弹射次数；已开奖（结算动画中）立即完成过关/失败判定
@@ -3263,7 +3763,7 @@ function abortAdventureRound(completeSettled){
       const hadRogue=!!save.rogue;
       settleT=1.01;afterSettle();
       if(hadRogue&&!save.rogue)return 'finish';
-      if(save.rogue&&save.rogue.view==='relic')return 'cleared';
+      if(save.rogue&&rgRelicPending())return 'cleared';
     }
     clearRoundState();
     return 'settled';
@@ -3296,9 +3796,15 @@ function enterAdventure(){
 }
 function exitAdventure(){
   const ab=setAdventureView(false);
-  if(save.rogue&&save.rogue.view==='relic'){
+  if(save.rogue&&rgRelicPending()){
     openPanel('rogue');
-    toast('✦ 第 '+save.rogue.stage+' 关已通过，请先选择遗物加成',true);
+    if(save.rogue.view==='loan'){
+      rgResumePrompt();
+      toast('💸 弹珠耗尽：请选择向场外借 '+RG_LOAN_GET+' 珠（结算还 '+RG_LOAN_PAY+' 珠）或结束冒险',true);
+    }else{
+      rgResumePrompt();
+      toast(save.rogue.view==='wait'?('✦ 第 '+save.rogue.stage+' 关已通过，选遗物窗口即将弹出…'):('✦ 第 '+save.rogue.stage+' 关已通过，请先选择遗物加成'),true);
+    }
   }else if(ab==='finish'){
     // 结算动画期间恰好失败/终局：已由结算流程提示并切回主界面
   }else if(ab==='refund'){
@@ -3309,18 +3815,35 @@ function exitAdventure(){
     toast('已返回主界面 · 冒险进度已保留');
   }
 }
+// v127 冒险规则说明：原通关条件卡内的长说明，改为标题旁「?」弹窗展示
+function advCondNoteHTML(rg){
+  if(!rg)return '';
+  const bossDef=rg.boss?rgBossById(rg.boss.id):null;
+  if(bossDef)return '把 BOSS 血量打空即过关（血量 = 同关目标分 ×2）；BOSS 战不限制弹射次数，可以一直打到击破或弹珠耗尽。每次发射最少 5 颗，命中亮灯槽才造成伤害（红圈准星为弱点槽，伤害 ×2；非弱点吃护甲）；命中、未中、进入新阶段时 BOSS 都会开口说话。血量越低 BOSS 会进入更强阶段；弹珠耗尽可向场外借 100 珠一次（结算还 120 珠），已借过仍耗尽则结束冒险。';
+  return '每次发射最少 5 颗；倍率与外面一致（2×/4×/6×/8×/10× = 40%/25%/15%/10%/10%），每局每盘至少 1 个亮灯槽；命中得珠按 1 珠 1 分计入积分（40 件遗物以百分比加成为主，v125 已整体上调）。第 10 / 20 / 30 关为 BOSS 战：血量 = 同关目标分 ×2 且不限制弹射次数（只看弹珠够不够打完），命中亮灯槽才造成伤害，红圈弱点槽 ×2、非弱点吃护甲，低血量进入更强阶段（击破 +15 珠 +1 张小卡）。冒险中不可从主账本自由转入弹珠，达标即过关；弹珠耗尽时每局可向场外借 100 珠一次（结算还 120 珠），借过或次数用尽仍未达标则结束冒险并按已通关数结算（BOSS 关不限次数，仅弹珠耗尽才结束）；过关命中约 1 秒后弹出选遗物窗口。难度递增：第 1→30 关目标 20→1928 分（首关 20 分）、普通关次数 11→6 次；第 10 关起每关附加单关负面效果，通关后清除。过关剩余弹珠 100% 继承到下一关（无上限，原继承加成遗物改为进入下一关额外补给弹珠）。';
+}
+function openAdvHelp(){
+  const rg=save.rogue;if(!rg)return;
+  const bd=rg.boss?rgBossById(rg.boss.id):null;
+  $('advHelpTitle').textContent=bd?'❓ 冒险规则说明 · BOSS 战':'❓ 冒险规则说明';
+  $('advHelpSub').textContent='第 '+rg.stage+' / '+RG_STAGE_MAX+' 关'+(bd?' · BOSS '+bd.name+'（血量 '+rg.goal+'）':' · 目标 '+rg.goal+' 分')+(rg.stageLimit>0?(' · 弹射上限 '+rg.stageLimit+' 次'):' · 弹射不限次数');
+  $('advHelpBody').innerHTML='<div class="adv-help-box"><div class="adv-cond-note">'+advCondNoteHTML(rg)+'</div></div>'+
+    '<div class="adv-help-tip">提示：随时可点标题旁「?」再次查看本说明；选遗物或借珠弹窗弹出时，需先完成选择才能继续发射。</div>';
+  $('advHelpModal').classList.add('show');
+}
 function renderAdvSide(){
   const box=$('advSide');if(!box)return;box.innerHTML='';
   const rg=save.rogue;
   const head=document.createElement('div');head.className='adv-head';
-  head.innerHTML='<h3>⚔ 星珠冒险</h3><span class="tag">'+(rg?'第 '+rg.stage+' / '+RG_STAGE_MAX+' 关':'未入场')+'</span>';
+  head.innerHTML='<h3>⚔ 星珠冒险'+(rg?' <button type="button" class="adv-help-btn" id="advHelpBtn" aria-label="冒险规则说明" title="规则说明">?</button>':'')+'</h3><span class="tag">'+(rg?(rg.boss?'第 '+rg.stage+' / '+RG_STAGE_MAX+' 关 · BOSS':'第 '+rg.stage+' / '+RG_STAGE_MAX+' 关'):'未入场')+'</span>';
   box.appendChild(head);
+  if(rg)$('advHelpBtn').onclick=openAdvHelp;
   if(!rg){
     const s=document.createElement('div');s.className='rg-stats';
     s.innerHTML='<div class="rg-stat"><span>门票</span><b>50 珠</b></div><div class="rg-stat"><span>起始弹珠</span><b>'+RG_START+' 颗</b></div><div class="rg-stat"><span>单次最少</span><b>5 颗</b></div><div class="rg-stat"><span>历史最好</span><b>'+save.rogueBest+' 关</b></div>';
     box.appendChild(s);
     const p=document.createElement('p');p.className='adv-tip';
-    p.textContent='用同一台弹珠机拉杆发射，倍率与外面一致（2×/4×/6×/8×/10× = 40%/25%/15%/10%/10%），每局每盘至少 1 个亮灯槽；关卡得分 = 命中得珠（1 珠 1 分，40 件遗物以百分比加成为主），每关通过后剩余弹珠 100% 继承到下一关（无阈值、无上限，部分遗物额外补给弹珠），并须三选一遗物或点「50弹珠」后才可继续发射。弹珠不足 5 颗或弹射次数用尽未达标即结算，按通关数发奖（每关 3 珠 + 里程碑 10/25/50/100，期望约 30–40 珠）。难度随关卡递增：第 1→30 关目标 20→1928 分（首关 20 分）、弹射次数 11→6 次；第 10 关起每关附加单关负面效果，通关后清除。';
+    p.textContent='用同一台弹珠机拉杆发射，倍率与外面一致（2×/4×/6×/8×/10× = 40%/25%/15%/10%/10%），每局每盘至少 1 个亮灯槽；关卡得分 = 命中得珠（1 珠 1 分，40 件遗物以百分比加成为主），每关通过后剩余弹珠 100% 继承到下一关（无阈值、无上限，部分遗物额外补给弹珠），过关命中约 1 秒后弹出选遗物窗口，三选一或点「50弹珠」后才可继续发射。弹珠耗尽时每局可向场外借 100 珠一次（结算还 120 珠）；借过或弹射次数用尽未达标即结算（BOSS 关不限弹射次数），按通关数发奖（每关 3 珠 + 里程碑 10/25/50/100，期望约 40–55 珠）。难度随关卡递增：第 1→30 关目标 20→1928 分（首关 20 分）、弹射次数 11→6 次；第 10 关起每关附加单关负面效果，通关后清除；第 10 / 20 / 30 关为 BOSS 战（血量 = 同关目标分 ×2、不限弹射次数，弱点槽 ×2、护甲减伤、多阶段，击破 +15 珠 +1 张小卡）。';
     box.appendChild(p);
     const a=document.createElement('div');a.className='rg-actions';
     a.innerHTML='<button class="cta gold" id="advStartBtn">⚔ 花费 50 弹珠进入冒险</button><button class="icon-btn" id="advBackBtn">← 返回主界面</button>';
@@ -3329,16 +3852,26 @@ function renderAdvSide(){
     $('advBackBtn').onclick=exitAdventure;
     return;
   }
+  const bossDef=rg.boss?rgBossById(rg.boss.id):null;
+  if(bossDef){const bc=document.createElement('div');bc.className='boss-card ph'+rg.boss.phase;bc.innerHTML=bossCardHTML(rg);box.appendChild(bc);}
   const leftShots=Math.max(0,rg.stageLimit-rg.stageShots);
   const cd=document.createElement('div');cd.className='adv-cond';
-  cd.innerHTML='<h4>🎯 第 '+rg.stage+' 关通关条件</h4>'+
+  if(bossDef){
+    cd.innerHTML='<h4>👹 BOSS 战 · 不限弹射次数</h4>'+
+      '<div class="adv-cond-row"><span>弹射次数</span><b>不限（已用 '+rg.stageShots+' 次）</b></div>'+
+      '<div class="adv-cond-row"><span>BOSS 血量</span><b>'+Math.max(0,rg.goal-rg.score)+' / '+rg.goal+'</b></div>'+
+      '<div class="ach-bar"><i style="width:'+Math.max(0,Math.min(100,Math.round((rg.goal-rg.score)/rg.goal*100)))+'%;background:#ef5350"></i></div>';
+  }else cd.innerHTML='<h4>🎯 第 '+rg.stage+' 关通关条件</h4>'+
     '<div class="adv-cond-row"><span>目标积分</span><b>≥ '+rg.goal+' 分（当前 '+rg.score+'）</b></div>'+
     '<div class="ach-bar" style="margin:4px 0 8px"><i style="width:'+Math.min(100,Math.round(rg.score/rg.goal*100))+'%"></i></div>'+
     '<div class="adv-cond-row"><span>弹射上限</span><b>'+rg.stageLimit+' 次（已用 '+rg.stageShots+'，剩余 '+leftShots+'）</b></div>'+
-    '<div class="ach-bar"><i style="width:'+Math.min(100,Math.round(rg.stageShots/rg.stageLimit*100))+'%;background:#c084fc"></i></div>'+
-    '<div class="adv-cond-note">每次发射最少 5 颗；倍率与外面一致（2×/4×/6×/8×/10× = 40%/25%/15%/10%/10%），每局每盘至少 1 个亮灯槽；命中得珠按 1 珠 1 分计入积分（40 件遗物以百分比加成为主）。冒险中不可从主账本转入弹珠，达标即过关，弹珠不足 5 颗或次数用尽仍未达标则结束冒险并按已通关数结算。难度递增：第 1→30 关目标 20→1928 分（首关 20 分）、次数 11→6 次；第 10 关起每关附加单关负面效果，通关后清除。过关剩余弹珠 100% 继承到下一关（无上限，原继承加成遗物改为进入下一关额外补给弹珠）。</div>';
+    '<div class="ach-bar"><i style="width:'+Math.min(100,Math.round(rg.stageShots/rg.stageLimit*100))+'%;background:#c084fc"></i></div>';
   box.appendChild(cd);
-  if(rg.view==='relic'){
+  if(rg.view==='wait'||rg.view==='loan'){
+    const w=document.createElement('div');w.className='adv-wait';
+    w.textContent=rg.view==='wait'?('✨ 第 '+rg.cleared+' 关已通过！选遗物窗口 1 秒后弹出…'):('💸 弹珠耗尽！请选择向场外借 '+RG_LOAN_GET+' 珠（结算还 '+RG_LOAN_PAY+' 珠）或结束冒险');
+    box.appendChild(w);
+  }else if(rg.view==='relic'){
     const h=document.createElement('h3');h.style.cssText='margin:12px 0 2px;font-size:15px;color:var(--gold)';
     h.textContent='✨ 三选一遗物（第 '+rg.stage+' 关前 · 选完才可继续发射）';box.appendChild(h);
     const g=document.createElement('div');g.className='relic-grid';
@@ -3619,11 +4152,13 @@ function renderMiniGame(kind){
     $('spinInfoBtn').onclick=()=>$('spinInfo').classList.toggle('open');
   }
 }
-const PANEL_IDS=['achModal','rogueModal','miniModal','miniGameModal','shopModal'];
+const PANEL_IDS=['achModal','rogueModal','miniModal','miniGameModal','shopModal','relicModal','loanModal','advHelpModal'];
 function closePanels(){
   PANEL_IDS.forEach(id=>$(id).classList.remove('show'));
   shopView=false;document.body.classList.remove('shop');
   stopMiniTimers();miniState.charge=null;miniState.catch=null;miniState.game=null;
+  // v126 遗物 / 借珠弹窗是必选项：其它面板关闭动作不得绕开，仍待选/待借时立即重新弹出
+  if(save&&save.rogue&&(save.rogue.view==='relic'||save.rogue.view==='loan'))rgResumePrompt();
 }
 function openPanel(kind){
   closePanels();
@@ -3650,6 +4185,7 @@ document.querySelectorAll('[data-close]').forEach(el=>el.onclick=()=>{
 document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{
   if(e.target!==o)return;
   if(o.id==='revealModal'){closeReveal();if(autoPlayOn())autoNext();}
+  else if(o.id==='relicModal'||o.id==='loanModal'){rgRelicGate();}
   else if(PANEL_IDS.includes(o.id))closePanels();
   else o.classList.remove('show');
 }));
