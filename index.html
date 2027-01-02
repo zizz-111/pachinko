@@ -849,7 +849,7 @@ body.adventure .stage{grid-template-columns:minmax(0,1.1fr) minmax(310px,.9fr)}
     </div>
     <div class="btn-row" style="margin-top:16px"><button class="cta" data-close="settingsModal">返回机台</button>
       <button class="icon-btn" id="btnReset2">重置存档</button></div>
-    <div class="set-note" id="appVer" style="margin-top:12px;text-align:center;letter-spacing:.4px">星珠乐园弹珠机 · 版本 v131</div>
+    <div class="set-note" id="appVer" style="margin-top:12px;text-align:center;letter-spacing:.4px">星珠乐园弹珠机 · 版本 v132</div>
   </div>
 </div>
 
@@ -1279,7 +1279,7 @@ const defaultSave=()=>({v:1,marbles:200,bet:5,cards:{},shards:{N:0,R:0,SR:0,SSR:
 const safeNum=(v,def=0,max=1e9)=>{const n=Number(v);return Number.isFinite(n)?clamp(n,0,max):def;};
 const BET_MIN=5,BET_MAX=999; // v130 投珠上限 99→999（点「开始」后、发射前仍可用 − 减注并退回多扣的弹珠）
 const upInt=v=>Math.ceil(Math.round((Number(v)||0)*1e6)/1e6); // v130 弹珠数量必须是整数：带小数的结果向上取整（182.1→183）
-const APP_VERSION='v131'; // v131 版本号（设置弹窗底部展示，每版递增）
+const APP_VERSION='v132'; // v132 版本号（设置弹窗底部展示，每版递增）
 function sanitizeSave(o){
   if(!o||o.v!==1||typeof o!=='object')return defaultSave();
   const d=defaultSave(),out=Object.assign({},d);
@@ -2388,6 +2388,7 @@ function spawnParticles(x,y,color,n){for(let i=0;i<n;i++){
 }
 function rgSettle(slot,rg){
   const eff=rgEffects(),hit=lit[slot],jp=hit&&slot===jpSlot&&!eff.jpNo;
+  const missBefore=rg.misses; // v132：本次发射前连续未中次数（命中分支会清零，先记下供「逆袭火花」判定）
   rg.marbles=upInt(rg.marbles); // v130 弹珠余额恒为整数
   const freeBonus=hit&&eff.free&&rg.stageShots<=eff.free?eff.freePct:0;
   let win=hit?Math.round(bet*mult*(1+eff.ballAdd+freeBonus)):0;
@@ -2406,9 +2407,9 @@ function rgSettle(slot,rg){
     if(eff.star&&Math.random()<eff.star)pts*=2;
     if(eff.spot&&Math.random()<eff.spot)pts*=2;
     if(eff.gear&&rg.streak>=2)pts*=1+Math.min(eff.gearCap||1,(rg.streak-1)*eff.gearStep);
-    if(eff.gold&&rgShotPower>=.999)pts*=2.5;
-    if(eff.soft&&rgShotPower<=.351)pts*=1.5;
-    if(eff.soft2&&rgShotPower<=.451)pts*=1.8;
+    if(eff.cold&&missBefore>=1)pts*=eff.coldMul; // v132 逆袭火花：未中后下一发命中得分 ×1.5
+    if(eff.even&&((slot+1)%2===0))pts*=eff.evenMul; // v132 偶数星环：命中第 2/4/6/8/10/12 槽得分 ×1.8
+    if(eff.hiMult&&mult>=6)pts*=eff.hiMultMul; // v132 高压星环：命中 6× 及以上倍率槽得分 ×2.6
     if(eff.surge&&rg.streak>=3)pts*=1.8;
     if(eff.multAdd)pts*=1+eff.multAdd*.25;
     if(eff.edge&&(slot===0||slot===SLOT_N-1))pts*=eff.edgeMul;
@@ -3306,8 +3307,8 @@ const RELICS=[
   {id:'r_pouch',name:'玻璃珠囊',r:'R',desc:'每关前 4 次发射命中得珠 +40%'},
   {id:'r_crate',name:'补给木箱',r:'R',desc:'进入下一关额外 +40 弹珠'},
   {id:'r_spring',name:'保底弹簧',r:'SR',desc:'连续 2 次未中，下一发亮灯槽 +2'},
-  {id:'r_gold',name:'黄金拉杆',r:'SR',desc:'100% 力度发射得分 ×2.5'},
-  {id:'r_soft',name:'轻推手柄',r:'N',desc:'35% 力度发射得分 ×1.5'},
+  {id:'r_gold',name:'高压星环',r:'SR',desc:'命中 6× 及以上倍率槽得分 ×2.6'},
+  {id:'r_soft',name:'逆袭火花',r:'N',desc:'未中后下一发命中得分 ×1.5'},
   {id:'r_wide',name:'宽阔钉板',r:'R',desc:'每关亮灯槽 +1，关卡目标分 −6%'},
   {id:'r_bearing',name:'滚珠轴承',r:'N',desc:'命中时 25% 概率返还本次投入的 50%'},
   {id:'r_beacon',name:'灯塔核心',r:'SSR',desc:'每关亮灯槽 +2，命中得分 +10%'},
@@ -3328,7 +3329,7 @@ const RELICS=[
   {id:'r_flow',name:'顺流导轨',r:'N',desc:'命中得珠 +18%'},
   {id:'r_rebound',name:'反弹护圈',r:'R',desc:'未中时 30% 概率返还本次投入的 50%'},
   {id:'r_surge',name:'浪涌电容',r:'SR',desc:'连续命中 3 次起，得分 ×1.8'},
-  {id:'r_precision',name:'精密刻度',r:'R',desc:'≤45% 力度发射得分 ×1.8'},
+  {id:'r_precision',name:'偶数星环',r:'R',desc:'命中第 2/4/6/8/10/12 槽得分 ×1.8'},
   {id:'r_hoard',name:'蓄珠池',r:'R',desc:'进入下一关额外 +22 弹珠（可叠加）'},
   {id:'r_echo',name:'回声灯阵',r:'SR',desc:'每关首次命中得珠 ×2.5'},
   {id:'r_flux',name:'磁通线圈',r:'N',desc:'关卡目标分 −12%'},
@@ -3374,7 +3375,8 @@ function rgEffects(stage){
     star:has('r_stardust')?.20:0, spot:has('r_spot')?.15:0, winStar:has('r_lucky')?.15:0,
     gear:has('r_gear'), gearStep:.25+(has('r_combo2')?.15:0), gearCap:1.25,
     free:has('r_pouch')?4:0, freePct:has('r_pouch')?.40*half:0,
-    pity:has('r_spring')?2:0, gold:has('r_gold'), soft:has('r_soft'), soft2:has('r_precision'), surge:has('r_surge'),
+    pity:has('r_spring')?2:0, surge:has('r_surge'),
+    cold:has('r_soft'), coldMul:1.5, even:has('r_precision'), evenMul:1.8, hiMult:has('r_gold'), hiMultMul:2.6, // v132 三件新类别遗物（取代原按力度给分）
     bounce:has('r_bearing')?.25*half:0, recycle:Math.max(has('r_magnet2')?.45*half:0,has('r_rebound')?.30*half:0),
     refundPct:.5, missRefundPct:has('r_rebound')?.50*half:.5*half,
     stageBonus,
