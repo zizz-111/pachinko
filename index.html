@@ -849,6 +849,7 @@ body.adventure .stage{grid-template-columns:minmax(0,1.1fr) minmax(310px,.9fr)}
     </div>
     <div class="btn-row" style="margin-top:16px"><button class="cta" data-close="settingsModal">返回机台</button>
       <button class="icon-btn" id="btnReset2">重置存档</button></div>
+    <div class="set-note" id="appVer" style="margin-top:12px;text-align:center;letter-spacing:.4px">星珠乐园弹珠机 · 版本 v131</div>
   </div>
 </div>
 
@@ -858,7 +859,7 @@ body.adventure .stage{grid-template-columns:minmax(0,1.1fr) minmax(310px,.9fr)}
     <div class="row-between"><h2>怎么玩</h2><button class="icon-btn" data-close="helpModal">关闭</button></div>
     <ul class="rules" style="font-size:13px">
       <li><b>开局</b>：机台下方「投入的弹珠数量」用 −/＋ 调 5~999（长按快速调整：按住 0.7 秒后每次 ±5、1.5 秒后每次 ±25），初始 5 颗，之后每局自动沿用上一局投珠数；点「开始」后、发射前也可用 − 减注并退回多扣的弹珠；点机内右下红色「开始」后倍率轮动并停在 2/4/6/8/10 倍之一（概率 40%/25%/15%/10%/10%）；倍率只定亮灯数量，<b>点位每局随机</b>。累计中奖 10 次后下一局触发一次奖励关（亮灯点位 +2），未中奖不计入。</li>
-      <li><b>补珠</b>：连续点击左上角「星珠乐园」5 次可补充 200 颗弹珠（2.5 秒内连续点击有效）；弹珠不足时点「开始」也会自动补 100 颗。</li>
+      <li><b>补珠</b>：连续点击左上角「星珠乐园」5 次可补充 200 颗弹珠（2.5 秒内连续点击有效）；在冒险界面同样有效，+200 颗冒险弹珠；主界面弹珠不足时点「开始」也会自动补 100 颗。</li>
       <li><b>发射</b>：在机台右侧「拉」把手上按住，<em>向下拉</em>蓄力，松手发射（也可按住空格键）。母球从右下发射位沿右侧白色玻璃通道上行：真机轨道带坡度，<b>越往上越慢</b>；力度到 <b>35% 以上</b>才能沿机台内部右上圆角顺势拐出，沿顶部导轨向左滑入钉板——<b>中等力度落中间槽、力度增大逐渐左移；撞左端弹性挡壁后可在顶部导轨多次反弹、分散落回右侧，整体 12 格概率接近均匀且两端略低</b>；8 行左右对称短柱左右碰撞按 45:55 随机方向偏斜。低于 35% 会在半途停下并滑回发射位、可重拉（不扣本局珠）。</li>
       <li><b>物理</b>：钉板略有后倾坡度——球向上弹起时减速更快、向下时略快，钉与钉之间按真实碰撞衰减；落点由钉板碰撞决定，技巧与运气各半。</li>
       <li><b>中奖</b>：球落进亮灯槽，得珠 = 投珠 × 本局倍率；每局有 8% 概率在某个亮灯槽亮起绿色 JP 灯，命中该槽收益 ×2；6 倍及以上中奖额外吐小卡。</li>
@@ -1278,6 +1279,7 @@ const defaultSave=()=>({v:1,marbles:200,bet:5,cards:{},shards:{N:0,R:0,SR:0,SSR:
 const safeNum=(v,def=0,max=1e9)=>{const n=Number(v);return Number.isFinite(n)?clamp(n,0,max):def;};
 const BET_MIN=5,BET_MAX=999; // v130 投珠上限 99→999（点「开始」后、发射前仍可用 − 减注并退回多扣的弹珠）
 const upInt=v=>Math.ceil(Math.round((Number(v)||0)*1e6)/1e6); // v130 弹珠数量必须是整数：带小数的结果向上取整（182.1→183）
+const APP_VERSION='v131'; // v131 版本号（设置弹窗底部展示，每版递增）
 function sanitizeSave(o){
   if(!o||o.v!==1||typeof o!=='object')return defaultSave();
   const d=defaultSave(),out=Object.assign({},d);
@@ -3141,7 +3143,12 @@ document.querySelector('.brand').addEventListener('click',()=>{
   const now=Date.now();
   if(now-brandTapAt>2500)brandTaps=0;
   brandTapAt=now;brandTaps++;
-  if(brandTaps>=5){brandTaps=0;refill(200,true);toast('✦ 连点彩蛋：＋200 颗弹珠已到账',true);}
+  if(brandTaps>=5){brandTaps=0;
+    // v131：冒险界面连点 5 次同样 +200 颗冒险弹珠（加进冒险弹珠池，不动主账本）
+    const rgB=rgActive();
+    if(rgB){rgB.marbles=upInt(rgB.marbles+200);rgLog('✦ 连点左上角彩蛋：＋200 颗冒险弹珠（当前 '+rgB.marbles+' 颗）');persist();syncUI();toast('✦ 连点彩蛋：＋200 颗冒险弹珠已到账',true);}
+    else{refill(200,true);toast('✦ 连点彩蛋：＋200 颗弹珠已到账',true);}
+  }
   else if(brandTaps>=3)toast('再点 '+(5-brandTaps)+' 次补珠…');
 });
 let holdTimer=null,holdAdded=0;
@@ -3195,7 +3202,7 @@ $('btnAlbum').onclick=showAlbum;
 $('btnExchangeAll').onclick=()=>exchangeCards(null);
 $('btnHelp').onclick=()=>$('helpModal').classList.add('show');
 $('btnSound').onclick=()=>{save.sound=!save.sound;persist();syncUI();if(save.sound)tone(660,.1);};
-$('btnSettings').onclick=()=>{syncUI();$('settingsModal').classList.add('show');};
+$('btnSettings').onclick=()=>{syncUI();$('appVer').textContent='星珠乐园弹珠机 · 版本 '+APP_VERSION;$('settingsModal').classList.add('show');};
 $('setBgm').onchange=e=>{save.bgm=e.target.checked;persist();syncUI();
   if(save.bgm){audio();startBgm();}else stopBgm();};
 $('setSound').onchange=e=>{save.sound=e.target.checked;persist();syncUI();if(save.sound)tone(660,.1);};
@@ -3407,7 +3414,7 @@ function rgLog(msg){
 }
 function rgStart(){
   if(save.rogue){toast('已有进行中的冒险，请先结算');return;}
-  if(save.marbles<RG_TICKET){toast('入场需要 '+RG_TICKET+' 弹珠，当前不足，可回机台连点左上角「星珠乐园」5 次补珠');return;}
+  if(save.marbles<RG_TICKET){toast('入场需要 '+RG_TICKET+' 弹珠，当前不足，可连点左上角「星珠乐园」5 次补珠');return;}
   save.marbles-=RG_TICKET;
   clearTimeout(rgRelicTimer);rgRelicTimer=null;
   const g1=rgGoal(1,rgEffects()),lim1=rgShotLimit(1);
