@@ -881,7 +881,7 @@ body.adventure .stage{grid-template-columns:minmax(0,1.1fr) minmax(310px,.9fr)}
     </div>
     <div class="btn-row" style="margin-top:16px"><button class="cta" data-close="settingsModal">返回机台</button>
       <button class="icon-btn" id="btnReset2">重置存档</button></div>
-    <div class="set-note" id="appVer" style="margin-top:12px;text-align:center;letter-spacing:.4px">星珠乐园弹珠机 · 版本 v135</div>
+    <div class="set-note" id="appVer" style="margin-top:12px;text-align:center;letter-spacing:.4px">星珠乐园弹珠机 · 版本 v136</div>
   </div>
 </div>
 
@@ -1319,7 +1319,7 @@ const defaultSave=()=>({v:1,marbles:200,bet:5,items:{lit:0,free:0,x2:0,jp:0},ite
 const safeNum=(v,def=0,max=1e9)=>{const n=Number(v);return Number.isFinite(n)?clamp(n,0,max):def;};
 const BET_MIN=5,BET_MAX=999; // v130 投珠上限 99→999（点「开始」后、发射前仍可用 − 减注并退回多扣的弹珠）
 const upInt=v=>Math.ceil(Math.round((Number(v)||0)*1e6)/1e6); // v130 弹珠数量必须是整数：带小数的结果向上取整（182.1→183）
-const APP_VERSION='v135'; // v135 版本号（设置弹窗底部展示，每版递增）
+const APP_VERSION='v136'; // v136 版本号（设置弹窗底部展示，每版递增）
 function sanitizeSave(o){
   if(!o||o.v!==1||typeof o!=='object')return defaultSave();
   const d=defaultSave(),out=Object.assign({},d);
@@ -2426,13 +2426,16 @@ function startRound(){
     else{
       const rgNow=rgActive(),rgEff=rgNow?rgEffects():null;
       let rgExtra=rgEff?rgEff.litAdd+(rgEff.pity&&rgNow.misses>=rgEff.pity?2:0):0;
-      if(rgEff&&rgEff.litLuck&&Math.random()<rgEff.litLuck){rgExtra+=rgEff.litLuckN||1;rgLog('✦ 流星灯芯触发：本局亮灯槽额外 +'+(rgEff.litLuckN||1));} // v133 概率多亮灯
+      let softLit=false,chainLit=false; // v136 灯芯联动
+      if(rgEff&&rgEff.litLuck&&Math.random()<rgEff.litLuck){rgExtra+=rgEff.litLuckN||1;softLit=true;rgLog('✦ 流星灯芯触发：本局亮灯槽额外 +'+(rgEff.litLuckN||1));} // v133 概率多亮灯
+      if(rgEff&&rgEff.chainLuck&&Math.random()<rgEff.chainLuck){rgExtra+=2;chainLit=true;rgLog('✦ 连锁灯塔触发：本局亮灯槽额外 +2');} // v136 连锁灯塔
+      if(softLit&&chainLit){rgExtra+=1;rgLog('✦ 灯芯联动：流星灯芯 × 连锁灯塔同时触发，亮灯槽再 +1');} // v136 组合加成
       // v125 BOSS 战：熄灯 / 黑潮 / 熔核阶段扣减亮灯槽；弱点槽从本局亮灯槽中随机抽取（必定落在亮灯槽内）
       const bNow=rgNow&&rgNow.boss?rgNow.boss:null,bMods=bNow?rgBossMods(bNow.id,bNow.phase):null;
       // 冒险倍率与外面统一走 pickMult()（40/25/15/10/10）；comboOf 下限 1 保证冒险每局每盘至少 1 个亮灯槽
       mult=target;lit=comboOf(mult,roundBonus.extra+roundItem.lit+rgExtra-(bMods?bMods.litCut:0)); // v135 彩灯扳手：本局亮灯槽额外 +1
       const litIdx=lit.map((v,i)=>v?i:-1).filter(i=>i>=0);
-      if(rgEff){jpSlot=!rgEff.jpNo&&Math.random()<rgEff.jpRate&&litIdx.length?litIdx[Math.floor(Math.random()*litIdx.length)]:-1;}
+      if(rgEff){jpSlot=!rgEff.jpNo&&((rgEff.jpLuck&&Math.random()<rgEff.jpLuck)||Math.random()<rgEff.jpRate)&&litIdx.length?litIdx[Math.floor(Math.random()*litIdx.length)]:-1;} // v136 引火灯绒：概率本局必出 JP
       else{jpSlot=(roundItem.jp&&litIdx.length)?litIdx[Math.floor(Math.random()*litIdx.length)]:(Math.random()<.08&&litIdx.length?litIdx[Math.floor(Math.random()*litIdx.length)]:-1);} // v135 绿灯引信：本局必出绿灯 JP
       bossWeak=[];
       if(bNow){
@@ -2487,7 +2490,9 @@ function rgSettle(slot,rg){
   const freeBonus=hit&&eff.free&&rg.stageShots<=eff.free?eff.freePct:0;
   let win=hit?Math.round(bet*mult*(1+eff.ballAdd+freeBonus)):0;
   if(jp)win*=eff.jpMult;
+  if(jp&&eff.jpBonus>1)win*=eff.jpBonus; // v136 青焰棱镜：JP 命中得珠再 ×1.5
   if(hit&&eff.firstHitMul>1&&rg.stageShots<=1)win*=eff.firstHitMul;
+  if(hit&&eff.pair&&((slot>0&&lit[slot-1])||(slot<SLOT_N-1&&lit[slot+1]))){win*=eff.pairMul;rgLog('✦ 双子灯芯：命中相邻亮灯槽，得珠 +25%');} // v136 双子灯芯
   if(hit&&eff.winStar&&Math.random()<eff.winStar){win*=2;rgLog('幸运标定：得珠 ×2');}
   win=upInt(win); // v130 得珠若带小数向上取整（如 182.1 → 183）
   const px=SLOT_X0+slot*SLOT_W+SLOT_W/2,py=SLOT_TOP+55;
@@ -2502,6 +2507,8 @@ function rgSettle(slot,rg){
     if(eff.spot&&Math.random()<eff.spot)pts*=2;
     if(eff.gear&&rg.streak>=2)pts*=1+Math.min(eff.gearCap||1,(rg.streak-1)*eff.gearStep);
     if(eff.surge&&rg.streak>=3)pts*=1.8;
+    if(eff.stringMul>1&&lit.filter(Boolean).length>=5)pts*=eff.stringMul; // v136 串灯矩阵：亮灯 ≥5 时得分 ×1.35
+    if(jp&&eff.jpScoreMul>1)pts*=eff.jpScoreMul; // v136 绿潮灯座：JP 命中得分再 ×1.5
     if(eff.multAdd)pts*=1+eff.multAdd*.25;
     if(eff.edge&&(slot===0||slot===SLOT_N-1))pts*=eff.edgeMul;
     pts=Math.round(pts);
@@ -3415,7 +3422,7 @@ const RELICS=[
   {id:'r_magnet2',name:'回收磁铁',r:'R',desc:'未中时 45% 概率返还本次投入的 50%'},
   {id:'r_cap',name:'过载电容',r:'SR',desc:'得分 ×2.2，但关卡目标分 +15%'},
   {id:'r_horn',name:'丰饶之角',r:'SSR',desc:'命中得珠 +35%'},
-  {id:'r_charm',name:'幸运磁石',r:'R',desc:'所有概率类效果触发率 ×1.5（星屑/聚光灯/标定/轴承/磁铁/护圈/灯芯/发条/绿灯 JP）'},
+  {id:'r_charm',name:'幸运磁石',r:'R',desc:'所有概率类效果触发率 ×1.5（星屑/聚光灯/标定/轴承/磁铁/护圈/灯芯/发条/灯绒/灯塔/绿灯 JP）'},
   {id:'r_crown',name:'终局王冠',r:'SSR',desc:'通关第 30 关额外 +5 张小卡与 +150 弹珠'},
   {id:'r_reserve',name:'备用弹匣',r:'N',desc:'每关弹射次数 +1，关卡目标分 −5%'},
   {id:'r_turbo',name:'涡轮增压',r:'R',desc:'命中得分 +30%'},
@@ -3432,7 +3439,17 @@ const RELICS=[
   {id:'r_combo2',name:'多重齿轮',r:'R',desc:'连击每层加成 +15%（25%→40%）'},
   {id:'r_siphon',name:'虹吸管',r:'SR',desc:'命中得珠 +25%，得分 +15%'},
   {id:'r_anchor',name:'定海神针',r:'SSR',desc:'关卡目标分 −25%，弹射次数 −1'},
-  {id:'r_jackpot',name:'星辰宝藏',r:'SSR',desc:'绿灯 JP 收益 ×4（原 ×2）'}
+  {id:'r_jackpot',name:'星辰宝藏',r:'SSR',desc:'绿灯 JP 收益 ×4（原 ×2）'},
+  {id:'r_jade',name:'青翠灯座',r:'N',desc:'绿灯 JP 出现率 +6%（8%→14%，可与翡翠灯座/溢流阀/绿潮灯座叠加）'},
+  {id:'r_twin',name:'双子灯芯',r:'N',desc:'命中与另一个亮灯槽相邻时，得珠 +25%'},
+  {id:'r_kindle',name:'引火灯绒',r:'N',desc:'每局开局 12% 概率本局必出绿灯 JP'},
+  {id:'r_resonance',name:'灯阵共鸣',r:'R',desc:'每持有 1 件其他名称带「灯」的遗物，亮灯槽额外 +1（最多 +3）'},
+  {id:'r_lime',name:'青焰棱镜',r:'R',desc:'亮灯槽 −1；绿灯 JP 出现率 ×2，JP 命中得珠再 ×1.5'},
+  {id:'r_socket',name:'双联插座',r:'R',desc:'每拥有 1 种不同稀有度的遗物，命中得分 +6%（最多 +24%）'},
+  {id:'r_string',name:'串灯矩阵',r:'R',desc:'本局亮灯槽 ≥5 个时，命中得分 ×1.35'},
+  {id:'r_greenwave',name:'绿潮灯座',r:'SR',desc:'绿灯 JP 出现率 +12%，且 JP 命中时得分再 ×1.5'},
+  {id:'r_chainlit',name:'连锁灯塔',r:'SR',desc:'每局开局 30% 概率亮灯槽额外 +2；与流星灯芯同时触发时再 +1'},
+  {id:'r_litparty',name:'万灯朝宗',r:'SSR',desc:'亮灯槽 +2；每持有 1 件其他名称带「灯」的遗物，命中得分 +12%、得珠 +6%（最多 4 件）'}
 ];
 const RELIC_MAP=Object.fromEntries(RELICS.map(r=>[r.id,r]));
 function relicDetailHTML(rg){
@@ -3459,13 +3476,16 @@ function rgEffects(stage){
   const dmin=k=>db.reduce((a,d)=>Math.min(a,d[k]!=null?d[k]:BET_MAX),BET_MAX);
   const half=db.some(d=>d.refundHalf)?.5:1;
   const pm=has('r_charm')?1.5:1,pcap=x=>Math.min(1,x); // v134 幸运磁石：所有概率类效果触发率 ×1.5（封顶 100%）
+  const litOwned=rg?rg.relics.filter(id=>(id!=='r_resonance'&&id!=='r_litparty')&&RELIC_MAP[id]&&RELIC_MAP[id].name.indexOf('灯')>=0):[]; // v136 灯类遗物：名称带「灯」字的其他遗物
+  const litN=litOwned.length,pLit=Math.min(3,litN),pParty=Math.min(4,litN);
+  const rarN=rg?new Set(rg.relics.filter(id=>RELIC_MAP[id]).map(id=>RELIC_MAP[id].r)).size:0; // v136 已拥有遗物的稀有度种类数
   // v125 遗物加成整体上调（与 v125_mc.js 的 KV.new 一一对应）
-  const scoreAdd=(has('r_turbo')?.30:0)+(has('r_siphon')?.15:0)+(has('r_beacon')?.10:0);
-  const ballAdd=(has('r_copper')?.18:0)+(has('r_horn')?.35:0)+(has('r_siphon')?.25:0)+(has('r_magnet')?.08:0);
+  const scoreAdd=(has('r_turbo')?.30:0)+(has('r_siphon')?.15:0)+(has('r_beacon')?.10:0)+(has('r_litparty')?pParty*.12:0)+(has('r_socket')?Math.min(4,rarN)*.06:0); // v136 万灯朝宗 / 双联插座
+  const ballAdd=(has('r_copper')?.18:0)+(has('r_horn')?.35:0)+(has('r_siphon')?.25:0)+(has('r_magnet')?.08:0)+(has('r_litparty')?pParty*.06:0);
   const goalAdd=(has('r_rail')?-.14:0)+(has('r_cap')?.15:0)+(has('r_flux')?-.12:0)+(has('r_anchor')?-.25:0)+(has('r_wide')?-.06:0)+(has('r_reserve')?-.05:0);
   const stageBonus=(has('r_bag')?15:0)+(has('r_hoard')?22:0)+(has('r_crate')?40:0); // 原继承加成遗物：进入下一关时额外补给弹珠（可叠加）
   return {
-    litAdd:(has('r_magnet')?1:0)+(has('r_wide')?1:0)+(has('r_beacon')?2:0)-(has('r_focus')?1:0)+dsum('litAdd'),
+    litAdd:(has('r_magnet')?1:0)+(has('r_wide')?1:0)+(has('r_beacon')?2:0)-(has('r_focus')?1:0)+(has('r_resonance')?pLit:0)+(has('r_litparty')?2:0)+(has('r_lime')?-1:0)+dsum('litAdd'), // v136 灯阵共鸣/万灯朝宗/青焰棱镜
     scoreMul:(has('r_cap')?2.2:1)*(has('r_neon')?1.8:1)*(has('r_focus')?1.7:1)*dmul('scoreMul'),
     scoreAdd, ballAdd,
     goalMul:Math.max(.35,1+goalAdd)*dmul('goalMul'),
@@ -3473,12 +3493,13 @@ function rgEffects(stage){
     gear:has('r_gear'), gearStep:.25+(has('r_combo2')?.15:0), gearCap:1.25,
     free:has('r_pouch')?4:0, freePct:has('r_pouch')?.40*half:0,
     pity:has('r_spring')?2:0, surge:has('r_surge'),
-    litLuck:pcap((has('r_soft')?.25:0)*pm), litLuckN:1, shotBack:pcap((has('r_precision')?.30:0)*pm), guard:has('r_gold'), // v133 三件新类别遗物：流星灯芯（概率多亮灯）/ 回弹发条（概率返弹射次数）/ 星轨护盾（每关首次未中全返）
+    litLuck:pcap((has('r_soft')?.25:0)*pm), litLuckN:1, chainLuck:pcap((has('r_chainlit')?.30:0)*pm), shotBack:pcap((has('r_precision')?.30:0)*pm), guard:has('r_gold'), // v133 三件新类别遗物：流星灯芯（概率多亮灯）/ 回弹发条（概率返弹射次数）/ 星轨护盾（每关首次未中全返）
     bounce:pcap((has('r_bearing')?.25*half:0)*pm), recycle:pcap(Math.max(has('r_magnet2')?.45*half:0,has('r_rebound')?.30*half:0)*pm),
     refundPct:.5, missRefundPct:has('r_rebound')?.50*half:.5*half,
     stageBonus,
     multAdd:has('r_neon')?3:0, edge:has('r_edge'), edgeMul:1.5, crown:has('r_crown'),
-    firstHitMul:has('r_echo')?2.5:1, jpRate:pcap((.08+(has('r_overflow')?.12:0)+(has('r_flow')?.04:0))*pm), jpMult:has('r_jackpot')?4:2, // v134 翡翠灯座 +4% 绿灯，幸运磁石 ×1.5
+    firstHitMul:has('r_echo')?2.5:1, jpRate:pcap((.08+(has('r_overflow')?.12:0)+(has('r_flow')?.04:0)+(has('r_jade')?.06:0)+(has('r_greenwave')?.12:0))*(has('r_lime')?2:1)*pm), jpMult:has('r_jackpot')?4:2, jpLuck:pcap((has('r_kindle')?.12:0)*pm), jpBonus:has('r_lime')?1.5:1, jpScoreMul:has('r_greenwave')?1.5:1, // v136 青翠灯座/绿潮灯座/青焰棱镜/引火灯绒
+    pair:has('r_twin'), pairMul:1.25, stringMul:has('r_string')?1.35:1, // v136 双子灯芯 / 串灯矩阵
     rewardMul:(has('r_piggy')?1.4:1)*(has('r_prism')?1.25:1), bossLoot:has('r_prism'), // v134 庆功红包/凯旋礼炮：结算奖励提升 & BOSS 战利品翻倍
     shotAdd:has('r_reserve')?1:0, shotCut:dsum('shotCut')+(has('r_anchor')?1:0), outPenalty:dsum('outPenalty'),
     betCap:dmin('betCap'), jpNo:dflag('jpNo'), debuffs:db
