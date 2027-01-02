@@ -712,6 +712,43 @@ body[data-frame="fr_gold"] .card-item{border-color:#ffd447;box-shadow:0 0 12px r
 .rg-item-buy:disabled{opacity:.48;cursor:not-allowed}
 .rg-item-own{font-size:11.5px;color:#9ce9ff;margin-top:6px}
 @media(max-width:520px){.rg-item-shop-grid{grid-template-columns:minmax(0,1fr)}}
+/* ---- v140 选遗物弹窗：吸底「进入下一关」确认栏 + 遗物卡片选中态 ---- */
+.modal.relic-modal{display:flex;flex-direction:column;overflow:hidden;padding:0}
+.relic-head{flex:0 0 auto;padding:18px 18px 0}
+.relic-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 18px 16px}
+.relic-foot{flex:0 0 auto;padding:10px 18px 12px;background:linear-gradient(180deg,rgba(13,21,34,.94),#0b1320 62%);border-top:1px solid rgba(245,196,81,.32);box-shadow:0 -12px 26px rgba(4,8,14,.55)}
+.relic-foot-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;line-height:1.4;min-height:17px}
+.relic-foot-pick{display:inline-flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;color:#ffd76a;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.relic-foot-pick::before{content:'';width:7px;height:7px;border-radius:50%;background:#ffd76a;box-shadow:0 0 8px #ffd76a;flex:0 0 auto}
+.relic-foot-pick.none{color:#8ea4bd;font-weight:600}
+.relic-foot-pick.none::before{background:#4d6179;box-shadow:none}
+.relic-foot-next{color:#9ce9ff;white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.relic-next-btn{position:relative;display:grid;grid-template-columns:1fr auto;grid-template-areas:"lab arrow" "sub arrow";align-items:center;gap:0 10px;width:100%;padding:11px 16px;border-radius:14px;border:1px solid #ffe9a8;background:linear-gradient(180deg,#ffdf85,#f5b93c 58%,#e0991b);color:#1b1405;cursor:pointer;text-align:left;overflow:hidden;box-shadow:0 5px 0 #8a5a10,0 12px 26px rgba(245,180,60,.32);transition:transform .1s,box-shadow .1s,filter .1s}
+.relic-next-btn .rnb-label{grid-area:lab;font-size:18px;font-weight:900;letter-spacing:1.5px;line-height:1.2}
+.relic-next-btn .rnb-sub{grid-area:sub;font-size:11.5px;font-weight:700;color:#5a3b06;line-height:1.35;margin-top:2px}
+.relic-next-btn .rnb-arrow{grid-area:arrow;font-size:24px;font-weight:900;line-height:1}
+.relic-next-btn:not(:disabled):hover{filter:brightness(1.06);transform:translateY(-1px)}
+.relic-next-btn:not(:disabled):active{transform:translateY(4px);box-shadow:0 1px 0 #8a5a10,0 4px 10px rgba(245,180,60,.25)}
+.relic-next-btn:disabled{cursor:not-allowed;background:linear-gradient(180deg,#22324a,#182335);border-color:#31465f;color:#8194ab;box-shadow:none}
+.relic-next-btn:disabled .rnb-sub{color:#62768e}
+.relic-next-btn:disabled .rnb-arrow{opacity:.45}
+.relic-next-btn.ready::after{content:'';position:absolute;top:0;bottom:0;left:0;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-160%) skewX(-18deg);animation:rnbShine 1.9s ease-in-out infinite;pointer-events:none}
+@keyframes rnbShine{0%,55%{transform:translateX(-160%) skewX(-18deg)}100%{transform:translateX(330%) skewX(-18deg)}}
+.relic-grid-modal .relic-card{position:relative}
+.relic-grid-modal .relic-nm{display:inline-flex;align-items:center;gap:5px;min-width:0}
+.relic-grid-modal .relic-card.sel{border-color:#ffd76a;background:linear-gradient(160deg,#3a2c11,#1b1509);box-shadow:0 0 0 1px #ffd76a inset,0 0 26px rgba(255,200,80,.38)}
+.relic-grid-modal .relic-card.sel:hover{border-color:#ffe9a8;box-shadow:0 0 0 1px #ffe9a8 inset,0 0 28px rgba(255,200,80,.48)}
+.relic-grid-modal .relic-card.sel .relic-nm::before{content:'\2713';display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:16px;height:16px;border-radius:50%;background:#f5c451;color:#1b1405;font-size:11px;font-weight:900;box-shadow:0 0 8px rgba(245,196,81,.75)}
+.relic-grid-modal .relic-card.sel h4{color:#fff3c8}
+.relic-grid-modal .relic-card.sel p{color:#d9c9a3}
+.relic-grid-modal .relic-card.sel .relic-rare{box-shadow:0 0 0 1px #ffd76a}
+@media(max-width:520px){
+  .relic-head{padding:14px 14px 0}
+  .relic-body{padding:0 14px 12px}
+  .relic-foot{padding:8px 14px 10px}
+  .relic-next-btn{padding:10px 14px}
+  .relic-next-btn .rnb-label{font-size:17px}
+}
 /* v78 极简主界面：右侧说明/日志全移除，机台居中；冒险界面保留右侧专属说明 */
 body:not(.adventure) .stage{grid-template-columns:minmax(0,1fr)}
 body:not(.adventure) .control-col{display:none}
@@ -879,7 +916,7 @@ body.adventure .stage{grid-template-columns:minmax(0,1.1fr) minmax(310px,.9fr)}
     </div>
     <div class="btn-row" style="margin-top:16px"><button class="cta" data-close="settingsModal">返回机台</button>
       <button class="icon-btn" id="btnReset2">重置存档</button></div>
-    <div class="set-note" id="appVer" style="margin-top:12px;text-align:center;letter-spacing:.4px">星珠乐园弹珠机 · 版本 v139</div>
+    <div class="set-note" id="appVer" style="margin-top:12px;text-align:center;letter-spacing:.4px">星珠乐园弹珠机 · 版本 v140</div>
   </div>
 </div>
 
@@ -924,8 +961,13 @@ body.adventure .stage{grid-template-columns:minmax(0,1.1fr) minmax(310px,.9fr)}
 <!-- v126 选遗物弹窗：命中后约 1 秒弹出（三选一 + 50 珠跳过） -->
 <div class="overlay" id="relicModal">
   <div class="modal relic-modal" style="max-width:720px">
-    <div class="row-between"><div><h2 id="relicTitle">✨ 通关奖励 · 三选一遗物</h2><p class="sub" id="relicSub"></p></div></div>
-    <div id="relicPickBody"></div>
+    <div class="relic-head"><div class="row-between"><div><h2 id="relicTitle">✨ 通关奖励 · 三选一遗物</h2><p class="sub" id="relicSub"></p></div></div></div>
+    <div id="relicPickBody" class="relic-body"></div>
+    <!-- v140 吸底确认栏：选遗物 / 「50弹珠」只先选中（可反悔改选），点这里才真正进入下一关 -->
+    <div class="relic-foot" id="relicFoot">
+      <div class="relic-foot-top"><span class="relic-foot-pick none" id="relicPickState" aria-live="polite">尚未选择遗物</span><span class="relic-foot-next" id="relicNextInfo"></span></div>
+      <button type="button" class="relic-next-btn" id="relicNextBtn" disabled aria-disabled="true"><span class="rnb-label" id="relicNextLabel">进入下一关</span><span class="rnb-sub" id="relicNextSub">请先在上方选择一项遗物，或点「50弹珠」跳过</span><span class="rnb-arrow" aria-hidden="true">➜</span></button>
+    </div>
   </div>
 </div>
 
@@ -1318,7 +1360,7 @@ const defaultSave=()=>({v:1,marbles:200,bet:5,cards:{},shards:{N:0,R:0,SR:0,SSR:
 const safeNum=(v,def=0,max=1e9)=>{const n=Number(v);return Number.isFinite(n)?clamp(n,0,max):def;};
 const BET_MIN=5,BET_MAX=999; // v130 投珠上限 99→999（点「开始」后、发射前仍可用 − 减注并退回多扣的弹珠）
 const upInt=v=>Math.ceil(Math.round((Number(v)||0)*1e6)/1e6); // v130 弹珠数量必须是整数：带小数的结果向上取整（182.1→183）
-const APP_VERSION='v139'; // v139 版本号（设置弹窗底部展示，每版递增；更新日志只写在 GitHub 仓库「更新日志」文件）
+const APP_VERSION='v140'; // v140 版本号（设置弹窗底部展示，每版递增；更新日志只写在 GitHub 仓库「更新日志」文件）
 function sanitizeSave(o){
   if(!o||o.v!==1||typeof o!=='object')return defaultSave();
   const d=defaultSave(),out=Object.assign({},d);
@@ -3535,6 +3577,7 @@ function rgEffects(stage){
 const RG_START=200,RG_TICKET=50; // v126 起始弹珠 100→200；v119 移除继承阈值：过关剩余弹珠 100% 继承
 const RG_RELIC_DELAY=1000,RG_LOAN_GET=100,RG_LOAN_PAY=120; // v126 命中后约 1 秒弹出遗物窗；弹珠耗尽可场外借 100 珠一次、结算须还 120 珠
 let rgRelicTimer=null;
+let relicSel=null; // v140 选遗物弹窗当前选中项（null=未选；遗物 id 或 'skip'），点底部「进入下一关」才真正生效
 const rgActive=()=>adventureView&&save.rogue&&save.rogue.active===true?save.rogue:null;
 // v116 通关门槛整体上调（1 珠 = 1 分口径）：首关 14→20 分，1~9 关 20→307（×1.32 前 5 关、×1.50 后 4 关），10~30 关 338→1928（×1.08 / ×1.10）
 // 30 关目标分：20,26,35,46,61,91,137,205,307,338,365,394,426,460,497,536,579,626,676,743,818,899,989,1088,1197,1317,1448,1593,1752,1928
@@ -3611,28 +3654,63 @@ function rgArmRelicTimer(){
 function rgRevealRelic(){
   const rg=save.rogue;if(!rg||rg.view!=='wait')return;
   clearTimeout(rgRelicTimer);rgRelicTimer=null;
-  rg.view='relic';rg.relicAt=0;persist();
+  rg.view='relic';rg.relicAt=0;relicSel=null;persist(); // v140 新的一关清空上次选中
   syncUI();rgShowRelic();
   [659,784,1046].forEach((f,i)=>tone(f,.14,'triangle',.06,i*.08));
-  toast(rg.boss?('⚔ 第 '+rg.cleared+' 关通过！下一关是 BOSS 战，请先三选一遗物或跳过拿 50 弹珠'):('⚔ 第 '+rg.cleared+' 关通过！旧 debuff 已清除，请先三选一遗物或跳过拿 50 弹珠'),true);
+  toast(rg.boss?('⚔ 第 '+rg.cleared+' 关通过！下一关是 BOSS 战，请先三选一遗物或跳过拿 50 弹珠，再点底部「进入下一关」'):('⚔ 第 '+rg.cleared+' 关通过！旧 debuff 已清除，请先三选一遗物或跳过拿 50 弹珠，再点底部「进入下一关」'),true);
 }
 function renderRelicModal(){
   const rg=save.rogue;if(!rg)return;
   const bossDef=rg.boss?rgBossById(rg.boss.id):null;
   $('relicTitle').textContent='✨ 第 '+rg.cleared+' 关通过！三选一遗物'+(bossDef?' · 下一关 BOSS':'');
-  $('relicSub').textContent='下一关 第 '+rg.stage+' / '+RG_STAGE_MAX+' 关'+(bossDef?' · BOSS '+bossDef.name+'（血量 '+rg.goal+'）':' · 目标 '+rg.goal+' 分')+(rg.stageLimit>0?(' · 弹射上限 '+rg.stageLimit+' 次'):' · BOSS 战不限弹射次数')+' · 选完才可继续发射';
+  $('relicSub').textContent='下一关 第 '+rg.stage+' / '+RG_STAGE_MAX+' 关'+(bossDef?' · BOSS '+bossDef.name+'（血量 '+rg.goal+'）':' · 目标 '+rg.goal+' 分')+(rg.stageLimit>0?(' · 弹射上限 '+rg.stageLimit+' 次'):' · BOSS 战不限弹射次数')+' · 选好后点底部「进入下一关」';
   const b=$('relicPickBody');b.innerHTML='';
   const g=document.createElement('div');g.className='relic-grid relic-grid-modal';
   rg.picks.filter(id=>RELIC_MAP[id]).forEach((id,idx)=>{
-    const r=RELIC_MAP[id],d=document.createElement('button');d.className='relic-card';d.style.animationDelay=(idx*50)+'ms';
-    d.innerHTML='<h4>'+r.name+'<span class="relic-rare '+r.r+'">'+r.r+'</span></h4><p>'+r.desc+'</p>';
-    d.onclick=()=>rgPickRelic(id);g.appendChild(d);
+    const r=RELIC_MAP[id],d=document.createElement('button');d.type='button';d.className='relic-card';d.dataset.relicSel=id;d.setAttribute('aria-pressed','false');d.style.animationDelay=(idx*50)+'ms';
+    d.innerHTML='<h4><span class="relic-nm">'+r.name+'</span><span class="relic-rare '+r.r+'">'+r.r+'</span></h4><p>'+r.desc+'</p>';
+    d.onclick=()=>selectRelic(id);g.appendChild(d);
   });
-  const sk=document.createElement('button');sk.className='relic-card';sk.id='relicModalSkipBtn';sk.style.animationDelay='150ms';
-  sk.innerHTML='<h4>50弹珠<span class="relic-rare skip">跳过</span></h4><p>不选加成，直接获得 50 颗弹珠</p>';
-  sk.onclick=rgSkipRelic;g.appendChild(sk);
+  const sk=document.createElement('button');sk.type='button';sk.className='relic-card';sk.id='relicModalSkipBtn';sk.dataset.relicSel='skip';sk.setAttribute('aria-pressed','false');sk.style.animationDelay='150ms';
+  sk.innerHTML='<h4><span class="relic-nm">50弹珠</span><span class="relic-rare skip">跳过</span></h4><p>不选加成，直接获得 50 颗弹珠</p>';
+  sk.onclick=()=>selectRelic('skip');g.appendChild(sk);
   b.appendChild(g);
-  const shop=document.createElement('div');shop.id='rgItemShop';b.appendChild(shop);renderRelicShop(); // v138 过关道具铺（每关结束可买，持有上限 2）
+  const shop=document.createElement('div');shop.id='rgItemShop';shop.className='rg-item-shop';b.appendChild(shop);renderRelicShop(); // v138 过关道具铺（每关结束可买，持有上限 2）
+  $('relicNextBtn').onclick=rgEnterNext; // v140 吸底「进入下一关」确认键
+  updateRelicSelUI(); // v140 还原选中态并刷新底部确认栏
+}
+/* v140 选遗物弹窗交互：点卡片只「选中」（金色高亮 + ✓，可改选 / 再点取消），底部确认栏同步显示已选与下一关信息；
+   点「进入下一关」才真正把遗物 / 50 弹珠入账并开始下一关（道具铺在确认前一直可买） */
+function selectRelic(v){
+  const rg=save.rogue;if(!rg||rg.view!=='relic')return;
+  if(v!=='skip'&&!(rg.picks||[]).includes(v))return;
+  relicSel=(relicSel===v)?null:v;
+  if(save.sound)tone(relicSel?780:460,.05,'triangle',.04);
+  updateRelicSelUI();
+}
+function updateRelicSelUI(){
+  const b=$('relicPickBody');if(!b)return;
+  b.querySelectorAll('.relic-card').forEach(c=>{const v=c.dataset.relicSel||'',on=!!v&&v===relicSel;c.classList.toggle('sel',on);c.setAttribute('aria-pressed',on?'true':'false');});
+  renderRelicFoot();
+}
+function renderRelicFoot(){
+  const rg=save.rogue,btn=$('relicNextBtn'),st=$('relicPickState'),info=$('relicNextInfo'),lab=$('relicNextLabel'),sub=$('relicNextSub');
+  if(!rg||!btn)return;
+  const ok=!!relicSel&&(relicSel==='skip'||(rg.picks||[]).includes(relicSel));
+  if(!ok)relicSel=null;
+  const boss=rg.boss?rgBossById(rg.boss.id):null;
+  if(st){st.className='relic-foot-pick'+(ok?'':' none');st.textContent=ok?(relicSel==='skip'?'已选：50 弹珠（跳过遗物）':'已选：'+RELIC_MAP[relicSel].name):'尚未选择遗物';}
+  if(info)info.textContent='下一关 第 '+rg.stage+' / '+RG_STAGE_MAX+' 关'+(boss?' · BOSS':'');
+  if(lab)lab.textContent=ok?('进入下一关 · 第 '+rg.stage+' 关'):'进入下一关';
+  if(sub)sub.textContent=ok?((boss?'BOSS '+boss.name+' · 血量 '+rg.goal:'目标 '+rg.goal+' 分')+(rg.stageLimit>0?(' · 弹射上限 '+rg.stageLimit+' 次'):' · 不限弹射次数')):'请先在上方选择一项遗物，或点「50弹珠」跳过';
+  btn.disabled=!ok;btn.classList.toggle('ready',ok);btn.setAttribute('aria-disabled',ok?'false':'true');
+}
+function rgEnterNext(){
+  const rg=save.rogue;if(!rg||rg.view!=='relic')return;
+  const sel=relicSel;
+  if(!sel||(sel!=='skip'&&!(rg.picks||[]).includes(sel))){toast('请先在上方选择一项遗物，或点「50弹珠」跳过，再进入下一关',true);return;}
+  relicSel=null;
+  if(sel==='skip')rgSkipRelic();else rgPickRelic(sel);
 }
 function rgShowRelic(){
   const rg=save.rogue;if(!rg||rg.view!=='relic')return;
@@ -3667,7 +3745,7 @@ function rgRelicGate(){
   if(!rgRelicPending())return false;
   const rg=save.rogue,v=rg.view;
   if(v==='wait'){rgArmRelicTimer();return true;}
-  if(v==='relic'){toast('请先选择一项遗物加成，或点「50弹珠」后再继续发射',true);rgShowRelic();return true;}
+  if(v==='relic'){toast('请先选择一项遗物或「50弹珠」，再点底部「进入下一关」',true);rgShowRelic();return true;}
   toast('弹珠耗尽：请选择「向场外借 '+RG_LOAN_GET+' 珠」或「结束冒险」',true);rgShowLoan();
   return true;
 }
@@ -3753,7 +3831,7 @@ function rgFinish(reason){
   save.rogue=null;roundItem={lit:0,free:0,x2:0,jp:0}; // v138 冒险结束：道具栏与待命道具随冒险清空
   // v129 修复：结算时关闭遗物 / 借珠弹窗——否则「不借，结束冒险并结算」后 loanModal 遮罩残留挡住页面与结算 toast，
   // 再点按钮又因 save.rogue 已为 null 直接 return，表现为点结束没反应
-  $('relicModal').classList.remove('show');$('loanModal').classList.remove('show');
+  $('relicModal').classList.remove('show');$('loanModal').classList.remove('show');relicSel=null; // v140 结算时清空遗物选中态
   if(banner&&banner.text&&banner.text.indexOf('可场外借珠')>=0)banner=null; // 结算后不再提示「可场外借珠」
   checkMilestones();achSyncCards();persist();syncUI();
   const loanTxt=debt?(' · 场外还珠 '+debt+'（奖励扣 '+paidReward+(paidMain?'、主账本扣 '+paidMain:'')+(waived?'、余额不足减免 '+waived:'')+'）→ 实得 +'+reward+' 珠'):(' → +'+reward+' 弹珠');
