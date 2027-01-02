@@ -849,7 +849,7 @@ body.adventure .stage{grid-template-columns:minmax(0,1.1fr) minmax(310px,.9fr)}
     </div>
     <div class="btn-row" style="margin-top:16px"><button class="cta" data-close="settingsModal">返回机台</button>
       <button class="icon-btn" id="btnReset2">重置存档</button></div>
-    <div class="set-note" id="appVer" style="margin-top:12px;text-align:center;letter-spacing:.4px">星珠乐园弹珠机 · 版本 v133</div>
+    <div class="set-note" id="appVer" style="margin-top:12px;text-align:center;letter-spacing:.4px">星珠乐园弹珠机 · 版本 v134</div>
   </div>
 </div>
 
@@ -1279,7 +1279,7 @@ const defaultSave=()=>({v:1,marbles:200,bet:5,cards:{},shards:{N:0,R:0,SR:0,SSR:
 const safeNum=(v,def=0,max=1e9)=>{const n=Number(v);return Number.isFinite(n)?clamp(n,0,max):def;};
 const BET_MIN=5,BET_MAX=999; // v130 投珠上限 99→999（点「开始」后、发射前仍可用 − 减注并退回多扣的弹珠）
 const upInt=v=>Math.ceil(Math.round((Number(v)||0)*1e6)/1e6); // v130 弹珠数量必须是整数：带小数的结果向上取整（182.1→183）
-const APP_VERSION='v133'; // v133 版本号（设置弹窗底部展示，每版递增）
+const APP_VERSION='v134'; // v134 版本号（设置弹窗底部展示，每版递增）
 function sanitizeSave(o){
   if(!o||o.v!==1||typeof o!=='object')return defaultSave();
   const d=defaultSave(),out=Object.assign({},d);
@@ -3299,7 +3299,7 @@ function renderAch(){
 const RELICS=[
   {id:'r_bag',name:'备用弹袋',r:'N',desc:'进入下一关额外 +15 弹珠'},
   {id:'r_magnet',name:'磁吸灯座',r:'R',desc:'每关亮灯槽 +1，命中得珠 +8%'},
-  {id:'r_prism',name:'双倍棱镜',r:'SR',desc:'命中得分 ×1.8'},
+  {id:'r_prism',name:'凯旋礼炮',r:'SR',desc:'击破 BOSS 战利品翻倍（+30 珠、+2 张卡），结算奖励弹珠再 +25%'},
   {id:'r_copper',name:'铜钉回弹',r:'N',desc:'命中得珠 +18%'},
   {id:'r_rail',name:'顺滑导轨',r:'N',desc:'关卡目标分 −14%'},
   {id:'r_stardust',name:'幸运星屑',r:'N',desc:'命中时 20% 概率得分 ×2'},
@@ -3313,20 +3313,20 @@ const RELICS=[
   {id:'r_bearing',name:'滚珠轴承',r:'N',desc:'命中时 25% 概率返还本次投入的 50%'},
   {id:'r_beacon',name:'灯塔核心',r:'SSR',desc:'每关亮灯槽 +2，命中得分 +10%'},
   {id:'r_neon',name:'霓虹倍率',r:'SR',desc:'命中得分 ×1.8'},
-  {id:'r_piggy',name:'储蓄罐',r:'R',desc:'进入下一关额外 +20 弹珠'},
+  {id:'r_piggy',name:'庆功红包',r:'R',desc:'冒险结算奖励弹珠 +40%'},
   {id:'r_edge',name:'精准校准',r:'N',desc:'命中第 1 或第 12 槽得分 ×1.5'},
   {id:'r_spot',name:'聚光灯',r:'N',desc:'命中时 15% 概率再 ×2 得分'},
   {id:'r_magnet2',name:'回收磁铁',r:'R',desc:'未中时 45% 概率返还本次投入的 50%'},
   {id:'r_cap',name:'过载电容',r:'SR',desc:'得分 ×2.2，但关卡目标分 +15%'},
   {id:'r_horn',name:'丰饶之角',r:'SSR',desc:'命中得珠 +35%'},
-  {id:'r_charm',name:'星尘护符',r:'R',desc:'进入下一关额外 +16 弹珠'},
+  {id:'r_charm',name:'幸运磁石',r:'R',desc:'所有概率类效果触发率 ×1.5（星屑/聚光灯/标定/轴承/磁铁/护圈/灯芯/发条/绿灯 JP）'},
   {id:'r_crown',name:'终局王冠',r:'SSR',desc:'通关第 30 关额外 +5 张小卡与 +150 弹珠'},
   {id:'r_reserve',name:'备用弹匣',r:'N',desc:'每关弹射次数 +1，关卡目标分 −5%'},
   {id:'r_turbo',name:'涡轮增压',r:'R',desc:'命中得分 +30%'},
   {id:'r_lucky',name:'幸运标定',r:'N',desc:'命中时 15% 概率得珠 ×2'},
   {id:'r_focus',name:'聚焦透镜',r:'R',desc:'亮灯槽 −1，但命中得分 ×1.7'},
   {id:'r_overflow',name:'溢流阀',r:'SR',desc:'绿灯 JP 出现率 8%→20%'},
-  {id:'r_flow',name:'顺流导轨',r:'N',desc:'命中得珠 +18%'},
+  {id:'r_flow',name:'翡翠灯座',r:'N',desc:'绿灯 JP 出现率 8%→12%（可与溢流阀叠加）'},
   {id:'r_rebound',name:'反弹护圈',r:'R',desc:'未中时 30% 概率返还本次投入的 50%'},
   {id:'r_surge',name:'浪涌电容',r:'SR',desc:'连续命中 3 次起，得分 ×1.8'},
   {id:'r_precision',name:'回弹发条',r:'R',desc:'未中时 30% 概率返还本次弹射次数（BOSS 战不限次数时无效）'},
@@ -3362,26 +3362,28 @@ function rgEffects(stage){
   const dflag=k=>db.some(d=>!!d[k]);
   const dmin=k=>db.reduce((a,d)=>Math.min(a,d[k]!=null?d[k]:BET_MAX),BET_MAX);
   const half=db.some(d=>d.refundHalf)?.5:1;
+  const pm=has('r_charm')?1.5:1,pcap=x=>Math.min(1,x); // v134 幸运磁石：所有概率类效果触发率 ×1.5（封顶 100%）
   // v125 遗物加成整体上调（与 v125_mc.js 的 KV.new 一一对应）
   const scoreAdd=(has('r_turbo')?.30:0)+(has('r_siphon')?.15:0)+(has('r_beacon')?.10:0);
-  const ballAdd=(has('r_copper')?.18:0)+(has('r_horn')?.35:0)+(has('r_flow')?.18:0)+(has('r_siphon')?.25:0)+(has('r_magnet')?.08:0);
+  const ballAdd=(has('r_copper')?.18:0)+(has('r_horn')?.35:0)+(has('r_siphon')?.25:0)+(has('r_magnet')?.08:0);
   const goalAdd=(has('r_rail')?-.14:0)+(has('r_cap')?.15:0)+(has('r_flux')?-.12:0)+(has('r_anchor')?-.25:0)+(has('r_wide')?-.06:0)+(has('r_reserve')?-.05:0);
-  const stageBonus=(has('r_bag')?15:0)+(has('r_piggy')?20:0)+(has('r_charm')?16:0)+(has('r_hoard')?22:0)+(has('r_crate')?40:0); // 原继承加成遗物：进入下一关时额外补给弹珠（可叠加）
+  const stageBonus=(has('r_bag')?15:0)+(has('r_hoard')?22:0)+(has('r_crate')?40:0); // 原继承加成遗物：进入下一关时额外补给弹珠（可叠加）
   return {
     litAdd:(has('r_magnet')?1:0)+(has('r_wide')?1:0)+(has('r_beacon')?2:0)-(has('r_focus')?1:0)+dsum('litAdd'),
-    scoreMul:(has('r_prism')?1.8:1)*(has('r_cap')?2.2:1)*(has('r_neon')?1.8:1)*(has('r_focus')?1.7:1)*dmul('scoreMul'),
+    scoreMul:(has('r_cap')?2.2:1)*(has('r_neon')?1.8:1)*(has('r_focus')?1.7:1)*dmul('scoreMul'),
     scoreAdd, ballAdd,
     goalMul:Math.max(.35,1+goalAdd)*dmul('goalMul'),
-    star:has('r_stardust')?.20:0, spot:has('r_spot')?.15:0, winStar:has('r_lucky')?.15:0,
+    star:pcap((has('r_stardust')?.20:0)*pm), spot:pcap((has('r_spot')?.15:0)*pm), winStar:pcap((has('r_lucky')?.15:0)*pm),
     gear:has('r_gear'), gearStep:.25+(has('r_combo2')?.15:0), gearCap:1.25,
     free:has('r_pouch')?4:0, freePct:has('r_pouch')?.40*half:0,
     pity:has('r_spring')?2:0, surge:has('r_surge'),
-    litLuck:has('r_soft')?.25:0, litLuckN:1, shotBack:has('r_precision')?.30:0, guard:has('r_gold'), // v133 三件新类别遗物：流星灯芯（概率多亮灯）/ 回弹发条（概率返弹射次数）/ 星轨护盾（每关首次未中全返）
-    bounce:has('r_bearing')?.25*half:0, recycle:Math.max(has('r_magnet2')?.45*half:0,has('r_rebound')?.30*half:0),
+    litLuck:pcap((has('r_soft')?.25:0)*pm), litLuckN:1, shotBack:pcap((has('r_precision')?.30:0)*pm), guard:has('r_gold'), // v133 三件新类别遗物：流星灯芯（概率多亮灯）/ 回弹发条（概率返弹射次数）/ 星轨护盾（每关首次未中全返）
+    bounce:pcap((has('r_bearing')?.25*half:0)*pm), recycle:pcap(Math.max(has('r_magnet2')?.45*half:0,has('r_rebound')?.30*half:0)*pm),
     refundPct:.5, missRefundPct:has('r_rebound')?.50*half:.5*half,
     stageBonus,
     multAdd:has('r_neon')?3:0, edge:has('r_edge'), edgeMul:1.5, crown:has('r_crown'),
-    firstHitMul:has('r_echo')?2.5:1, jpRate:has('r_overflow')?.20:.08, jpMult:has('r_jackpot')?4:2,
+    firstHitMul:has('r_echo')?2.5:1, jpRate:pcap((.08+(has('r_overflow')?.12:0)+(has('r_flow')?.04:0))*pm), jpMult:has('r_jackpot')?4:2, // v134 翡翠灯座 +4% 绿灯，幸运磁石 ×1.5
+    rewardMul:(has('r_piggy')?1.4:1)*(has('r_prism')?1.25:1), bossLoot:has('r_prism'), // v134 庆功红包/凯旋礼炮：结算奖励提升 & BOSS 战利品翻倍
     shotAdd:has('r_reserve')?1:0, shotCut:dsum('shotCut')+(has('r_anchor')?1:0), outPenalty:dsum('outPenalty'),
     betCap:dmin('betCap'), jpNo:dflag('jpNo'), debuffs:db
   };
@@ -3435,7 +3437,7 @@ function rgClear(){
   achEvent('rogueClears',1);
   const carry=rg.marbles, bonus=eff.stageBonus||0; // v119 剩余弹珠 100% 继承（不扣阈值、不设上限），再叠加遗物进入下一关的额外补给
   rg.marbles=upInt(carry+bonus);
-  if(wasBoss){rg.marbles=upInt(rg.marbles+15);const bc=drawCard();const bsay=(rg.boss&&rg.boss.sayKind==='break'&&rg.boss.say)?('「'+rg.boss.say+'」'):'';rgLog('👑 击破 BOSS「'+wasBoss.name+'」！'+bsay+'战利品 +15 弹珠 · +1 张小卡（'+bc.c.n+'）');}
+  if(wasBoss){const loot=eff.bossLoot?30:15,lootC=eff.bossLoot?2:1;rg.marbles=upInt(rg.marbles+loot);const bc=drawCard();if(eff.bossLoot)drawCard();const bsay=(rg.boss&&rg.boss.sayKind==='break'&&rg.boss.say)?('「'+rg.boss.say+'」'):'';rgLog('👑 击破 BOSS「'+wasBoss.name+'」！'+bsay+'战利品 +'+loot+' 弹珠 · +'+lootC+' 张小卡（'+bc.c.n+'）');} // v134 凯旋礼炮：翻倍
   rg.score=0;rg.streak=0;rg.misses=0;rg.guard=false;rg.freeLeft=eff.free; // v133 星轨护盾每关刷新
   rgLog('✅ 第 '+rg.cleared+' 关通过！100% 继承 '+carry+' 珠'+(bonus?' + 遗物补给 '+bonus+' 珠':'')+(wasBoss?' + BOSS 战利品 15 珠':'')+' → '+rg.marbles+' 珠');
   save.rogueBest=Math.max(save.rogueBest,rg.cleared);
@@ -3588,6 +3590,7 @@ function rgFinish(reason){
   const cleared=rg.cleared,eff=rgEffects();
   // v115 奖励曲线：每关 3 珠 + 5/10/20/30 关里程碑 10/25/50/100，王冠 +150 +5 卡。
   let reward=cleared*3+(cleared>=5?10:0)+(cleared>=10?25:0)+(cleared>=20?50:0)+(cleared>=30?100:0);
+  if(eff.rewardMul&&eff.rewardMul!==1)reward=Math.round(reward*eff.rewardMul); // v134 庆功红包 +40% / 凯旋礼炮再 +25%（叠乘 1.75）
   let cards=Math.floor(cleared/3)+(cleared>=15?2:0)+(cleared>=30?3:0);
   if(cleared>=RG_STAGE_MAX&&eff.crown){reward+=150;cards+=5;} // v125 终局王冠上调：+150 珠 +5 卡
   // v126 场外借珠还款：先扣结算奖励，不足部分扣主账本（最低扣到 0）
