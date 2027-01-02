@@ -3532,6 +3532,10 @@ function rgFinish(reason){
   for(let i=0;i<cards;i++)drawCard();
   save.rogueBest=Math.max(save.rogueBest,cleared);
   save.rogue=null;
+  // v129 修复：结算时关闭遗物 / 借珠弹窗——否则「不借，结束冒险并结算」后 loanModal 遮罩残留挡住页面与结算 toast，
+  // 再点按钮又因 save.rogue 已为 null 直接 return，表现为点结束没反应
+  $('relicModal').classList.remove('show');$('loanModal').classList.remove('show');
+  if(banner&&banner.text&&banner.text.indexOf('可场外借珠')>=0)banner=null; // 结算后不再提示「可场外借珠」
   checkMilestones();achSyncCards();persist();syncUI();
   const loanTxt=debt?(' · 场外还珠 '+debt+'（奖励扣 '+paidReward+(paidMain?'、主账本扣 '+paidMain:'')+(waived?'、余额不足减免 '+waived:'')+'）→ 实得 +'+reward+' 珠'):(' → +'+reward+' 弹珠');
   toast('⚔ 冒险'+(reason?reason+' · ':'')+'结算：通关 '+cleared+' 关 · 奖励 +'+gross+' 珠'+loanTxt+(cards?'、+'+cards+' 张小卡':''),true);
