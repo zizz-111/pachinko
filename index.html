@@ -683,33 +683,35 @@ body[data-frame="fr_gold"] .card-item{border-color:#ffd447;box-shadow:0 0 12px r
   .shop-tabs .tab{padding:7px 10px;font-size:12px}
   .shop-modal{max-height:calc(100dvh - 84px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 }
-/* v137 更新日志 */
-.chg-list{max-height:min(60vh,520px);overflow:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px;margin:4px 0 8px}
-.chg-item{display:flex;gap:8px;align-items:flex-start;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
-.chg-item.now{border-color:#b58a2c;background:rgba(255,212,71,.08)}
-.chg-v{flex:none;min-width:46px;font:700 12px/1.55 "Courier New",monospace;color:#9ce9ff}
-.chg-item.now .chg-v{color:#ffe08a}
-.chg-t{font-size:12.5px;line-height:1.55;color:#cfe4f8}
-/* v135 道具栏 */
-.item-badge{display:inline-block;min-width:16px;padding:0 5px;margin-left:2px;border-radius:99px;background:#24354b;border:1px solid #3b5572;color:#9ce9ff;font:700 11px/15px "Courier New",monospace;text-align:center;vertical-align:1px}
+/* v138 冒险道具栏（仅冒险模式） + 过关道具铺 */
 .item-chips{position:absolute;top:20.8%;left:3%;right:3%;z-index:7;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;pointer-events:none}
 .item-chip{font-size:clamp(8px,1.15vw,11px);font-weight:700;padding:2px 7px;border-radius:99px;white-space:nowrap}
 .item-chip.armed{background:rgba(76,201,240,.16);border:1px solid #3a7ea8;color:#9ce9ff}
 .item-chip.on{background:rgba(255,212,71,.18);border:1px solid #b58a2c;color:#ffe08a;box-shadow:0 0 8px rgba(255,212,71,.25)}
-.items-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.item-card{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:6px}
-.item-card.armed{border-color:#b58a2c;box-shadow:inset 0 0 0 1px rgba(255,212,71,.25)}
-.item-head{display:flex;align-items:center;gap:8px}
-.item-head .item-ic{font-size:20px;line-height:1}
-.item-head h4{margin:0;font-size:14px;flex:1}
-.item-own{font-size:12px;font-weight:700;color:#9ce9ff;white-space:nowrap}
-.item-desc{margin:0;font-size:12px;line-height:1.55;color:#cfe4f8;min-height:36px}
-.item-state{font-size:11.5px;font-weight:700;color:#8ea4bd}
-.item-card.armed .item-state{color:#ffe08a}
-.item-btns{display:flex;gap:8px;margin-top:2px}
-.item-btns .cta,.item-btns .icon-btn{flex:1;min-height:36px;padding:6px 8px;font-size:12.5px}
-.item-btns .cta:disabled,.item-btns .icon-btn:disabled{opacity:.45;cursor:not-allowed}
-@media(max-width:560px){.items-grid{grid-template-columns:minmax(0,1fr)}}
+.adv-items{margin:10px 0 4px;border:1px solid #2b3f59;border-radius:12px;background:rgba(10,16,28,.6);padding:9px 10px}
+.adv-items h4{margin:0 0 5px;font-size:13.5px;color:#ffe9a8;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.adv-items h4 span{font-size:11.5px;font-weight:700;color:#9ce9ff}
+.adv-item-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid #2b3f59;border-radius:9px;background:#101a2b;margin-top:5px}
+.adv-item-row.armed{border-color:#b58a2c;background:rgba(255,212,71,.07)}
+.adv-item-row .ai-ic{font-size:16px;flex:none}
+.adv-item-row .ai-body{flex:1;min-width:0}
+.adv-item-row .ai-nm{font-size:12.5px;font-weight:800;color:#e8f2ff}
+.adv-item-row .ai-ds{font-size:11px;line-height:1.45;color:#9fb4cc}
+.adv-item-row .ai-btn{flex:none;min-height:30px;padding:4px 10px;font-size:12px}
+.adv-item-note{font-size:11px;line-height:1.55;color:#8ea4bd;margin-top:6px}
+.rg-item-shop{margin-top:12px;border-top:1px dashed #3a5575;padding-top:10px}
+.rg-item-shop-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline;font-size:12px;color:#9ce9ff;margin-bottom:7px}
+.rg-item-shop-head b{font-size:13.5px;color:#ffe9a8}
+.rg-item-shop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rg-item-buy{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"ic nm" "ds ds" "pr pr";gap:2px 8px;text-align:left;padding:8px 10px;border:1px solid #2b3f59;border-radius:10px;background:linear-gradient(160deg,#141f31,#101927);color:#e4eef9;cursor:pointer;font:inherit}
+.rg-item-buy .rg-item-ic{grid-area:ic;font-size:18px}
+.rg-item-buy .rg-item-nm{grid-area:nm;font-size:12.5px;font-weight:800}
+.rg-item-buy .rg-item-ds{grid-area:ds;font-size:11px;line-height:1.45;color:#9fb4cc}
+.rg-item-buy .rg-item-pr{grid-area:pr;font-size:11.5px;font-weight:800;color:#ffd76a;margin-top:2px}
+.rg-item-buy:hover:not(:disabled){border-color:#b58a2c}
+.rg-item-buy:disabled{opacity:.48;cursor:not-allowed}
+.rg-item-own{font-size:11.5px;color:#9ce9ff;margin-top:6px}
+@media(max-width:520px){.rg-item-shop-grid{grid-template-columns:minmax(0,1fr)}}
 /* v78 极简主界面：右侧说明/日志全移除，机台居中；冒险界面保留右侧专属说明 */
 body:not(.adventure) .stage{grid-template-columns:minmax(0,1fr)}
 body:not(.adventure) .control-col{display:none}
@@ -728,7 +730,6 @@ body.adventure .stage{grid-template-columns:minmax(0,1.1fr) minmax(310px,.9fr)}
       <button class="icon-btn gold" id="btnHubRogue">⚔ 进入冒险</button>
       <button class="icon-btn" id="btnHubMini">🎯 小游戏</button>
       <button class="icon-btn" id="btnShop">🛒 商店</button>
-      <button class="icon-btn" id="btnItems">🎒 道具 <span class="item-badge" id="itemBadge">0</span></button>
       <button class="icon-btn" id="btnAlbum">卡册</button>
       <button class="icon-btn" id="btnSettings">⚙ 设置</button>
       <button class="icon-btn" id="btnHelp">?</button>
@@ -809,25 +810,6 @@ body.adventure .stage{grid-template-columns:minmax(0,1.1fr) minmax(310px,.9fr)}
     <div class="btn-row"><button class="cta" data-close="shopModal">返回机台</button></div>
   </div>
 </div>
-<!-- v135 道具栏 -->
-<div class="overlay" id="itemsModal">
-  <div class="modal" style="max-width:760px">
-    <div class="row-between"><div><h2>🎒 道具栏</h2><p class="sub" id="itemsSub">消耗背包里的道具使其「待命」，下一次主界面开局时自动生效（每局每种限用 1 个）</p></div>
-      <button class="icon-btn" data-close="itemsModal">关闭</button></div>
-    <div class="items-grid" id="itemsGrid"></div>
-    <div class="shop-note">说明：道具为一次性消耗品，点击「使用」进入待命，下一次主界面开局时自动生效并消耗（机台内会显示「待命 / 本局生效中」）；点击「取消待命」可放回背包。冒险模式中不可使用或购买道具，待命道具会保留到下一次主界面开局。冒险击破 BOSS 也会额外掉落 1 个随机道具。</div>
-    <div class="btn-row"><button class="cta" data-close="itemsModal">返回机台</button></div>
-  </div>
-</div>
-<!-- v137 更新日志 -->
-<div class="overlay" id="changelogModal">
-  <div class="modal" style="max-width:560px">
-    <div class="row-between"><div><h2>📜 更新日志</h2><p class="sub" id="chgSub">共 137 版 · 新版本在最上方</p></div>
-      <button class="icon-btn" data-close="changelogModal">关闭</button></div>
-    <div class="chg-list" id="chgList"></div>
-    <div class="btn-row"><button class="cta" data-close="changelogModal">返回机台</button></div>
-  </div>
-</div>
 <div class="fx-layer" id="fxLayer"></div>
 
 <!-- 卡册 -->
@@ -897,8 +879,7 @@ body.adventure .stage{grid-template-columns:minmax(0,1.1fr) minmax(310px,.9fr)}
     </div>
     <div class="btn-row" style="margin-top:16px"><button class="cta" data-close="settingsModal">返回机台</button>
       <button class="icon-btn" id="btnReset2">重置存档</button></div>
-    <div class="btn-row" style="margin-top:8px"><button class="icon-btn" id="btnChangelog">📜 更新日志</button></div>
-    <div class="set-note" id="appVer" style="margin-top:12px;text-align:center;letter-spacing:.4px;cursor:pointer" title="点击查看更新日志">星珠乐园弹珠机 · 版本 v137</div>
+    <div class="set-note" id="appVer" style="margin-top:12px;text-align:center;letter-spacing:.4px">星珠乐园弹珠机 · 版本 v138</div>
   </div>
 </div>
 
@@ -1324,159 +1305,20 @@ function rgBossEnterPhase(rg,np){
   toast('👹 '+bd.name+' 进入'+nm+'：'+bd.phDesc[np]+(b.say?'「'+b.say+'」':''),true);
   shake=Math.max(shake,12);bossPhaseSound(); // v130 BOSS 进阶段专属警报音
 }
-/* v135 道具栏：一次性消耗品，整备「待命」后于下一局主玩法开局自动生效 */
+/* v138 冒险道具（仅冒险模式可用）：过关后用冒险弹珠购买，最多持有 2 个；「使用」后待命，下一局冒险开局自动生效 */
+const RG_ITEM_MAX=2;
 const ITEM_LIST=[
-  {id:'lit',name:'彩灯扳手',icon:'🔧',price:120,desc:'下一局亮灯槽额外 +1（与奖励关、流星灯芯叠加，最多 11 个亮灯槽）'},
-  {id:'free',name:'免单券',icon:'🎫',price:150,desc:'下一局开局不扣除投入弹珠（中奖照常派彩；弹珠不足 5 颗也可开局）'},
-  {id:'x2',name:'双倍星券',icon:'✨',price:150,desc:'下一局命中时得珠数量 ×2（含 JP 与连击加成）'},
-  {id:'jp',name:'绿灯引信',icon:'💚',price:200,desc:'下一局必定出现绿灯 JP（触发格在亮灯槽中随机，命中得珠 ×2）'}
+  {id:'lit',name:'彩灯扳手',icon:'🔧',price:120,desc:'下一局冒险亮灯槽额外 +1（与奖励关、流星灯芯叠加）'},
+  {id:'free',name:'免单券',icon:'🎫',price:150,desc:'下一局冒险开局不扣除投入弹珠（冒险弹珠不足 5 颗也可开局；中奖照常派彩）'},
+  {id:'x2',name:'双倍星券',icon:'✨',price:150,desc:'下一局冒险命中时得珠数量 ×2（含 JP，关卡得分随之增加）'},
+  {id:'jp',name:'绿灯引信',icon:'💚',price:200,desc:'下一局冒险必定出现绿灯 JP（触发格在亮灯槽中随机，命中得珠 ×2）'}
 ];
 const ITEM_MAP={};ITEM_LIST.forEach(it=>ITEM_MAP[it.id]=it);
-const defaultSave=()=>({v:1,marbles:200,bet:5,items:{lit:0,free:0,x2:0,jp:0},itemBuff:{lit:0,free:0,x2:0,jp:0},cards:{},shards:{N:0,R:0,SR:0,SSR:0},slot:0,pity:0,cardDry:0,claimed:[],claimedSeries:[],streak:0,lastSlot:-1,stats:{rounds:0,wins:0,earned:0},best:0,totalMarbles:200,score:0,bestMult:0,maxStreak:0,sound:true,bgm:true,bgmVol:1,sfxVol:1,quickStart:false,autoFlip:false,savedAt:'',bonusWins:0,ach:{},achCount:{},rogue:null,rogueBest:0,shop:shopDefault(),mini:{day:'',dailyPlays:0,precisionPlays:0,catchPlays:0,precisionBest:0,catchBest:0,spinBest:0,totalEarned:0}});
+const defaultSave=()=>({v:1,marbles:200,bet:5,cards:{},shards:{N:0,R:0,SR:0,SSR:0},slot:0,pity:0,cardDry:0,claimed:[],claimedSeries:[],streak:0,lastSlot:-1,stats:{rounds:0,wins:0,earned:0},best:0,totalMarbles:200,score:0,bestMult:0,maxStreak:0,sound:true,bgm:true,bgmVol:1,sfxVol:1,quickStart:false,autoFlip:false,savedAt:'',bonusWins:0,ach:{},achCount:{},rogue:null,rogueBest:0,shop:shopDefault(),mini:{day:'',dailyPlays:0,precisionPlays:0,catchPlays:0,precisionBest:0,catchBest:0,spinBest:0,totalEarned:0}});
 const safeNum=(v,def=0,max=1e9)=>{const n=Number(v);return Number.isFinite(n)?clamp(n,0,max):def;};
 const BET_MIN=5,BET_MAX=999; // v130 投珠上限 99→999（点「开始」后、发射前仍可用 − 减注并退回多扣的弹珠）
 const upInt=v=>Math.ceil(Math.round((Number(v)||0)*1e6)/1e6); // v130 弹珠数量必须是整数：带小数的结果向上取整（182.1→183）
-const APP_VERSION='v137'; // v137 版本号（设置弹窗底部展示，每版递增）
-/* v137 更新日志：每发布一版在数组末尾按顺序追加一条 ['vN','内容']，并同步 更新日志.md */
-const CHANGELOG=[
-  ['v1','初版「霓虹弹珠嘉年华」：投珠 5~99 颗、倍率 2/4/6/8/10、亮灯轨道随机点亮、小卡与卡册收集'],
-  ['v2','新增 index.html 静态入口修复分享链接；拉杆按钮贴近机台右侧，自动连玩/自动翻卡移入投珠面板'],
-  ['v3','倍率扩至 12× 与字号放大；右侧改为真实滑轨拉杆；小卡按稀有度兑换弹珠（至少保留 1 张）'],
-  ['v4','按手绘草图重构机台顶部 HUD 与蓄力槽；投珠按钮合并到机台底部'],
-  ['v5','机台底部出珠区与逐颗吐珠动画（参照「弹珠冲啊」）'],
-  ['v6','深蓝玻璃机柜 + 金属质感重做；12 格槽口、蓄力槽缩小；蓄力改「从下往上拉」并加入发射槽与发射动画'],
-  ['v7','按 8 张「汤姆玩」实拍重做视觉层（黄色 J 形霓虹灯管外壳）'],
-  ['v8','去「汤姆」品牌化，统一原创品牌「星珠乐园 / STAR MARBLE」+ 紫金美工 UI 精修'],
-  ['v9','移除拉杆旁说明文字，玩法规则并入「怎么玩」'],
-  ['v10','钉板碰撞点改亮白米色光晕'],
-  ['v11','三 agent 试玩问题全量修复'],
-  ['v12','修正发射方向：母球从右侧发射再落下'],
-  ['v13','物理模型重做与蒙特卡洛校准'],
-  ['v14','发射门槛：约 40% 力度才能勉强弹出'],
-  ['v15','打包离线单文件版；修复离线版打开后机台空白'],
-  ['v16','实测验证与同步：手机端布局、交互与音效问题修复'],
-  ['v17','按「弹珠冲啊」录屏界面重做视觉与玩法入口'],
-  ['v18','抛物线发射（力度决定左右落点）'],
-  ['v19','底部布局与圆角内壁发射'],
-  ['v20','贴右壁圆角通道、按钮入机台、8-bit 背景音乐'],
-  ['v21','暗色简约主题、圆角避让、底部控件精简与双 AI 复核'],
-  ['v22','顶部直角 + 弹珠区圆角、去弧形管、贴右壁通道、无字加弹珠、竖条力度'],
-  ['v23','加号改加注、35% 门槛、去刻度与抛物线、抬高圆角、加大音乐'],
-  ['v24','音乐翻倍、减号按钮、每局初始 5 颗、清理斜线与奖励牌'],
-  ['v25','长按 0.7s 后加速逐颗增减、发射位起点、底部防重叠、3 首 33.6s BGM'],
-  ['v26','音效整体略高于音乐、右侧钉道缝隙收窄'],
-  ['v27','设置弹窗（音乐/音效开关与音量）、重置为 0 卡 200 珠'],
-  ['v28','去掉发射提示、强化力度差异'],
-  ['v29','设置新增「免按开始，直接拉杆开局」'],
-  ['v30','亮灯点位随机 + 每 10 局奖励关'],
-  ['v31','去除 JP 绿灯（统一红色亮灯）'],
-  ['v32','12 格等宽居中、收紧右侧空隙'],
-  ['v33','恢复 8% 绿灯 JP ×2，补充右侧说明'],
-  ['v34','浏览器本地存档 + 设置内手动存档与存档信息'],
-  ['v35','奖励关改为单次 + 修正满力度落点'],
-  ['v36','奖励关改为按累计中奖次数触发'],
-  ['v37','满力度最左槽概率上调至 30~50%'],
-  ['v38','小卡扩至 8 系列 × 12 张 = 96 张'],
-  ['v39','落点正态化与真实物理重标定（agent 讨论 + 30 万球仿真）'],
-  ['v40','拉大力度区分度 + 抬高第 1/12 槽概率（顶部导轨摩擦模型）'],
-  ['v41','成就栏 + Rogue-like 15 关 + 小游戏 ①②⑤（主游戏界面与 v40 物理保持不变）'],
-  ['v42','三按钮拆分 + 小游戏二级入口 + 版本留档规范'],
-  ['v43','接珠加速波动 + 转盘指针修复、概率可视化与 10 珠/次'],
-  ['v44','Rogue-like 接入真实弹珠机发射 + 单次最少 5 颗'],
-  ['v45','冒险独立界面 + 紫金背景 + 右侧专属操作栏'],
-  ['v46','冒险右侧通关条件 + 弹射次数上限 + 难度递增'],
-  ['v47','冒险 HUD 同步扣珠与积分 + 右侧统计整合到左侧机台'],
-  ['v48','冒险顶部 HUD 完全替换为冒险专属数据'],
-  ['v49','冒险起始 100 珠 + 弹珠耗尽/次数用尽即结算 + 蒙特卡洛难度重标定'],
-  ['v50','按用户给定漏斗（15% 全通关 / 60% 到第五关 / 85% 过第二关）重标定冒险难度'],
-  ['v51','删除冒险中从主账本转入弹珠的入口'],
-  ['v52','冒险右侧展示已有遗物及效果'],
-  ['v53','幸运转盘界面与转盘放大，概率表改为右侧「说明」悬停显示'],
-  ['v54','幸运转盘文字居中水平、新增 0 珠、UI 重设计与期望值 29.9 珠'],
-  ['v55','转盘配色提亮 + 去掉扇区文字底框'],
-  ['v56','物理过力回弹 + 冒险 30 关 + 第 10 关起单关 debuff'],
-  ['v57','实拍对齐：右上角挡板 + 5 行非对称短柱 + 随机方向 45:55 + 多次回弹'],
-  ['v58','紧凑 5 行柱阵 + 三维弹球风格三角挡板'],
-  ['v59','删除右上角小挡板 + 5 行柱阵下移紧凑'],
-  ['v60','加到 7 行短柱 + 纵向更密集'],
-  ['v61','8 行左右对称、隔行一致短柱 + 去掉最左绿色细线'],
-  ['v62','8 行对称柱阵整体上移 40px'],
-  ['v63','小卡门槛：累计赢珠 30→100 颗'],
-  ['v64','落点均匀化：1/12 槽降、12 格接近均匀、中间力度中间槽稍高'],
-  ['v65','冒险计分口径：命中得珠 1 珠 = 1 分'],
-  ['v66','冒险过关强制先选加成 + 「不选加成给 50 弹珠」'],
-  ['v67','发射槽左壁反弹 + 球/轨道不重合 + 倍率口径答疑'],
-  ['v68','去掉两处多余小标记 + 倍率权重调整'],
-  ['v69','冒险 40 件百分比遗物 + 倍率统一 + 至少 1 亮灯显式保证'],
-  ['v70','移动端适配增强（iPhone Safari / Android Chrome）'],
-  ['v71','新卡保底 + 独立星珠商店'],
-  ['v72','音乐口径确认与 UI 说明'],
-  ['v73','BGM 重编曲与播放根因修复'],
-  ['v74','商店改为小游戏式弹窗'],
-  ['v75','移除免费补珠按钮 + 左上角连点彩蛋'],
-  ['v76','整套卡册 +300 弹珠'],
-  ['v77','投珠数沿用上一次设置，初始仍为 5'],
-  ['v78','极简主界面：移除机内重复 HUD 与右侧全部面板'],
-  ['v79','修复「开始点不了」：状态反馈与遗物闸门刷新卡死'],
-  ['v80','出珠口与接珠篮居中对齐'],
-  ['v81','修复手机端底部投珠框与接珠篮重叠'],
-  ['v82','手机端冒险界面：说明栏放到弹珠机下方'],
-  ['v83','吐珠落筐减速 + 独立落筐音效'],
-  ['v84','钉板反弹增强 / 下落放缓 / 碰撞次数增加'],
-  ['v85','钉柱弹性 0.30 + 力度×洞位分布图'],
-  ['v86','钉柱 3 倍体积正圆 + 80% 力度 1 号坑最高 + 35%~80% 合计均匀'],
-  ['v87','球体积 ×2 + 钉柱弹性 0.60 + 35%~80% 渐进且单坑峰值 ≤35%'],
-  ['v88','钉阵间距 +33% + 钉柱直径 ×2（仅视觉排布，未做弹射模拟）'],
-  ['v89','还原 v88，改间距 +25% + 钉柱直径 ×1.5（仅视觉排布，未做弹射模拟）'],
-  ['v90','钉阵下移 + 状态胶囊放大居中 + 弹性 0.40 与弹开力度 ×2'],
-  ['v91','按行递减力度（顶行 150%→底行 75%）+ 钉柱体积再缩小 30%'],
-  ['v92','钉柱体积再小 50% + 间距小 15%（底行基准）+ 顶行力度 300%'],
-  ['v93','间距还原 v91 + 顶行力度 200%（保留 v92 小钉柱）'],
-  ['v94','速度与入射角感知碰撞 + 两端补钉与侧壁内导'],
-  ['v95','法向弹力较 v94 减少 30%'],
-  ['v96','反弹不增能：只改方向，速度增减由重力决定'],
-  ['v97','发射抛物线 + 弹性回升至 0.40·rowK'],
-  ['v98','参考实机红弧重构斜抛发射 + 降低上方钉柱损耗'],
-  ['v99','修复发射偏移与出膛衔接'],
-  ['v100','真机发射路径：直线冲顶 → 右上圆角转向 → 出口水平抛出'],
-  ['v101','发射初速提升 + 全程上减速下加速 + 出膛速度零突变'],
-  ['v102','加大上下行加减速 + 消除钉柱与发射槽重叠'],
-  ['v103','加减速再加大 + 发射槽收进控制区上方 + 底部按钮右移 + 16.8 万球弹射模拟与结果图'],
-  ['v104','弹射区低重力长滞空 + 上部整体下移消空白 + 按钮平齐 + 16.8 万球全量模拟'],
-  ['v105','100% 力度全墙面弹性反弹 + 16.8 万球全量模拟'],
-  ['v106','去掉右下圆螺丝 + HUD 上移、机台拉高 + 16.8 万球全量模拟'],
-  ['v107','钉阵纵横间距统一 58 + 槽底留 8px 缝隙 + 16.8 万球全量模拟'],
-  ['v108','HUD 紧凑三行 + 集卡进度条 + 高力度分散化 + 纵向间距略小'],
-  ['v109','200 珠出 1 张卡 + 距下张卡浅蓝进度条 + 高力度落点随反弹右飘'],
-  ['v110','集卡进度数字改为「已累计/200」'],
-  ['v111','弹珠视觉减速 30%（物理时钟 0.70，落点零变化）'],
-  ['v112','碰墙/碰钉轻微减速（真实材质恢复系数，重新标定落点）'],
-  ['v113','滑动过程持续轻微减速（滑动摩擦 SLIDE_FRIC=30px/s²）'],
-  ['v114','中奖吐珠改为从底部梯形出珠口逐颗弹出'],
-  ['v115','冒险奖励期望≈40 珠 + 难度上调 + 继承比例提高'],
-  ['v116','冒险首关 20 分（全表上调）+ 退出冒险立即停止弹珠活动'],
-  ['v117','上/下行速度变化加大 + 碰撞/碰墙减速加强（重标定出膛速度与落点）'],
-  ['v118','弹珠整体速度再降 20%（只改物理时钟，落点零改动）'],
-  ['v119','冒险继承 100% + 原继承加成遗物改为进入下一关额外补给弹珠'],
-  ['v120','排查「中奖弹珠后面又没了」：主玩法吐珠显示重复计入 win（显示虚高后回弹）+ 跨池显示保护'],
-  ['v121','收窄钉阵两侧空隙（74 根钉 + 1/3/5 行贴壁钉）'],
-  ['v122','钉阵去重合 + 隔行同构 9/8（68 根）、重标定出膛速度、交付归档'],
-  ['v123','弹珠视觉速度再降 30%（PHYS_SLOW .56→.392），落点零改动'],
-  ['v124','小球快 30%（PHYS_SLOW .392→.5096，落点不变）+ 渲染缓存/贴图 + 帧率守护（≥30 帧）'],
-  ['v125','冒险遗物加成整体上调 + BOSS 战：第 10/20/30 关守灯人/黑潮/熔核登场（弱点槽会心、护甲、阶段切换）'],
-  ['v126','冒险起始弹珠 100→200；遗物改为命中后约 1 秒弹出三选一（可 50 珠跳过）；弹珠耗尽可场外借 100 还 120（每局一次）'],
-  ['v127','冒险侧栏新增「?」帮助弹窗（通关条件长说明移入弹窗）'],
-  ['v128','BOSS 战新增台词（命中/未中/阶段）；BOSS 血量 ×2（676/1486/3856）；BOSS 关取消弹射次数限制'],
-  ['v129','修复借珠弹窗点「放弃借珠」后遮罩未关闭、点击无反应'],
-  ['v130','投珠上限 99→999；点「开始」后发射前可减注退珠、加注补扣；弹珠恒为整数（小数向上取整）；BOSS 战专属 BGM 与音效'],
-  ['v131','冒险界面连点左上角「星珠乐园」5 次 +200 冒险弹珠；设置弹窗底部显示版本号'],
-  ['v132','遗物中 3 件「按发射力度给分」改为其他类别（数量与稀有度不变）'],
-  ['v133','3 件遗物改为概率/触发类：流星灯芯（25% 多亮 1 灯）/ 回弹发条（30% 返还弹射次数）/ 星轨护盾（每关首次未中全额返珠）'],
-  ['v134','4 件遗物改为机制类：翡翠灯座（绿灯 JP 8%→12%）/ 幸运磁石（概率类 ×1.5）/ 庆功红包（结算奖励 +40%）/ 凯旋礼炮（BOSS 战利品翻倍 + 结算再 +25%）'],
-  ['v135','新增道具栏：彩灯扳手（下一局亮灯 +1）/ 免单券（不扣投入）/ 双倍星券（得珠 ×2）/ 绿灯引信（必出 JP），可购买整备，击破 BOSS 掉落随机道具'],
-  ['v136','遗物 40→50 件（N15 R18 SR11 SSR6）：亮灯槽 / 绿灯 JP / 灯类联动新增 10 件（青翠灯座、双子灯芯、引火灯绒、灯阵共鸣、青焰棱镜、双联插座、串灯矩阵、绿潮灯座、连锁灯塔、万灯朝宗）'],
-  ['v137','新增「更新日志」：设置弹窗可查看 v1～v137 每一版的更新内容（新版本在最上方），并同步维护 更新日志.md']
-];
+const APP_VERSION='v138'; // v138 版本号（设置弹窗底部展示，每版递增；更新日志只写在 GitHub 仓库「更新日志」文件）
 function sanitizeSave(o){
   if(!o||o.v!==1||typeof o!=='object')return defaultSave();
   const d=defaultSave(),out=Object.assign({},d);
@@ -1495,9 +1337,6 @@ function sanitizeSave(o){
     else if(v===''||SHOP_IDS.has(v)||['classic','night','silver'].includes(v))eq[k]=v;
   }
   out.shop={owned:shopOwn,equipped:eq};
-  out.items=Object.assign({},d.items);out.itemBuff=Object.assign({},d.itemBuff); // v135 道具背包与待命状态
-  if(o.items&&typeof o.items==='object')for(const it of ITEM_LIST)out.items[it.id]=Math.floor(clamp(safeNum(o.items[it.id],0,99),0,99));
-  if(o.itemBuff&&typeof o.itemBuff==='object')for(const it of ITEM_LIST)out.itemBuff[it.id]=(o.itemBuff[it.id]===true||o.itemBuff[it.id]===1)?1:0;
   out.streak=Math.floor(safeNum(o.streak,0,999));
   out.lastSlot=Number.isInteger(o.lastSlot)&&o.lastSlot>=-1&&o.lastSlot<SLOT_N?o.lastSlot:-1;
   out.sound=o.sound!==false;
@@ -1544,6 +1383,9 @@ function sanitizeSave(o){
     const stage=Math.floor(clamp(safeNum(r.stage,1,RG_STAGE_MAX),1,RG_STAGE_MAX));
     const strs=Array.isArray(r.relics)?r.relics.filter(x=>typeof x==='string'&&/^[a-zA-Z0-9_]{1,32}$/.test(x)).slice(0,30):[];
     const relics=[...new Set(strs)];
+    const items=Array.isArray(r.items)?r.items.filter(x=>typeof x==='string'&&ITEM_MAP[x]).slice(0,RG_ITEM_MAX):[]; // v138 冒险道具栏（最多 2 个）
+    const itemBuff={lit:0,free:0,x2:0,jp:0};
+    if(r.itemBuff&&typeof r.itemBuff==='object')for(const it of ITEM_LIST)itemBuff[it.id]=(r.itemBuff[it.id]===true||r.itemBuff[it.id]===1)?1:0;
     const db=rgDebuffsOf(stage);
     const dsum=k=>db.reduce((a,d)=>a+(d[k]||0),0);
     const dmul=k=>db.reduce((a,d)=>a*(d[k]!=null?d[k]:1),1);
@@ -1564,7 +1406,7 @@ function sanitizeSave(o){
     const logShots=Array.isArray(r.log)?r.log.filter(x=>String(x).startsWith('第 '+stage+' 关 · 落入')).length:0;
     out.rogue={stage,marbles:Math.max(0,upInt(clamp(safeNum(r.marbles,RG_START,9999),0,9999))),
       score:Math.floor(safeNum(r.score,0,1e7)),goal:Math.round(goalBase*goalMul*rgBossK(stage)),boss,
-      relics,cleared:Math.floor(safeNum(r.cleared,0,RG_STAGE_MAX)),
+      relics,items,itemBuff,cleared:Math.floor(safeNum(r.cleared,0,RG_STAGE_MAX)),
       shots:Math.floor(safeNum(r.shots,0,99999)),
       stageShots:Math.floor(clamp(safeNum(r.stageShots,logShots,9999),0,9999)),
       stageLimit:limit,
@@ -2022,7 +1864,7 @@ function comboOf(mult,extra=0){
 
 /* ---------- 游戏状态 ---------- */
 let phase='idle',bet=5,mult=2,lit=[],ball=null,jpSlot=-1,roundBonus=bonusInfo();
-let roundItem={lit:0,free:0,x2:0,jp:0}; // v135 本局生效中的道具（开局时从 save.itemBuff 消耗并搬入，回合结束清零）
+let roundItem={lit:0,free:0,x2:0,jp:0}; // v138 本局生效中的冒险道具（冒险开局时从 save.rogue.itemBuff 消耗并搬入，回合结束清零）
 let bossWeak=[]; // v125 BOSS 战：本局弱点槽索引（从亮灯槽中抽取，绘制红圈准星用；存档镜像在 rg.boss.weak）
 let charging=false,chargeStart=0,power=0,lastTs=0,settleT=0,result=null,autoTimer=null,pendingQuickCharge=null;
 let leverStartY=null,leverCurY=null,leverScale=1,dragPower=0,leverVel=0;
@@ -2415,63 +2257,67 @@ function enterShop(){
 }
 function exitShop(){setShopView(false);toast('已返回主界面 · 装扮已生效');}
 
-/* ---------- v135 道具栏 ---------- */
-function itemsBadgeCount(){let n=0;for(const it of ITEM_LIST)n+=(save.items[it.id]||0)+(save.itemBuff[it.id]?1:0);return n;}
+/* ---------- v138 冒险道具栏 + 过关道具铺 ---------- */
 function renderItemChips(){
   const box=$('itemChips');if(!box)return;
-  if(adventureView){box.innerHTML='';return;}
+  const rg=adventureView&&save.rogue?save.rogue:null;
+  if(!rg){box.innerHTML='';return;} // 主界面不显示道具（仅冒险模式有道具）
   const out=[];
   for(const it of ITEM_LIST){
     if(roundItem[it.id])out.push('<span class="item-chip on">'+it.icon+' '+it.name+' · 本局生效中</span>');
-    else if(save.itemBuff[it.id])out.push('<span class="item-chip armed">'+it.icon+' '+it.name+' · 待命</span>');
+    else if(rg.itemBuff&&rg.itemBuff[it.id])out.push('<span class="item-chip armed">'+it.icon+' '+it.name+' · 待命</span>');
   }
   box.innerHTML=out.join('');
 }
-function renderItems(){
-  const grid=$('itemsGrid');if(!grid)return;
-  const block=!!rgActive();
-  $('itemsSub').textContent=block?'冒险进行中：道具不可使用或购买，返回主界面后可用':'消耗背包里的道具使其「待命」，下一次主界面开局时自动生效（每局每种限用 1 个）';
-  grid.innerHTML=ITEM_LIST.map(it=>{
-    const own=save.items[it.id]||0,armed=!!save.itemBuff[it.id],dis=block?' disabled':'';
-    const state=block?'冒险中不可用':(armed?'✦ 待命中：下一局开局自动生效':(roundItem[it.id]?'● 本局生效中':'○ 未使用'));
-    return '<div class="item-card'+(armed?' armed':'')+'"><div class="item-head"><span class="item-ic">'+it.icon+'</span><h4>'+it.name+'</h4><span class="item-own">持有 ×'+own+'</span></div>'+
-      '<p class="item-desc">'+it.desc+'</p><div class="item-state">'+state+'</div>'+
-      '<div class="item-btns"><button class="icon-btn'+(armed?' gold':'')+'" data-use="'+it.id+'"'+dis+'>'+(armed?'取消待命':'使用')+'</button>'+
-      '<button class="cta" data-buy="'+it.id+'"'+dis+'>购买 · '+it.price+' 珠</button></div></div>';
-  }).join('');
-  grid.querySelectorAll('[data-use]').forEach(b=>{b.onclick=()=>toggleItem(b.dataset.use);});
-  grid.querySelectorAll('[data-buy]').forEach(b=>{b.onclick=()=>buyItem(b.dataset.buy);});
+function advItemsHTML(rg){
+  const own=Array.isArray(rg.items)?rg.items:[];
+  let html='<div class="adv-items"><h4>🎒 冒险道具 <span>持有 '+own.length+' / '+RG_ITEM_MAX+'</span></h4>';
+  if(!own.length)html+='<div class="adv-item-note" style="margin-top:0">尚未持有道具。每关通过后可在遗物窗口下方的「过关道具铺」用冒险弹珠购买（手上最多 '+RG_ITEM_MAX+' 个），使用后下一局冒险开局生效。</div>';
+  else html+=own.map((id,idx)=>{const it=ITEM_MAP[id];if(!it)return '';return '<div class="adv-item-row"><span class="ai-ic">'+it.icon+'</span><span class="ai-body"><div class="ai-nm">'+it.name+'</div><div class="ai-ds">'+it.desc+'</div></span><button type="button" class="icon-btn ai-btn" data-rguse="'+idx+'">使用</button></div>';}).join('');
+  const armed=ITEM_LIST.filter(it=>rg.itemBuff&&rg.itemBuff[it.id]);
+  if(armed.length)html+='<div class="adv-item-row armed"><span class="ai-ic">⏳</span><span class="ai-body"><div class="ai-nm">'+armed.map(it=>it.icon+it.name).join('、')+' · 待命</div><div class="ai-ds">下一局冒险开局自动生效（本局进行中使用则从下一局起生效）</div></span>'+armed.map(it=>'<button type="button" class="icon-btn ai-btn" data-rgcancel="'+it.id+'">取消</button>').join('')+'</div>';
+  html+='<div class="adv-item-note">道具仅在本局冒险内有效，冒险结束或结算后清空；每关通过后可在遗物窗口购买，持有上限 '+RG_ITEM_MAX+' 个。</div></div>';
+  return html;
 }
-function toggleItem(id){
-  if(rgActive()){toast('冒险进行中不可使用道具，请先返回主界面');return;}
-  const it=ITEM_MAP[id];if(!it)return;
-  if(save.itemBuff[id]){save.itemBuff[id]=0;save.items[id]=(save.items[id]||0)+1;persist();syncUI();toast('已取消待命：'+it.icon+' '+it.name+' 放回背包');return;}
-  if((save.items[id]||0)<=0){toast(it.name+' 数量不足，可先购买');return;}
-  save.items[id]--;save.itemBuff[id]=1;persist();syncUI();
+function rgUseItem(idx){
+  const rg=save.rogue;if(!rg||!adventureView){toast('道具仅可在冒险模式使用');return;}
+  if(!Array.isArray(rg.items))rg.items=[];
+  const id=rg.items[Number(idx)];if(id===undefined){toast('没有该道具');return;}
+  const it=ITEM_MAP[id];if(!it){rg.items.splice(Number(idx),1);return;}
+  if(!rg.itemBuff||typeof rg.itemBuff!=='object')rg.itemBuff={lit:0,free:0,x2:0,jp:0};
+  if(rg.itemBuff[id]){toast(it.icon+' '+it.name+' 已在待命中，下一局冒险开局生效');return;}
+  rg.items.splice(Number(idx),1);rg.itemBuff[id]=1;persist();syncUI();
   if(save.sound)tone(720,.08,'triangle',.05);
-  toast('🎒 '+it.name+' 已待命：下一局开局生效',true);
+  toast('🎒 '+it.icon+' '+it.name+' 已待命：下一局冒险开局生效',true);
 }
-function buyItem(id){
-  if(rgActive()){toast('冒险进行中不可购买道具，请先返回主界面');return;}
-  const it=ITEM_MAP[id];if(!it)return;
-  if(save.marbles<it.price){toast('弹珠不足：'+it.name+' 需要 '+it.price+' 珠');return;}
-  save.marbles-=it.price;save.items[id]=(save.items[id]||0)+1;persist();syncUI();
+function rgCancelItem(id){
+  const rg=save.rogue,it=ITEM_MAP[id];if(!rg||!it||!rg.itemBuff||!rg.itemBuff[id])return;
+  if(!Array.isArray(rg.items))rg.items=[];
+  if(rg.items.length>=RG_ITEM_MAX){toast('道具栏已满（'+RG_ITEM_MAX+'/'+RG_ITEM_MAX+'），无法取消待命');return;}
+  rg.itemBuff[id]=0;rg.items.push(id);persist();syncUI();
+  toast('已取消待命：'+it.icon+' '+it.name+' 放回冒险道具栏');
+}
+function rgBuyItem(id){
+  const rg=save.rogue,it=ITEM_MAP[id];if(!rg||!it){toast('当前不在冒险中，无法购买道具');return;}
+  if(rg.view!=='relic'){toast('每关通过后才可购买道具（过关后在三选一遗物窗口下方购买）');return;}
+  if(!Array.isArray(rg.items))rg.items=[];
+  if(rg.items.length>=RG_ITEM_MAX){toast('道具栏已满（最多持有 '+RG_ITEM_MAX+' 个），先用掉再买');return;}
+  if(rg.marbles<it.price){toast('冒险弹珠不足：'+it.name+' 需要 '+it.price+' 颗（当前 '+rg.marbles+'）');return;}
+  rg.marbles=upInt(rg.marbles-it.price);rg.items.push(id);persist();syncUI();
   if(save.sound)tone(660,.08,'square',.05);
-  toast('已购买 '+it.icon+' '+it.name+'（持有 ×'+save.items[id]+'）',true);
+  toast('已购买 '+it.icon+' '+it.name+'（持有 '+rg.items.length+'/'+RG_ITEM_MAX+' · 余 '+rg.marbles+' 冒险弹珠）',true);
 }
-/* ---------- v137 更新日志 ---------- */
-function renderChangelog(){
-  const box=$('chgList');if(!box)return;
-  $('chgSub').textContent='共 '+CHANGELOG.length+' 版 · 新版本在最上方 · 当前 '+APP_VERSION;
-  box.innerHTML='';
-  for(let i=CHANGELOG.length-1;i>=0;i--){
-    const v=CHANGELOG[i][0],t=CHANGELOG[i][1];
-    const d=document.createElement('div');d.className='chg-item'+(v===APP_VERSION?' now':'');
-    const sv=document.createElement('span');sv.className='chg-v';sv.textContent=v;
-    const st=document.createElement('span');st.className='chg-t';st.textContent=t;
-    d.appendChild(sv);d.appendChild(st);box.appendChild(d);
+function renderRelicShop(){
+  const rg=save.rogue,box=$('rgItemShop');if(!rg||!box)return;
+  const own=Array.isArray(rg.items)?rg.items:[],full=own.length>=RG_ITEM_MAX;
+  let html='<div class="rg-item-shop-head"><b>🎒 过关道具铺</b><span>持有 '+own.length+' / '+RG_ITEM_MAX+' · 冒险弹珠 '+rg.marbles+' 颗 · 买入后可在右侧「冒险道具」使用</span></div><div class="rg-item-shop-grid">';
+  for(const it of ITEM_LIST){
+    const poor=rg.marbles<it.price,dis=full||poor;
+    html+='<button type="button" class="rg-item-buy" data-rgbuy="'+it.id+'"'+(dis?' disabled':'')+'><span class="rg-item-ic">'+it.icon+'</span><span class="rg-item-nm">'+it.name+'</span><span class="rg-item-ds">'+it.desc+'</span><span class="rg-item-pr">'+it.price+' 冒险弹珠'+(full?' · 道具栏已满':(poor?' · 弹珠不足':''))+'</span></button>';
   }
-  box.scrollTop=0;
+  html+='</div><div class="rg-item-own">'+(own.length?('已持有：'+own.map(id=>{const it=ITEM_MAP[id];return it?it.icon+it.name:id;}).join('、')):('尚未持有道具 · 每关通过后均可购买，手上最多持有 '+RG_ITEM_MAX+' 个'))+'</div>';
+  box.innerHTML=html;
+  box.querySelectorAll('[data-rgbuy]').forEach(b=>{b.onclick=()=>rgBuyItem(b.dataset.rgbuy);});
 }
 /* ---------- UI 更新 ---------- */
 let adventureView=false;
@@ -2515,7 +2361,8 @@ function syncUI(){
     }
   }
   const cc=cardCount();$('resCards').textContent=cc+'/'+CARDS.length;
-  $('itemBadge').textContent=itemsBadgeCount();renderItemChips();if($('itemsModal').classList.contains('show'))renderItems(); // v135 道具角标与机内状态
+  renderItemChips(); // v138 机内待命/生效道具提示（仅冒险模式显示）
+  if(adventureView&&save.rogue&&$('relicModal').classList.contains('show'))renderRelicShop(); // v138 过关道具铺随冒险弹珠/持有刷新
   $('hudCardNum').textContent=save.slot+'/'+CARD_NEED;
   $('hudCardFill').style.width=(save.slot/CARD_NEED*100).toFixed(1)+'%';
   if(!spinning)renderHud(phase==='ready'?mult:null,false);
@@ -2546,9 +2393,9 @@ function setBet(v){
   if(rg&&Math.round(v||BET_MIN)>cap)toast('本关「节流阀」生效：加注上限 '+cap+' 珠');
   if(phase==='ready'&&nb!==bet){
     let target=nb,toneDelta=target-bet;
-    if(toneDelta>0&&pool()<toneDelta&&(rg||!roundItem.free)){target=bet+pool();toneDelta=pool();
+    if(toneDelta>0&&pool()<toneDelta&&!roundItem.free){target=bet+pool();toneDelta=pool();
       toast('弹珠不足，最多加注至 '+target+' 珠');}
-    if(rg)rg.marbles-=toneDelta;else if(!roundItem.free)save.marbles-=toneDelta; // v135 免单券本局不扣珠
+    if(!roundItem.free){if(rg)rg.marbles-=toneDelta;else save.marbles-=toneDelta;} // v138 冒险免单券本局不扣珠
     bet=target;save.bet=bet;
     persist();syncUI();return;
   }
@@ -2563,21 +2410,21 @@ function startRound(){
   if(phase==='launching'||phase==='flying'||phase==='settling'||phase==='ready'||phase==='spinning'||phase==='cards'||charging)return;
   clearTimeout(spinTimer);
   const rg=rgActive(),pool=rg?rg.marbles:save.marbles;
-  const freeArmed=!rg&&!!save.itemBuff.free; // v135 免单券待命：不扣珠且弹珠不足 5 颗也可开局
+  const freeArmed=!!(rg&&rg.itemBuff&&rg.itemBuff.free); // v138 冒险免单券待命：不扣珠且弹珠不足 5 颗也可开局
   if(rg&&rg.stageLimit>0&&rg.stageShots>=rg.stageLimit){pendingQuickCharge=null;rgFail('弹射次数用尽');return;} // v128 BOSS 关 stageLimit=0：不限次数
-  if(rg&&rg.marbles<5){pendingQuickCharge=null;rgNoMarbles();return;}
+  if(rg&&rg.marbles<5&&!freeArmed){pendingQuickCharge=null;rgNoMarbles();return;}
   if(pool<5&&!freeArmed){pendingQuickCharge=null;toast(rg?'冒险弹珠不足 5 颗，冒险结束':'弹珠不足，点「开始」自动补珠');syncUI();return;}
   // v77：沿用上一次设置的投珠数，新存档/重置时初始仍为 5 颗；弹珠不足时仅本局按可用数收敛，不覆盖偏好
   if(rg)rg.marbles=upInt(rg.marbles); // v130 冒险弹珠恒为整数
-  roundItem={lit:0,free:0,x2:0,jp:0}; // v135 道具仅对主界面本局生效；冒险不消耗待命道具
-  if(!rg){const armed=[];for(const it of ITEM_LIST){if(save.itemBuff[it.id]){roundItem[it.id]=1;save.itemBuff[it.id]=0;armed.push(it.icon+it.name);}}if(armed.length)toast('🎒 道具生效：'+armed.join('、'),true);}
+  roundItem={lit:0,free:0,x2:0,jp:0}; // v138 道具只在冒险中使用：开局把待命道具消耗并搬入本局（主玩法恒为 0）
+  if(rg){const armed=[];if(!rg.itemBuff||typeof rg.itemBuff!=='object')rg.itemBuff={lit:0,free:0,x2:0,jp:0};for(const it of ITEM_LIST){if(rg.itemBuff[it.id]){roundItem[it.id]=1;rg.itemBuff[it.id]=0;armed.push(it.icon+it.name);}}if(armed.length)toast('🎒 冒险道具生效：'+armed.join('、'),true);}
   const betCap=rg?rgEffects().betCap:BET_MAX;
   const lastBet=clamp(Math.floor(safeNum(save.bet,BET_MIN,BET_MAX)),BET_MIN,betCap);
   bet=roundItem.free?lastBet:Math.min(lastBet,Math.floor(pool));
   if(bet<lastBet)toast('弹珠不足，本局按 '+bet+' 颗开局');
   roundOwner=rg?'rg':'main'; // v116 记录本局归属（主玩法 / 冒险），退出冒险时据此退还本局弹珠
-  if(rg){rg.marbles-=bet;rg.shots++;rg.stageShots++;}
-  else if(!roundItem.free)save.marbles-=bet;
+  if(rg){if(!roundItem.free)rg.marbles-=bet;rg.shots++;rg.stageShots++;}
+  else save.marbles-=bet;
   if(!rg)save.bet=lastBet; // 冒险限注不覆盖主界面偏好
   save.stats.rounds++;
   achEvent('rounds',1);
@@ -2604,10 +2451,10 @@ function startRound(){
       // v125 BOSS 战：熄灯 / 黑潮 / 熔核阶段扣减亮灯槽；弱点槽从本局亮灯槽中随机抽取（必定落在亮灯槽内）
       const bNow=rgNow&&rgNow.boss?rgNow.boss:null,bMods=bNow?rgBossMods(bNow.id,bNow.phase):null;
       // 冒险倍率与外面统一走 pickMult()（40/25/15/10/10）；comboOf 下限 1 保证冒险每局每盘至少 1 个亮灯槽
-      mult=target;lit=comboOf(mult,roundBonus.extra+roundItem.lit+rgExtra-(bMods?bMods.litCut:0)); // v135 彩灯扳手：本局亮灯槽额外 +1
+      mult=target;lit=comboOf(mult,roundBonus.extra+roundItem.lit+rgExtra-(bMods?bMods.litCut:0)); // v138 彩灯扳手（冒险道具）：本局亮灯槽额外 +1
       const litIdx=lit.map((v,i)=>v?i:-1).filter(i=>i>=0);
-      if(rgEff){jpSlot=!rgEff.jpNo&&((rgEff.jpLuck&&Math.random()<rgEff.jpLuck)||Math.random()<rgEff.jpRate)&&litIdx.length?litIdx[Math.floor(Math.random()*litIdx.length)]:-1;} // v136 引火灯绒：概率本局必出 JP
-      else{jpSlot=(roundItem.jp&&litIdx.length)?litIdx[Math.floor(Math.random()*litIdx.length)]:(Math.random()<.08&&litIdx.length?litIdx[Math.floor(Math.random()*litIdx.length)]:-1);} // v135 绿灯引信：本局必出绿灯 JP
+      if(rgEff){jpSlot=!rgEff.jpNo&&(roundItem.jp||(rgEff.jpLuck&&Math.random()<rgEff.jpLuck)||Math.random()<rgEff.jpRate)&&litIdx.length?litIdx[Math.floor(Math.random()*litIdx.length)]:-1;} // v138 绿灯引信（冒险必出 JP）+ v136 引火灯绒
+      else{jpSlot=(Math.random()<.08&&litIdx.length)?litIdx[Math.floor(Math.random()*litIdx.length)]:-1;} // 主玩法固定 8% 绿灯 JP（道具仅冒险可用）
       bossWeak=[];
       if(bNow){
         const pool=litIdx.slice();
@@ -2665,6 +2512,7 @@ function rgSettle(slot,rg){
   if(hit&&eff.firstHitMul>1&&rg.stageShots<=1)win*=eff.firstHitMul;
   if(hit&&eff.pair&&((slot>0&&lit[slot-1])||(slot<SLOT_N-1&&lit[slot+1]))){win*=eff.pairMul;rgLog('✦ 双子灯芯：命中相邻亮灯槽，得珠 +25%');} // v136 双子灯芯
   if(hit&&eff.winStar&&Math.random()<eff.winStar){win*=2;rgLog('幸运标定：得珠 ×2');}
+  if(hit&&roundItem.x2)win*=2; // v138 双倍星券（冒险道具）：命中得珠 ×2（含 JP，得分随之增加）
   win=upInt(win); // v130 得珠若带小数向上取整（如 182.1 → 183）
   const px=SLOT_X0+slot*SLOT_W+SLOT_W/2,py=SLOT_TOP+55;
   spawnParticles(px,py,hit?(jp?'#3ee89a':'#ffd447'):'#7fd8ff',hit?28:8);
@@ -2704,10 +2552,10 @@ function rgSettle(slot,rg){
       banner={text:(bossWeakHit?'弱点会心 · ':'')+'造成 '+pts+' 伤害',t:jp?2.2:1.8};
       if(rg.goal-rg.score<=0){rgBossSay(rg,'break');banner={text:'💥 击破 '+bd.name+'！',t:2.4};bossBreakSound();}
       else rgBossSay(rg,bossWeakHit?'weak':'hit');
-      rgLog('第 '+rg.stage+' 关 · BOSS「'+bd.name+'」：命中第 '+(slot+1)+' 槽'+(bossWeakHit?'（弱点槽 ×'+bm.crit+'）':'')+'，造成 '+pts+' 伤害（余 '+Math.max(0,rg.goal-rg.score)+'）');
+      rgLog('第 '+rg.stage+' 关 · BOSS「'+bd.name+'」：命中第 '+(slot+1)+' 槽'+(bossWeakHit?'（弱点槽 ×'+bm.crit+'）':'')+'，造成 '+pts+' 伤害（余 '+Math.max(0,rg.goal-rg.score)+'）'+(roundItem.x2?'（双倍星券 ×2）':''));
     }else{
       banner={text:(jp?'JP ×'+eff.jpMult+' ':'')+'+'+win+' 珠 / +'+pts+' 分',t:jp?2.2:1.8};
-      rgLog('第 '+rg.stage+' 关 · 机台命中第 '+(slot+1)+' 槽 '+mult+'×，+'+win+' 珠 / +'+pts+' 分');
+      rgLog('第 '+rg.stage+' 关 · 机台命中第 '+(slot+1)+' 槽 '+mult+'×，+'+win+' 珠 / +'+pts+' 分'+(roundItem.x2?'（双倍星券 ×2）':''));
     }
     log('[冒险] '+mult+'× 命中第'+(slot+1)+'槽，+'+win+' 珠 / +'+pts+' 分',true);
     if(bs&&bossUp>bs.phase)rgBossEnterPhase(rg,bossUp);
@@ -2748,7 +2596,6 @@ function settle(slot){
   let win=hit?bet*mult:0;
   if(jp)win*=2;
   win+=comboBonus;
-  if(roundItem.x2)win*=2; // v135 双倍星券：本局得珠 ×2（含 JP 与连击加成）
   const px=SLOT_X0+slot*SLOT_W+SLOT_W/2,py=SLOT_TOP+55;
   spawnParticles(px,py,hit?(jp?'#3ee89a':'#ffd447'):'#7fd8ff',hit?28:8);
   if(hit){
@@ -2762,7 +2609,7 @@ function settle(slot){
     save.totalMarbles+=win;save.score+=win;save.best=Math.max(save.best,save.score);
     winSound(mult);shake=mult>=10?14:mult>=8?10:5;
     banner={text:(jp?'JP ×2 ':'')+(mult>=10?mult+'× 大奖 +'+win+' 珠':'+'+win+' 珠'),t:jp?2.2:mult>=10?2.0:1.4};
-    log(mult+'× 命中第'+(slot+1)+'槽，得 '+win+' 珠'+(jp?'（JP×2）':'')+(comboBonus?'（连击+'+comboBonus+'）':'')+(roundItem.x2?'（双倍星券 ×2）':'')+(mult>=6?' ＋小卡':''),true);
+    log(mult+'× 命中第'+(slot+1)+'槽，得 '+win+' 珠'+(jp?'（JP×2）':'')+(comboBonus?'（连击+'+comboBonus+'）':'')+(mult>=6?' ＋小卡':''),true);
   }else{
     loseSound();
     banner={text:'未中奖',t:1.0};
@@ -2795,7 +2642,7 @@ function autoNext(){
 function afterSettle(){
   if(phase!=='settling')return;
   const rg=rgActive();
-  roundItem={lit:0,free:0,x2:0,jp:0}; // v135 本局结束，道具状态清除
+  roundItem={lit:0,free:0,x2:0,jp:0}; // v138 本局结束，本局生效的道具状态清除
   if(rg){phase='done';
     if(rg.score>=rg.goal){syncUI();rgClear();return;}
     // v125 BOSS 回合结算：回合数 +1；吞珠兽每回合结束吞珠（可把弹珠吞到 <5 触发「弹珠耗尽」）
@@ -3408,7 +3255,7 @@ $('mbtnStart').onclick=()=>{
   if(phase==='spinning'){toast('倍率轮动中，请稍候');return;}
   if(['launching','flying','settling','cards'].includes(phase)){toast('本局进行中，请等待结算');return;}
   const rg=rgActive();
-  if(!rg&&save.marbles<5&&!save.itemBuff.free){refill(100);toast('弹珠不足，已补 100 珠，请再点「开始」');return;}
+  if(!rg&&save.marbles<5){refill(100);toast('弹珠不足，已补 100 珠，请再点「开始」');return;}
   startRound();
 };
 const refill=(n=100,silent=false)=>{save.marbles=Math.floor(safeNum(save.marbles,0))+n;save.totalMarbles=(save.totalMarbles||0)+n;persist();syncUI();if(!silent)toast('＋'+n+' 颗免费弹珠已到账');};
@@ -3442,12 +3289,12 @@ function bindBetStep(btn,sign){
       const elapsed=nowMs()-t0;
       const inc=elapsed>=1500?25:(elapsed>=700?5:1);
       let next;
-      const freeBet=!rg&&(roundItem.free||((phase==='idle'||phase==='done')&&save.itemBuff.free)); // v135 免单局加注不占用弹珠
+      const freeBet=!!rg&&!!roundItem.free; // v138 冒险免单券本局不占用弹珠
       if(sign>0){if(bet>=maxCap||(pool<=0&&!freeBet))return;next=Math.min(Math.min(maxCap,freeBet?BET_MAX:bet+pool),bet+inc);}
       else{if(bet<=BET_MIN)return;next=Math.max(BET_MIN,bet-inc);}
       if(next===bet)return;
       const diff=next-bet;
-      if(phase==='ready'||phase==='spinning'){if(rg)rg.marbles-=diff;else if(!roundItem.free)save.marbles-=diff;}
+      if(!freeBet&&(phase==='ready'||phase==='spinning')){if(rg)rg.marbles-=diff;else save.marbles-=diff;}
       holdAdded+=Math.abs(diff);bet=next;save.bet=bet;syncUI();
     };
     step();
@@ -3708,12 +3555,12 @@ function rgStart(){
   if(save.rogue){toast('已有进行中的冒险，请先结算');return;}
   if(save.marbles<RG_TICKET){toast('入场需要 '+RG_TICKET+' 弹珠，当前不足，可连点左上角「星珠乐园」5 次补珠');return;}
   save.marbles-=RG_TICKET;
-  clearTimeout(rgRelicTimer);rgRelicTimer=null;
+  clearTimeout(rgRelicTimer);rgRelicTimer=null;roundItem={lit:0,free:0,x2:0,jp:0};
   const g1=rgGoal(1,rgEffects()),lim1=rgShotLimit(1);
   save.rogue={stage:1,marbles:RG_START,score:0,goal:g1,stageShots:0,stageLimit:lim1,
-    relics:[],cleared:0,shots:0,misses:0,scoreBase:1,
+    relics:[],items:[],itemBuff:{lit:0,free:0,x2:0,jp:0},cleared:0,shots:0,misses:0,scoreBase:1,
     streak:0,freeLeft:0,picks:[],view:'main',active:true,boss:null,hitAt:0,relicAt:0,loanUsed:false,loanOwed:0,guard:false,
-    log:['第 1 关开始：起始 '+RG_START+' 弹珠，通关条件 '+g1+' 分 / 限 '+lim1+' 次弹射（每次至少 5 颗）· 第 10/20/30 关为 BOSS 战（血量 ×2 · 不限弹射次数）']};
+    log:['第 1 关开始：起始 '+RG_START+' 弹珠，通关条件 '+g1+' 分 / 限 '+lim1+' 次弹射（每次至少 5 颗）· 第 10/20/30 关为 BOSS 战（血量 ×2 · 不限弹射次数）· 过关后可在遗物窗口买道具（最多持有 '+RG_ITEM_MAX+' 个）']};
   persist();syncUI();closePanels();
   tone(660,.12,'triangle',.07);toast('⚔ 冒险开始：限 '+lim1+' 次弹射内拿到 '+g1+' 分（第 10 关起 BOSS 战不限次数）',true);
 }
@@ -3725,7 +3572,7 @@ function rgClear(){
   achEvent('rogueClears',1);
   const carry=rg.marbles, bonus=eff.stageBonus||0; // v119 剩余弹珠 100% 继承（不扣阈值、不设上限），再叠加遗物进入下一关的额外补给
   rg.marbles=upInt(carry+bonus);
-  if(wasBoss){const loot=eff.bossLoot?30:15,lootC=eff.bossLoot?2:1;rg.marbles=upInt(rg.marbles+loot);const bc=drawCard();if(eff.bossLoot)drawCard();const bsay=(rg.boss&&rg.boss.sayKind==='break'&&rg.boss.say)?('「'+rg.boss.say+'」'):'';const dit=ITEM_LIST[Math.floor(Math.random()*ITEM_LIST.length)];save.items[dit.id]=(save.items[dit.id]||0)+1;rgLog('👑 击破 BOSS「'+wasBoss.name+'」！'+bsay+'战利品 +'+loot+' 弹珠 · +'+lootC+' 张小卡（'+bc.c.n+'）· 掉落道具「'+dit.name+'」');} // v134 凯旋礼炮：翻倍；v135 击破 BOSS 额外掉落 1 个随机道具
+  if(wasBoss){const loot=eff.bossLoot?30:15,lootC=eff.bossLoot?2:1;rg.marbles=upInt(rg.marbles+loot);const bc=drawCard();if(eff.bossLoot)drawCard();const bsay=(rg.boss&&rg.boss.sayKind==='break'&&rg.boss.say)?('「'+rg.boss.say+'」'):'';const dit=ITEM_LIST[Math.floor(Math.random()*ITEM_LIST.length)];const rgi=Array.isArray(rg.items)?rg.items:[];rg.items=rgi;const got=rgi.length<RG_ITEM_MAX;if(got)rgi.push(dit.id);rgLog('👑 击破 BOSS「'+wasBoss.name+'」！'+bsay+'战利品 +'+loot+' 弹珠 · +'+lootC+' 张小卡（'+bc.c.n+'）'+(got?('· 掉落道具「'+dit.name+'」（'+rgi.length+'/'+RG_ITEM_MAX+'）'):('· 道具栏已满，掉落道具「'+dit.name+'」未能带走')));} // v134 凯旋礼炮：翻倍；v138 击破 BOSS 掉落的道具进入冒险道具栏（最多 2 个）
   rg.score=0;rg.streak=0;rg.misses=0;rg.guard=false;rg.freeLeft=eff.free; // v133 星轨护盾每关刷新
   rgLog('✅ 第 '+rg.cleared+' 关通过！100% 继承 '+carry+' 珠'+(bonus?' + 遗物补给 '+bonus+' 珠':'')+(wasBoss?' + BOSS 战利品 15 珠':'')+' → '+rg.marbles+' 珠');
   save.rogueBest=Math.max(save.rogueBest,rg.cleared);
@@ -3776,6 +3623,7 @@ function renderRelicModal(){
   sk.innerHTML='<h4>50弹珠<span class="relic-rare skip">跳过</span></h4><p>不选加成，直接获得 50 颗弹珠</p>';
   sk.onclick=rgSkipRelic;g.appendChild(sk);
   b.appendChild(g);
+  const shop=document.createElement('div');shop.id='rgItemShop';b.appendChild(shop);renderRelicShop(); // v138 过关道具铺（每关结束可买，持有上限 2）
 }
 function rgShowRelic(){
   const rg=save.rogue;if(!rg||rg.view!=='relic')return;
@@ -3893,7 +3741,7 @@ function rgFinish(reason){
   save.marbles=Math.max(0,upInt(save.marbles+reward)); // v130 整数弹珠
   for(let i=0;i<cards;i++)drawCard();
   save.rogueBest=Math.max(save.rogueBest,cleared);
-  save.rogue=null;
+  save.rogue=null;roundItem={lit:0,free:0,x2:0,jp:0}; // v138 冒险结束：道具栏与待命道具随冒险清空
   // v129 修复：结算时关闭遗物 / 借珠弹窗——否则「不借，结束冒险并结算」后 loanModal 遮罩残留挡住页面与结算 toast，
   // 再点按钮又因 save.rogue 已为 null 直接 return，表现为点结束没反应
   $('relicModal').classList.remove('show');$('loanModal').classList.remove('show');
@@ -4136,12 +3984,14 @@ function abortAdventureRound(completeSettled){
     return 'settled';
   }
   if(owner==='rg'&&save.rogue&&save.rogue.active){
-    save.rogue.marbles+=bet;
+    const wasFree=!!roundItem.free;
+    if(!wasFree)save.rogue.marbles+=bet; // v138 免单券局未扣珠，不退还
+    for(const it of ITEM_LIST)if(roundItem[it.id]){save.rogue.itemBuff[it.id]=1;roundItem[it.id]=0;} // v138 本局已消耗的道具退回待命
     save.rogue.stageShots=Math.max(0,save.rogue.stageShots-1);
     save.rogue.shots=Math.max(0,(save.rogue.shots||0)-1);
     save.stats.rounds=Math.max(0,(save.stats.rounds||0)-1);
     if(save.achCount&&save.achCount.rounds>0)save.achCount.rounds=Math.max(0,save.achCount.rounds-1);
-    rgLog('离开冒险界面：本局已中止，退还 '+bet+' 颗弹珠与 1 次弹射');
+    rgLog('离开冒险界面：本局已中止，'+(wasFree?'免单券已退回待命、':'退还 '+bet+' 颗弹珠并')+'退还 1 次弹射');
     clearRoundState();persist();
     return 'refund';
   }
@@ -4210,7 +4060,7 @@ function renderAdvSide(){
     s.innerHTML='<div class="rg-stat"><span>门票</span><b>50 珠</b></div><div class="rg-stat"><span>起始弹珠</span><b>'+RG_START+' 颗</b></div><div class="rg-stat"><span>单次最少</span><b>5 颗</b></div><div class="rg-stat"><span>历史最好</span><b>'+save.rogueBest+' 关</b></div>';
     box.appendChild(s);
     const p=document.createElement('p');p.className='adv-tip';
-    p.textContent='用同一台弹珠机拉杆发射，倍率与外面一致（2×/4×/6×/8×/10× = 40%/25%/15%/10%/10%），每局每盘至少 1 个亮灯槽；关卡得分 = 命中得珠（1 珠 1 分，40 件遗物以百分比加成为主），每关通过后剩余弹珠 100% 继承到下一关（无阈值、无上限，部分遗物额外补给弹珠），过关命中约 1 秒后弹出选遗物窗口，三选一或点「50弹珠」后才可继续发射。弹珠耗尽时每局可向场外借 100 珠一次（结算还 120 珠）；借过或弹射次数用尽未达标即结算（BOSS 关不限弹射次数），按通关数发奖（每关 3 珠 + 里程碑 10/25/50/100，期望约 40–55 珠）。难度随关卡递增：第 1→30 关目标 20→1928 分（首关 20 分）、弹射次数 11→6 次；第 10 关起每关附加单关负面效果，通关后清除；第 10 / 20 / 30 关为 BOSS 战（血量 = 同关目标分 ×2、不限弹射次数，弱点槽 ×2、护甲减伤、多阶段，击破 +15 珠 +1 张小卡）。';
+    p.textContent='用同一台弹珠机拉杆发射，倍率与外面一致（2×/4×/6×/8×/10× = 40%/25%/15%/10%/10%），每局每盘至少 1 个亮灯槽；关卡得分 = 命中得珠（1 珠 1 分，40 件遗物以百分比加成为主），每关通过后剩余弹珠 100% 继承到下一关（无阈值、无上限，部分遗物额外补给弹珠），过关命中约 1 秒后弹出选遗物窗口，三选一或点「50弹珠」后才可继续发射。弹珠耗尽时每局可向场外借 100 珠一次（结算还 120 珠）；借过或弹射次数用尽未达标即结算（BOSS 关不限弹射次数），按通关数发奖（每关 3 珠 + 里程碑 10/25/50/100，期望约 40–55 珠）。难度随关卡递增：第 1→30 关目标 20→1928 分（首关 20 分）、弹射次数 11→6 次；第 10 关起每关附加单关负面效果，通关后清除；第 10 / 20 / 30 关为 BOSS 战（血量 = 同关目标分 ×2、不限弹射次数，弱点槽 ×2、护甲减伤、多阶段，击破 +15 珠 +1 张小卡）。每关通过后可在遗物窗口下方的「过关道具铺」用冒险弹珠购买道具（彩灯扳手 / 免单券 / 双倍星券 / 绿灯引信），手上最多持有 '+RG_ITEM_MAX+' 个，在右侧「冒险道具」使用后下一局开局生效，冒险结束清空。';
     box.appendChild(p);
     const a=document.createElement('div');a.className='rg-actions';
     a.innerHTML='<button class="cta gold" id="advStartBtn">⚔ 花费 50 弹珠进入冒险</button><button class="icon-btn" id="advBackBtn">← 返回主界面</button>';
@@ -4259,6 +4109,9 @@ function renderAdvSide(){
     }
     $('advBackBtn').onclick=exitAdventure;
   }
+  const ib=document.createElement('div');ib.innerHTML=advItemsHTML(rg);box.appendChild(ib); // v138 冒险道具栏（仅冒险模式）
+  ib.querySelectorAll('[data-rguse]').forEach(b=>{b.onclick=()=>rgUseItem(b.dataset.rguse);});
+  ib.querySelectorAll('[data-rgcancel]').forEach(b=>{b.onclick=()=>rgCancelItem(b.dataset.rgcancel);});
   if(rg.stage>=10){
     const dd=document.createElement('div');dd.innerHTML=debuffDetailHTML(rg);box.appendChild(dd);
   }
@@ -4519,7 +4372,7 @@ function renderMiniGame(kind){
     $('spinInfoBtn').onclick=()=>$('spinInfo').classList.toggle('open');
   }
 }
-const PANEL_IDS=['achModal','rogueModal','miniModal','miniGameModal','shopModal','relicModal','loanModal','advHelpModal','itemsModal','changelogModal'];
+const PANEL_IDS=['achModal','rogueModal','miniModal','miniGameModal','shopModal','relicModal','loanModal','advHelpModal'];
 function closePanels(){
   PANEL_IDS.forEach(id=>$(id).classList.remove('show'));
   shopView=false;document.body.classList.remove('shop');
@@ -4540,9 +4393,6 @@ $('btnHubAch').onclick=()=>openPanel('ach');
 $('btnHubRogue').onclick=()=>adventureView?exitAdventure():enterAdventure();
 $('btnHubMini').onclick=()=>openPanel('mini');
 $('btnShop').onclick=()=>shopView?exitShop():enterShop();
-$('btnItems').onclick=()=>{closePanels();renderItems();$('itemsModal').classList.add('show');};
-$('btnChangelog').onclick=()=>{$('settingsModal').classList.remove('show');renderChangelog();$('changelogModal').classList.add('show');};
-$('appVer').onclick=()=>{$('settingsModal').classList.remove('show');renderChangelog();$('changelogModal').classList.add('show');};
 $('setBgmTrack').onchange=e=>{
   save.shop.equipped.bgm=e.target.value;persist();syncBgmTrack();syncUI();
   toast(e.target.value?'已切换曲目：'+(BGM_TRACKS[bgmTrack]?.name||''):'已恢复随机轮换');
